@@ -173,11 +173,12 @@
       loginIntro: 'Only the administrator can add or edit disease entries. The rest of the reference stays open to everyone.',
       loginUser: 'Username', loginPassword: 'Password',
       loginSubmit: 'Sign in', loginSaving: 'Signing in…',
-      loginEmpty: 'Enter the username and password.',
-      loginError: 'The sign-in request failed. Is the local server running?',
-      loginInvalid: 'Incorrect username or password.',
+      loginEmpty: 'Enter your administrator email address and password.',
+      loginEmailFormat: 'Enter your full administrator email address, including the @ and domain.',
+      loginError: 'Sign-in failed. Check your connection and try again.',
+      loginInvalid: 'Sign in with an account that has administrator access.',
       loginLocked: 'Too many failed attempts. Wait a minute and try again.',
-      loginNote: 'Administrator changes are stored locally in this browser. They are not sent to the internet.',
+      loginNote: 'Use the email address of your VetAtlas administrator account in Supabase.',
       loginNeeded: 'Sign in as the administrator to add or edit diseases.',
       loginWelcome: 'Signed in as administrator.',
       loginSignOut: 'Sign out', loginSignedOut: 'Signed out.',
@@ -344,13 +345,14 @@
       loginIntro: 'تەنها بەڕێوەبەر دەتوانێت تۆماری نەخۆشی زیاد بکات یان دەستکاری بکات. باقی ڕێنماییەکە بۆ هەمووان کراوەیە.',
       loginUser: 'ناوی بەکارهێنەر', loginPassword: 'وشەی نهێنی',
       loginSubmit: 'چوونەژوورەوە', loginSaving: 'دەچێتە ژوورەوە…',
-      loginEmpty: 'ناوی بەکارهێنەر و وشەی نهێنی بنووسە.',
-      loginError: 'داواکاری چوونەژوورەوە سەرکەوتوو نەبوو. ئایا سێرڤەری ناوخۆیی کاردەکات؟',
-      loginInvalid: 'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە.',
+      loginEmpty: 'ئیمەیڵ و وشەی نهێنیی بەڕێوەبەر بنووسە.',
+      loginEmailFormat: 'ناونیشانی تەواوی ئیمەیڵی بەڕێوەبەر بنووسە، لەگەڵ @ و دۆمەینەکە.',
+      loginError: 'چوونەژوورەوە سەرکەوتوو نەبوو. پەیوەندیی ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدەوە.',
+      loginInvalid: 'بە هەژمارێک بچۆ ژوورەوە کە دەسەڵاتی بەڕێوەبەری هەیە.',
       catalogConflict: 'ئەم تۆمارە گۆڕاوە. پەڕەکە نوێ بکەرەوە و دووبارە هەوڵ بدە.',
       deleteAction: 'سڕینەوە',
       loginLocked: 'هەوڵی زۆر شکستخواردوو. خولەکێک چاوەڕوان بە و دووبارە هەوڵبدە.',
-      loginNote: 'گۆڕانکاریەکانی بەڕێوەبەر لە ئەم وێبگەڕەدا بە شێوەی ناوخۆیی پاشەکەوت دەکرێن. هیچ شتێک بۆ ئینتەرنێت نانێردرێت.',
+      loginNote: 'ناونیشانی ئیمەیڵی هەژماری بەڕێوەبەری VetAtlas لە Supabase بەکاربهێنە.',
       loginNeeded: 'بۆ زیادکردن یان دەستکاریکردنی نەخۆشی، وەک بەڕێوەبەر بچۆ ژوورەوە.',
       loginWelcome: 'وەک بەڕێوەبەر چوویتە ژوورەوە.',
       loginSignOut: 'چوونەدەرەوە', loginSignedOut: 'چوویتە دەرەوە.',
@@ -516,13 +518,14 @@
       loginIntro: 'يمكن للمسؤول فقط إضافة مداخل الأمراض أو تعديلها. يبقى بقية المرجع متاحاً للجميع.',
       loginUser: 'اسم المستخدم', loginPassword: 'كلمة المرور',
       loginSubmit: 'تسجيل الدخول', loginSaving: 'جارٍ تسجيل الدخول…',
-      loginEmpty: 'أدخل اسم المستخدم وكلمة المرور.',
-      loginError: 'فشل طلب تسجيل الدخول. هل الخادم المحلي يعمل؟',
-      loginInvalid: 'اسم المستخدم أو كلمة المرور غير صحيحة.',
+      loginEmpty: 'أدخل عنوان البريد الإلكتروني للمسؤول وكلمة المرور.',
+      loginEmailFormat: 'أدخل عنوان البريد الإلكتروني الكامل للمسؤول، بما في ذلك علامة @ والنطاق.',
+      loginError: 'تعذّر تسجيل الدخول. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
+      loginInvalid: 'سجّل الدخول بحساب لديه صلاحيات المسؤول.',
       catalogConflict: 'تغير هذا السجل. أعد تحميل الصفحة قبل المحاولة مرة أخرى.',
       deleteAction: 'حذف',
       loginLocked: 'محاولات فاشلة كثيرة. انتظر دقيقة ثم حاول مرة أخرى.',
-      loginNote: 'تُحفظ تغييرات المسؤول في هذا المتصفح محلياً ولا تُرسل إلى الإنترنت.',
+      loginNote: 'استخدم عنوان البريد الإلكتروني لحساب مسؤول VetAtlas في Supabase.',
       loginNeeded: 'سجّل الدخول كمسؤول لإضافة الأمراض أو تعديلها.',
       loginWelcome: 'تم تسجيل الدخول كمسؤول.',
       loginSignOut: 'تسجيل الخروج', loginSignedOut: 'تم تسجيل الخروج.',
@@ -2612,7 +2615,7 @@ function renderLoginPage(main, next = '#/add', notice = '') {
         <div class="form-errors" id="login-errors" role="alert" tabindex="-1" hidden></div>
         <div class="field">
           <label for="login-user">${esc(t('adminEmail'))}</label>
-          <input class="input" id="login-user" type="email" autocomplete="username" maxlength="100" required dir="ltr" lang="en" spellcheck="false">
+          <input class="input" id="login-user" type="email" autocomplete="username" maxlength="100" required dir="ltr" lang="en" spellcheck="false" aria-describedby="login-note">
         </div>
         <div class="field">
           <label for="login-password">${esc(t('loginPassword'))}</label>
@@ -2624,7 +2627,7 @@ function renderLoginPage(main, next = '#/add', notice = '') {
           </button>
           <a class="btn btn--ghost" href="#/">${esc(t('addCancel'))}</a>
         </div>
-        <p class="field-hint">${esc(t('loginNote'))}</p>
+        <p class="field-hint" id="login-note">${esc(t('loginNote'))}</p>
       </form>
     </div>`;
 
@@ -2633,27 +2636,39 @@ function renderLoginPage(main, next = '#/add', notice = '') {
   const box = document.getElementById('login-errors');
   const button = document.getElementById('login-submit');
   const label = button?.querySelector('span');
+  const emailField = /** @type {HTMLInputElement} */ (form.querySelector('#login-user'));
+  const passwordField = /** @type {HTMLInputElement} */ (form.querySelector('#login-password'));
 
-  const showError = message => {
+  const showError = (message, field = null) => {
     if (!box) return;
     box.hidden = false;
     box.innerHTML = `<strong>${esc(message)}</strong>`;
-    box.focus({ preventScroll: true });
+    (field || box).focus({ preventScroll: true });
     box.scrollIntoView({ block: 'center' });
   };
+
+  emailField.addEventListener('input', () => {
+    if (!emailField.hasAttribute('aria-invalid')) return;
+    emailField.removeAttribute('aria-invalid');
+    emailField.setAttribute('aria-describedby', 'login-note');
+    if (box) box.hidden = true;
+  });
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (button?.disabled) return;
-    const emailField = /** @type {HTMLInputElement} */ (form.querySelector('#login-user'));
-    const passwordField = /** @type {HTMLInputElement} */ (form.querySelector('#login-password'));
     const user = emailField.value.trim();
     const password = passwordField.value;
-    if (!user || !password) {
-      showError(t('loginEmpty'));
+    if (!emailField.validity.valid) {
+      emailField.setAttribute('aria-invalid', 'true');
+      emailField.setAttribute('aria-describedby', 'login-note login-errors');
+      showError(t(user ? 'loginEmailFormat' : 'loginEmpty'), emailField);
       return;
     }
-    if (!emailField.reportValidity()) return;
+    if (!password) {
+      showError(t('loginEmpty'), passwordField);
+      return;
+    }
     if (box) box.hidden = true;
     if (button) button.disabled = true;
     const originalLabel = label?.textContent || '';
