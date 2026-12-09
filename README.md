@@ -1,6 +1,6 @@
-# VetAtlas — cattle & sheep disease reference
+# VetAtlas — veterinary disease reference
 
-VetAtlas is a static cattle and sheep disease guide. It uses the bundled catalog for offline reading and Supabase for shared catalog changes.
+VetAtlas is a static disease guide for cattle, sheep, dogs and cats. It uses the bundled catalog for offline reading and Supabase for shared catalog changes.
 
 **For education only. Consult a licensed veterinarian.**
 
@@ -77,12 +77,12 @@ backup directory private. Rotate the previous bundled password anywhere it was r
 
 - Cattle and sheep sections with search by disease, sign or symptom.
 - Filters for disease type, body system and severity, plus A–Z / Z–A sorting.
-- Full entries: causative agent, affected animals and age, symptoms, diagnosis, post-mortem examination findings, treatment, prevention/vaccination, zoonotic warning, meat-safety status and reporting status. All 37 entries include post-mortem findings and a meat-safety note.
+- Entries cover causes, affected animals, symptoms, diagnosis, treatment, prevention and zoonotic risk. The 37 livestock entries retain post-mortem findings and meat-safety notes. Companion profiles add differentials, prognosis, emergency warning signs and references.
 - Side-by-side comparison of any two diseases, including cross-species comparison and shared signs.
 - Educational symptom checker ranked by the number of matching signs.
 - Light/dark theme and English / Kurdish Sorani / Arabic interface with automatic RTL layout.
 - Keyboard navigation, visible focus states, print-friendly disease entries and persistent disclaimers.
-- 37 entries: 19 cattle and 18 sheep.
+- 94 profiles: 19 cattle, 18 sheep, 33 dogs and 24 cats. The companion entries cover 46 distinct conditions, 11 shared by both species.
 
 ## Add a disease
 
@@ -170,7 +170,7 @@ The disease name and summary should include all three languages. Clinical descri
 ## Supabase setup and upgrade
 
 1. Back up the current conditions table. In **Authentication > Users**, confirm that your administrator has an email/password account. Set a new password if you reused the password from an older site build.
-2. Run supabase.sql in the Supabase SQL Editor. It preserves existing rows, enables public reads, and restricts writes to administrators. The old website's admin forms need the new frontend after this step.
+2. Review the policies that are deployed. The legacy `supabase.sql` included in this repository grants public writes and deletes. For a project that inherited those policies, verify a backup and administrator metadata and test `supabase/restrict-legacy-catalog-writes.sql` in staging. The additive restrictions preserve current policies and allow the site's trusted administrator to insert and update records, including deletion markers. Apply the script to production only after approval.
 3. In the SQL Editor, run the following after replacing the sample UUID with your administrator's user ID from **Authentication > Users**. This updates trusted app metadata while preserving existing metadata.
 
 ```sql
@@ -184,6 +184,14 @@ where id = '00000000-0000-0000-0000-000000000000'::uuid;
 5. Verify your existing policies in a staging Supabase project before making deployment changes. Deploy the public frontend over HTTPS. Configure the host to send `Content-Security-Policy` with the page's policy plus `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`. Test public browsing and sign in as an administrator in separate staging sessions. Use staging fixtures for write tests.
 
 The catalog reads bundled entries and applies cloud changes by ID. Deletions hide entries through cloud markers that preserve the saved record. Removing an animal from the catalog hides its diseases. Offline visitors see the bundled catalog. Catalog records acquire a `_vetatlas_rev` revision on their next save to detect stale edits between updated clients. A conflicting edit requires a reload.
+
+## Dog and cat library
+
+The bundled profiles include veterinary references, emergency warning signs, differential diagnoses, prognosis and species-specific details. A shared `conditionKey` pairs dog and cat profiles for a condition while each profile retains its own `id`. Clinical copy is in English and the interface continues to support English, Sorani and Arabic.
+
+The companion library works immediately from `data.json`. `supabase/seed-companion.sql` is optional for teams that want these records in the hosted editing catalog. It inserts missing records only. Existing IDs, species-specific normalized English names or aliases, condition keys and matching deletion markers take precedence. Inspect the current catalog and any additional language aliases before importing. Verify a backup and test the seed in staging. Production execution requires approval.
+
+Generate a fresh SQL seed from the reviewed catalog with `node scripts/generate-companion-seed.cjs`. Store the output as UTF-8. Clinical image credits and license information appear beside each local WebP. The original source and applicable licenses also appear in `images/COMPANION-CREDITS.md`.
 
 
 ## Content note
