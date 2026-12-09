@@ -82,7 +82,7 @@ backup directory private. Rotate the previous bundled password anywhere it was r
 - Educational symptom checker ranked by the number of matching signs.
 - Light/dark theme and English / Kurdish Sorani / Arabic interface with automatic RTL layout.
 - Keyboard navigation, visible focus states, print-friendly disease entries and persistent disclaimers.
-- 94 profiles: 19 cattle, 18 sheep, 33 dogs and 24 cats. The companion entries cover 46 distinct conditions, 11 shared by both species.
+- 132 profiles: 19 cattle, 18 sheep, 55 dogs and 40 cats. The companion entries cover 72 distinct conditions, 23 shared by both species.
 
 ## Add a disease
 
