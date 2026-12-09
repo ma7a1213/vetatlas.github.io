@@ -464,7 +464,8 @@ function Convert-DiseasePayload {
   if (-not $causativeAgent) { $errors.Add('The causative agent is required.') }
   if (-not $affected) { $errors.Add('The affected animals are required.') }
   if (-not $diagnosis) { $errors.Add('The diagnosis is required.') }
-  if (-not $postMortem) { $errors.Add('The post-mortem findings are required.') }
+  $companion = $animal -in @('dog', 'cat')
+  if (-not $companion -and -not $postMortem) { $errors.Add('The post-mortem findings are required.') }
   if (-not $treatment) { $errors.Add('The treatment is required.') }
   if (-not $prevention) { $errors.Add('The prevention is required.') }
   foreach ($pair in @(
@@ -490,12 +491,12 @@ function Convert-DiseasePayload {
   $meatSafe = Get-BoolValue $body 'meatSafe'
   if ($null -eq $zoonotic) { $errors.Add('Choose whether the disease is zoonotic.') }
   if ($null -eq $notifiable) { $errors.Add('Choose whether the disease is notifiable.') }
-  if ($null -eq $meatSafe) { $errors.Add('Choose whether the meat is safe after inspection.') }
+  if (-not $companion -and $null -eq $meatSafe) { $errors.Add('Choose whether the meat is safe after inspection.') }
 
   $zoonoticNote = Get-TextValue $body 'zoonoticNote'
   $notifiableNote = Get-TextValue $body 'notifiableNote'
   $meatNote = Get-TextValue $body 'meatNote'
-  if (-not $meatNote) { $errors.Add('The meat-safety note is required.') }
+  if (-not $companion -and -not $meatNote) { $errors.Add('The meat-safety note is required.') }
   foreach ($pair in @(
     @('Zoonotic note', $zoonoticNote), @('Reporting note', $notifiableNote), @('Meat-safety note', $meatNote)
   )) {

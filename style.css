@@ -1965,10 +1965,19 @@ html[lang="ar"] .primary-nav a, html[lang="ku"] .primary-nav a { font-size: .9re
 .detail-figure img {
   display: block;
   width: 100%;
+  height: auto;
   max-height: 480px;
   object-fit: contain;
   background: var(--surface-tinted);
 }
+.detail-figure figcaption { padding: .65rem .85rem; font-size: .77rem; color: var(--muted); }
+.catalog-emergency h2, .catalog-subheading { font-size: 1rem; }
+.catalog-subheading { margin-block: 1rem .4rem; }
+.catalog-graphic, .catalog-image-placeholder { padding: .85rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.catalog-graphic > summary { cursor: pointer; color: var(--ink); font-weight: 700; }
+.catalog-graphic[open] .detail-figure { margin-block-start: .85rem; }
+.catalog-image-placeholder { color: var(--muted); margin: 0; }
+.catalog-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; margin-block-start: 1rem; }
 
 /* ---------- Add disease form ---------- */
 .add-page h1 { margin-bottom: .5rem; font-size: clamp(1.8rem, 4.2vw, 2.8rem); }

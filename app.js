@@ -585,9 +585,42 @@
   let toastTimer = null;
 
   /* ---------- Tiny helpers ---------- */
+  const COMPANION_STRINGS = {
+    en: {
+      navDog: 'Dogs', navCat: 'Cats', brandTagline: 'Veterinary disease reference',
+      heroLede: 'A practical reference for cattle, sheep, dogs and cats, from first signs to prevention.',
+      companionList: '{animal} disease library', dogList: 'Dog disease library', catList: 'Cat disease library', companionIntro: 'Browse by condition, body system or severity.',
+      differentials: 'Other possible diagnoses', prognosis: 'Prognosis', emergencySigns: 'When to seek emergency veterinary care',
+      references: 'Veterinary references', imageSource: 'Image source', imageUnavailable: 'Verified image unavailable',
+      graphicImage: 'Show graphic clinical image', imageResized: 'Resized and converted to WebP',
+      previousPage: 'Previous', nextPage: 'Next', pageCount: 'Page {page} of {total}',
+      compareFeatureDesc: 'Compare signs, causes and care for two conditions, including across species.',
+      comparePromptBody: 'Choose two diseases to compare. You can select diseases from different species.'
+    },
+    ku: {
+      navDog: 'سەگ', navCat: 'پشیلە', brandTagline: 'سەرچاوەی نەخۆشییە ئاژەڵییەکان',
+      heroLede: 'سەرچاوەیەکی کرداری بۆ نەخۆشییەکانی مانگا، مەڕ، سەگ و پشیلە.',
+      companionList: 'کتێبخانەی نەخۆشییەکانی {animal}', companionIntro: 'بەپێی نەخۆشی، سیستەمی لەش یان توندی بگەڕێ.',
+      differentials: 'دەستنیشانکردنە گونجاوەکانی دیکە', prognosis: 'پێشبینی ئەنجامی نەخۆشی',
+      emergencySigns: 'کەی پێویستە بە پەلە پزیشکی ئاژەڵ ببینیت', references: 'سەرچاوە پزیشکییەکان',
+      imageSource: 'سەرچاوەی وێنە', imageUnavailable: 'وێنەی پشتڕاستکراوە بەردەست نییە',
+      graphicImage: 'وێنەی کلینیکی توند پیشان بدە', imageResized: 'قەبارە گۆڕدراوە و کراوەتە WebP',
+      previousPage: 'پێشوو', nextPage: 'دواتر', pageCount: 'پەڕەی {page} لە {total}'
+    },
+    ar: {
+      navDog: 'الكلاب', navCat: 'القطط', brandTagline: 'مرجع الأمراض البيطرية',
+      heroLede: 'مرجع عملي لأمراض الأبقار والأغنام والكلاب والقطط، من العلامات الأولى إلى الوقاية.',
+      companionList: 'مكتبة أمراض {animal}', companionIntro: 'تصفّح حسب المرض أو الجهاز أو درجة الشدة.',
+      differentials: 'التشخيصات المحتملة الأخرى', prognosis: 'مآل المرض', emergencySigns: 'متى تحتاج إلى رعاية بيطرية طارئة',
+      references: 'مراجع بيطرية', imageSource: 'مصدر الصورة', imageUnavailable: 'لا تتوفر صورة موثوقة',
+      graphicImage: 'عرض صورة سريرية قد تكون مزعجة', imageResized: 'أُعيد تحجيم الصورة وتحويلها إلى WebP',
+      previousPage: 'السابق', nextPage: 'التالي', pageCount: 'الصفحة {page} من {total}'
+    }
+  };
+
   function t(key, vars = {}) {
     const dict = STRINGS[state.lang] || STRINGS.en;
-    const value = dict[key] ?? STRINGS.en[key] ?? key;
+    const value = COMPANION_STRINGS[state.lang]?.[key] ?? dict[key] ?? COMPANION_STRINGS.en[key] ?? STRINGS.en[key] ?? key;
     return value.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? '');
   }
 
@@ -666,6 +699,16 @@
 
   function localizedName(d) { return tr(d?.name) || repairText(d?.id || 'Disease'); }
   function localizedSummary(d) { return tr(d?.summary) || ''; }
+  function isCompanion(animal) { return animal === 'dog' || animal === 'cat'; }
+  function animalIcon(animal) { return animal === 'cattle' ? 'cow' : animal === 'sheep' ? 'sheep' : 'stethoscope'; }
+
+  function referenceLink(url) {
+    if (typeof url !== 'string') return '';
+    try {
+      const link = new URL(url);
+      return link.protocol === 'https:' && !link.username && !link.password ? link.href : '';
+    } catch { return ''; }
+  }
   function localizedClinicalFooter(d, section) {
     const value = d?.[section];
     if (typeof value === 'string') return value;
@@ -1381,7 +1424,7 @@ function renderHome(main) {
         </div>
         <div class="hero-art" aria-hidden="true">
           <div class="hero-art__frame">
-            <div class="hero-art__label"><span>VetAtlas field guide</span><strong>Cattle &amp; sheep<br>disease reference</strong></div>
+            <div class="hero-art__label"><span>VetAtlas</span><strong>${esc(t('brandTagline'))}</strong></div>
             <svg class="hero-art__cow"><use href="#i-cow"></use></svg>
             <svg class="hero-art__sheep"><use href="#i-sheep"></use></svg>
             <div class="hero-art__grass"></div>
@@ -1483,7 +1526,7 @@ function setupHomeSearch() {
       ${shown.map(d => {
         const meta = `${tr(animalMeta(d.animal))} · ${tr(typeMeta(d.type))}`;
         return `<a class="result-link" href="${diseasePath(d)}">
-          <span class="result-link__icon">${icon(d.animal === 'cattle' ? 'cow' : 'sheep')}</span>
+          <span class="result-link__icon">${icon(animalIcon(d.animal))}</span>
           <span class="result-link__main"><strong>${esc(localizedName(d))}</strong><small>${esc(meta)}</small></span>
           ${icon('arrow-right')}
         </a>`;
@@ -1551,13 +1594,16 @@ function setupHomeSearch() {
 
 function renderListPage(main, animal) {
   const animalData = animalMeta(animal);
-  const isCattle = animal === 'cattle';
+  const animalTitle = t('companionList', { animal: tr(animalData) });
+  const title = animal === 'cattle' ? t('cattleListTitle') : animal === 'sheep' ? t('sheepListTitle') :
+    isCompanion(animal) && state.lang === 'en' ? t(animal === 'dog' ? 'dogList' : 'catList') : animalTitle;
+  const intro = animal === 'cattle' ? t('cattleListIntro') : animal === 'sheep' ? t('sheepListIntro') : t('companionIntro');
   const total = state.data.diseases.filter(d => d.animal === animal).length;
   if (!state.listFilters[animal]) {
     state.listFilters[animal] = { q: '', type: 'all', system: 'all', severity: 'all', sort: 'az' };
   }
   const filters = state.listFilters[animal];
-  document.title = `${isCattle ? t('cattleListTitle') : t('sheepListTitle')} — VetAtlas`;
+  document.title = `${title} — VetAtlas`;
 
   const typeOptions = state.data.types
     .filter(type => state.data.diseases.some(d => d.animal === animal && d.type === type.id))
@@ -1576,11 +1622,11 @@ function renderListPage(main, animal) {
         <span aria-current="page">${esc(tr(animalData))}</span>
       </nav>
       <header class="page-head">
-        <p class="eyebrow">${icon(isCattle ? 'cow' : 'sheep')} ${esc(tr(animalData))}</p>
-        <h1>${esc(isCattle ? t('cattleListTitle') : t('sheepListTitle'))}</h1>
-        <p>${esc(isCattle ? t('cattleListIntro') : t('sheepListIntro'))}</p>
+        <p class="eyebrow">${icon(animalIcon(animal))} ${esc(tr(animalData))}</p>
+        <h1>${esc(title)}</h1>
+        <p>${esc(intro)}</p>
         <div class="page-head__meta">
-          <span class="pill">${icon(isCattle ? 'cow' : 'sheep')} ${esc(t('conditionsCount', { count: formatNumber(total) }))}</span>
+          <span class="pill">${icon(animalIcon(animal))} ${esc(t('conditionsCount', { count: formatNumber(total) }))}</span>
         </div>
       </header>
 
@@ -1643,6 +1689,7 @@ function setupListPage(animal) {
   const clearAll = document.getElementById('clear-filters');
 
   const update = ({ sync = false } = {}) => {
+    filters.page = 1;
     if (sync) {
       if (search) search.value = filters.q;
       if (type) type.value = filters.type;
@@ -1656,9 +1703,7 @@ function setupListPage(animal) {
 
   search?.addEventListener('input', () => {
     filters.q = search.value;
-    if (clearSearch) clearSearch.hidden = !filters.q;
-    if (clearAll) clearAll.disabled = !hasActiveFilters(filters);
-    refreshListResults(animal);
+    update();
   });
   type?.addEventListener('change', () => { filters.type = type.value; update(); });
   system?.addEventListener('change', () => { filters.system = system.value; update(); });
@@ -1676,6 +1721,13 @@ function setupListPage(animal) {
 
   const results = document.getElementById('disease-results');
   results?.addEventListener('click', event => {
+    const pageButton = event.target.closest('button[data-list-page]');
+    if (pageButton) {
+      filters.page = Number(pageButton.dataset.listPage);
+      refreshListResults(animal);
+      document.getElementById('list-results-heading')?.focus();
+      return;
+    }
     const compareButton = event.target.closest('[data-compare-key]');
     if (compareButton) {
       event.preventDefault();
@@ -1699,7 +1751,8 @@ function setupListPage(animal) {
   results?.addEventListener('change', event => {
     if (event.target.id === 'list-sort') {
       filters.sort = event.target.value;
-      refreshListResults(animal);
+      update();
+      document.getElementById('list-sort')?.focus();
     }
   });
 
@@ -1739,6 +1792,11 @@ function refreshListResults(animal) {
   if (summary) summary.textContent = t('showingCount', { visible: formatNumber(filtered.length), total: formatNumber(all.length) });
   const live = document.getElementById('list-live');
   if (live) live.textContent = t('showingCount', { visible: formatNumber(filtered.length), total: formatNumber(all.length) });
+  const pageSize = 24;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.max(1, Math.min(filters.page || 1, pageCount));
+  filters.page = page;
+  const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   const active = [];
   if (filters.q) active.push({ key: 'q', label: `${t('searchShort')}: ${filters.q}` });
@@ -1748,7 +1806,7 @@ function refreshListResults(animal) {
 
   container.innerHTML = `
     <div class="results-bar">
-      <h2 id="list-results-heading">${esc(t('showingCount', { visible: formatNumber(filtered.length), total: formatNumber(all.length) }))}</h2>
+      <h2 id="list-results-heading" tabindex="-1">${esc(t('showingCount', { visible: formatNumber(filtered.length), total: formatNumber(all.length) }))}</h2>
       <label class="results-bar__sort">${icon('sort')} <span>${esc(t('sortBy'))}</span>
         <select id="list-sort" aria-label="${esc(t('sortBy'))}">
           <option value="az"${filters.sort === 'az' ? ' selected' : ''}>${esc(t('sortAz'))}</option>
@@ -1759,7 +1817,7 @@ function refreshListResults(animal) {
     ${active.length ? `<div class="active-filters" aria-label="${esc(t('activeFilters'))}">${active.map(item => `
       <span class="filter-chip">${esc(item.label)} <button type="button" data-remove-filter="${esc(item.key)}" aria-label="${esc(t('removeFilter', { name: item.label }))}">${icon('x')}</button></span>
     `).join('')}</div>` : ''}
-    ${filtered.length ? `<ul class="disease-grid">${filtered.map(d => {
+    ${visible.length ? `<ul class="disease-grid">${visible.map(d => {
       try { return renderDiseaseCard(d); }
       catch (error) { console.error('Disease card could not render:', d?.id, error); return ''; }
     }).join('')}</ul>` : `
@@ -1768,7 +1826,12 @@ function refreshListResults(animal) {
         <h3>${esc(t('noDiseasesTitle'))}</h3>
         <p>${esc(t('noDiseasesBody'))}</p>
         <button class="btn btn--secondary btn--small" type="button" data-reset-list>${esc(t('resetFilters'))}</button>
-      </div>`}`;
+      </div>`}
+    ${pageCount > 1 ? `<div class="catalog-pagination">
+      <button class="btn btn--secondary btn--small" type="button" data-list-page="${page - 1}"${page === 1 ? ' disabled' : ''}>${esc(t('previousPage'))}</button>
+      <span role="status">${esc(t('pageCount', { page: formatNumber(page), total: formatNumber(pageCount) }))}</span>
+      <button class="btn btn--secondary btn--small" type="button" data-list-page="${page + 1}"${page === pageCount ? ' disabled' : ''}>${esc(t('nextPage'))}</button>
+    </div>` : ''}`;
 
   refreshCompareButtons();
 }
@@ -1781,7 +1844,7 @@ function renderDiseaseCard(d) {
   const systems = diseaseSystems.slice(0, 3).map(systemChip).join('');
   const image = imageSrc(d);
   return `<li class="disease-card card-focus">
-    ${image ? `<div class="disease-card__media"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"></div>` : ''}
+    ${image && !d.imageCredit?.graphic ? `<div class="disease-card__media"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"></div>` : ''}
     <div class="disease-card__top">
       <span class="disease-card__icon">${icon(SYSTEM_ICONS[primarySystem] || 'pulse')}</span>
       <div class="disease-card__badges">
@@ -1810,9 +1873,22 @@ function renderDiseaseCard(d) {
    VetAtlas — disease detail page
    ========================================================= */
 
+function renderClinicalImage(d) {
+  const src = imageSrc(d);
+  if (!src) return isCompanion(d.animal) ? `<p class="catalog-image-placeholder">${icon('info')} ${esc(t('imageUnavailable'))}</p>` : '';
+  const credit = d.imageCredit;
+  const source = referenceLink(credit?.source);
+  const license = referenceLink(credit?.licenseUrl);
+  const sized = Number.isInteger(credit?.width) && credit.width > 0 && Number.isInteger(credit?.height) && credit.height > 0;
+  const figure = `<figure class="detail-figure">
+    <img src="${esc(src)}" alt="${esc(d.imageAlt || localizedName(d))}"${sized ? ` width="${credit.width}" height="${credit.height}"` : ''} loading="lazy" decoding="async">
+    ${source ? `<figcaption><a href="${esc(source)}" rel="noreferrer">${esc(t('imageSource'))}</a> · <bdi>${esc(credit.author)}</bdi> · ${license ? `<a href="${esc(license)}" rel="noreferrer"><bdi>${esc(credit.license)}</bdi></a>` : `<bdi>${esc(credit.license)}</bdi>`}${credit.changes ? ` · ${esc(t('imageResized'))}` : ''}</figcaption>` : ''}
+  </figure>`;
+  return credit?.graphic ? `<details class="catalog-graphic"><summary>${esc(t('graphicImage'))}</summary>${figure}</details>` : figure;
+}
+
 function renderDetailPage(main, d) {
   const animal = animalMeta(d.animal);
-  const isCattle = d.animal === 'cattle';
   const en = state.lang === 'en' ? '' : ' lang="en" dir="ltr"';
   const otherNames = ['en', 'ku', 'ar']
     .filter(lang => lang !== state.lang && d.name?.[lang])
@@ -1821,7 +1897,13 @@ function renderDetailPage(main, d) {
   const systems = (d.systems || []).map(systemChip).join('');
   const aliases = (d.aliases || []).join(', ');
   const key = compareKey(d);
-  const image = imageSrc(d);
+  const alternate = d.conditionKey && state.data.diseases.find(item => item.conditionKey === d.conditionKey && item.animal !== d.animal);
+  const differentials = Array.isArray(d.differentials) ? d.differentials : [];
+  const emergency = Array.isArray(d.emergencySigns) ? d.emergencySigns : [];
+  const references = (Array.isArray(d.references) ? d.references : []).map(ref => {
+    const url = referenceLink(ref?.url);
+    return url && typeof ref.title === 'string' ? `<li><a href="${esc(url)}" rel="noreferrer">${esc(ref.title)}</a></li>` : '';
+  }).filter(Boolean);
   document.title = `${localizedName(d)} — VetAtlas`;
 
   main.innerHTML = `
@@ -1846,6 +1928,7 @@ function renderDetailPage(main, d) {
         <h1>${esc(localizedName(d))}</h1>
         ${otherNames ? `<div class="detail-hero__alt">${otherNames}</div>` : ''}
         <p class="detail-hero__summary">${esc(localizedSummary(d))}</p>
+        ${alternate ? `<p><a class="btn btn--secondary btn--small" href="${diseasePath(alternate)}">${esc(t('companionList', { animal: tr(animalMeta(alternate.animal)) }))}: ${esc(localizedName(alternate))}</a></p>` : ''}
         <div class="detail-hero__foot">
           <div class="detail-hero__systems">${systems}</div>
           <div class="detail-hero__actions">
@@ -1860,10 +1943,11 @@ function renderDetailPage(main, d) {
 
       <div class="detail-layout">
         <div class="detail-main">
-          ${image ? `
-          <figure class="detail-figure">
-            <img src="${esc(image)}" alt="${esc(d.imageAlt || localizedName(d))}" loading="lazy" decoding="async">
-          </figure>` : ''}
+          ${emergency.length ? `<section class="info-callout info-callout--danger catalog-emergency" aria-labelledby="emergency-title">
+            ${icon('alert')} <div><h2 id="emergency-title">${esc(t('emergencySigns'))}</h2>
+            <ul class="symptom-list"${en}>${emergency.map(sign => `<li>${esc(sign)}</li>`).join('')}</ul></div>
+          </section>` : ''}
+          ${renderClinicalImage(d)}
 
           <section class="detail-card" aria-labelledby="symptoms-title">
             <div class="detail-card__head">
@@ -1888,6 +1972,7 @@ function renderDetailPage(main, d) {
             </div>
             <p class="detail-card__lead"${en}>${esc(d.diagnosis)}</p>
             ${d.diagnosisFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'diagnosisFooter'))}</em></p>` : ''}
+            ${differentials.length ? `<h3 class="catalog-subheading">${esc(t('differentials'))}</h3><ul class="symptom-list"${en}>${differentials.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : ''}
           </section>
 
           ${d.postMortem ? `
@@ -1907,6 +1992,7 @@ function renderDetailPage(main, d) {
             </div>
             <p class="detail-card__lead"${en}>${esc(d.treatment)}</p>
             ${d.treatmentFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'treatmentFooter'))}</em></p>` : ''}
+            ${d.prognosis ? `<h3 class="catalog-subheading">${esc(t('prognosis'))}</h3><p${en}>${esc(d.prognosis)}</p>` : ''}
           </section>
 
           <section class="detail-card" aria-labelledby="prevention-title">
@@ -1917,6 +2003,10 @@ function renderDetailPage(main, d) {
             <p class="detail-card__lead"${en}>${esc(d.prevention)}</p>
             ${d.preventionFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'preventionFooter'))}</em></p>` : ''}
           </section>
+
+          ${references.length ? `<section class="detail-card" aria-labelledby="references-title">
+            <h2 id="references-title">${esc(t('references'))}</h2><ul class="symptom-list"${en}>${references.join('')}</ul>
+          </section>` : ''}
 
           ${d.notifiable ? `
           <div class="info-callout info-callout--warning">
@@ -1938,7 +2028,7 @@ function renderDetailPage(main, d) {
             <dl>
               <div class="quick-fact">
                 <dt>${esc(t('animalLabel'))}</dt>
-                <dd><span class="pill">${icon(isCattle ? 'cow' : 'sheep')} ${esc(tr(animal))}</span></dd>
+                <dd><span class="pill">${icon(animalIcon(d.animal))} ${esc(tr(animal))}</span></dd>
               </div>
               <div class="quick-fact">
                 <dt>${esc(t('causativeAgent'))}</dt>
@@ -2183,7 +2273,7 @@ function renderCompareColumn(d) {
   return `
     <article class="compare-column">
       <header class="compare-column__head">
-        <p class="eyebrow">${icon(d.animal === 'cattle' ? 'cow' : 'sheep')} ${esc(tr(animal))}</p>
+        <p class="eyebrow">${icon(animalIcon(d.animal))} ${esc(tr(animal))}</p>
         <h2>${esc(localizedName(d))}</h2>
         ${otherNames ? `<p>${otherNames}</p>` : ''}
         <div class="compare-column__badges">
@@ -2482,7 +2572,7 @@ function refreshCheckerResults() {
             <div class="match-card__top">
               <div>
                 <span class="match-card__name">${esc(localizedName(d))}</span>
-                <span class="match-card__animal">${icon(d.animal === 'cattle' ? 'cow' : 'sheep')} ${esc(tr(animalMeta(d.animal)))} · ${esc(tr(severityMeta(d.severity)))}</span>
+                <span class="match-card__animal">${icon(animalIcon(d.animal))} ${esc(tr(animalMeta(d.animal)))} · ${esc(tr(severityMeta(d.severity)))}</span>
               </div>
               <span class="match-score">
                 <strong>${esc(t('matchLabel', { percent: formatNumber(percent) }))}</strong>
@@ -3147,6 +3237,19 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     renderPreview();
   }
 
+  const animalField = /** @type {HTMLSelectElement | null} */ (document.getElementById('add-animal'));
+  const updateLivestockFields = () => {
+    const companion = isCompanion(animalField?.value);
+    for (const id of ['add-postmortem', 'add-meat', 'add-meat-note']) {
+      const field = document.getElementById(id);
+      const wrapper = field?.closest('.field');
+      if (wrapper instanceof HTMLElement) wrapper.hidden = companion;
+      if (field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) field.required = !companion;
+    }
+  };
+  animalField?.addEventListener('change', updateLivestockFields);
+  updateLivestockFields();
+
   tagFilter?.addEventListener('input', () => {
     const query = normalized(tagFilter.value);
     let visible = 0;
@@ -3222,13 +3325,15 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     required('add-causative', payload.causativeAgent, 'addCausative');
     required('add-affected', payload.affected, 'addAffected');
     required('add-diagnosis', payload.diagnosis, 'addDiagnosis');
-    required('add-postmortem', payload.postMortem, 'addPostMortem');
+    if (!isCompanion(payload.animal)) required('add-postmortem', payload.postMortem, 'addPostMortem');
     required('add-treatment', payload.treatment, 'addTreatment');
     required('add-prevention', payload.prevention, 'addPrevention');
     required('add-zoonotic', payload.zoonotic, 'addZoonotic');
     required('add-notifiable', payload.notifiable, 'addNotifiable');
-    required('add-meat', payload.meatSafe, 'addMeatSafe');
-    required('add-meat-note', payload.meatNote, 'addMeatNote');
+    if (!isCompanion(payload.animal)) {
+      required('add-meat', payload.meatSafe, 'addMeatSafe');
+      required('add-meat-note', payload.meatNote, 'addMeatNote');
+    }
     if (!payload.systems.length) {
       markInvalid('add-systems');
       problems.push(t('addNeedSystems'));
@@ -3275,20 +3380,23 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
         ...payload,
         zoonotic: payload.zoonotic === 'yes',
         notifiable: payload.notifiable === 'yes',
-        meatSafe: payload.meatSafe === 'yes',
+        meatSafe: isCompanion(payload.animal) ? disease?.meatSafe ?? null : payload.meatSafe === 'yes',
         image: imagePath,
         imageAlt: value('add-image-alt')
       };
       const { name, summary, ...diseaseData } = body;
-      const diseaseId = isEdit ? disease.id : body.name.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').replace(/-+/g, '-');
-      if (!diseaseId) throw new Error(t('addFieldRequired', { field: t('addNameEn') }));
+      const slug = body.name.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (!isEdit && !slug) throw new Error(t('addFieldRequired', { field: t('addNameEn') }));
+      const diseaseId = isEdit ? disease.id : isCompanion(body.animal) ? `${body.animal}-${slug}` : slug;
       const condition = {
         ...disease, ...diseaseData,
         name: { ...(typeof disease?.name === 'object' ? disease.name : {}), ...name },
         summary: { ...(typeof disease?.summary === 'object' ? disease.summary : {}), ...summary },
         id: diseaseId, animal: body.animal
       };
-      if (!isEdit && state.data.diseases.some(item => item.id === diseaseId)) {
+      if (disease?.imageCredit && imagePath !== disease.image) condition.imageCredit = null;
+      if (!isEdit && state.data.diseases.some(item => item.id === diseaseId || (item.animal === body.animal &&
+        [typeof item.name === 'string' ? item.name : item.name?.en, ...item.aliases].some(label => normalized(label) === normalized(body.name.en))))) {
         throw new Error('A disease with this ID already exists.');
       }
       const { id, animal, ...data } = condition;
