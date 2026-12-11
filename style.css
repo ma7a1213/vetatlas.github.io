@@ -2320,6 +2320,9 @@ details[open] > summary .disclosure-chevron { rotate: 180deg; }
 /* ---------- Veterinary AI assistant and settings ---------- */
 .ai-page { max-inline-size: 900px; }
 .ai-disclaimer p { margin: .45rem 0 0; }
+.ai-topic { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: baseline; margin: 0; font-size: .88rem; }
+.ai-topic span { color: var(--muted); }
+.ai-topic a { min-inline-size: 0; overflow-wrap: anywhere; font-weight: 700; }
 .ai-panel, .ai-settings, .ai-settings__fields, .ai-meter, .ai-compose {
   display: grid;
   gap: 1rem;

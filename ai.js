@@ -237,7 +237,7 @@ function addMessage(log, t, item) {
     const refs = element('ul', 'ai-references');
     refs.setAttribute('aria-label', t('references'));
     for (const source of item.sources) {
-      if (!['dog', 'cat'].includes(source?.animal) || !/^[a-z0-9-]{1,100}$/.test(source.id || '')) continue;
+      if (!['dog', 'cat', 'cattle', 'sheep'].includes(source?.animal) || !/^[a-z0-9-]{1,100}$/.test(source.id || '')) continue;
       const link = element('a', '', typeof source.name === 'string' ? source.name : '');
       link.dir = 'auto';
       link.href = '#/disease/' + source.animal + '/' + source.id;
@@ -254,8 +254,9 @@ function addMessage(log, t, item) {
 async function readChat(response, onFrame) {
   if (!response.headers.get('Content-Type')?.includes('x-ndjson')) {
     const data = await response.json();
-    if (typeof data.emergency !== 'string') throw new Error('provider_response');
-    onFrame({ delta: data.emergency });
+    const message = data.emergency || data.guidance;
+    if (typeof message !== 'string') throw new Error('provider_response');
+    onFrame({ delta: message, sources: data.sources });
     return;
   }
   if (!response.body) throw new Error('provider_response');
@@ -294,7 +295,7 @@ const providerModels = {
 };
 const customModel = '__custom_model__';
 
-export function assistant(container, lang) {
+export function assistant(container, lang, topic = null) {
   const t = key => translate(lang, key);
   const view = new AbortController();
   let request;
@@ -314,6 +315,13 @@ export function assistant(container, lang) {
   general.append(element('strong', '', t('disclaimer')), element('p', '', t('urgent')));
   container.append(general);
   const panel = element('div', 'detail-card ai-panel');
+  if (topic) {
+    const context = element('p', 'ai-topic');
+    const entry = element('a', '', topic.name + ' · ' + topic.species);
+    entry.href = topic.href;
+    context.append(element('span', '', t('diseaseTopic')), entry);
+    panel.append(context);
+  }
   const log = element('div', 'ai-log');
   log.setAttribute('role', 'region');
   log.setAttribute('aria-label', t('chat'));
@@ -367,6 +375,10 @@ export function assistant(container, lang) {
   message.rows = 1;
   message.maxLength = 1800;
   message.required = true;
+  if (topic) {
+    const parts = { disease: topic.name, animal: topic.species };
+    message.value = t('diseasePrompt').replace(/\{(disease|animal)\}/g, (_, name) => parts[name]).slice(0, message.maxLength);
+  }
   const file = fieldInput('file');
   file.accept = 'image/jpeg,image/png,image/webp';
   file.hidden = true;
@@ -536,7 +548,7 @@ export function assistant(container, lang) {
     setError('');
     status.textContent = t(own ? 'working' : 'verifying');
     const payload = {
-      action: own ? 'personal' : 'chat', language: lang, animal: 'any',
+      action: own ? 'personal' : 'chat', language: lang, animal: topic?.animal || 'any', disease: topic?.id,
       turns: contextTurns(question, conversation), image: currentPhoto || undefined,
       ...(own ? { provider: provider.value, model: selectedModel(), endpoint: endpoint.value.trim(), key: key.value.trim() } : {}),
       challenge: undefined

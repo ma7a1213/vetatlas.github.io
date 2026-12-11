@@ -1,4 +1,5 @@
 const en = {
+  diseaseTopic: "Discussing", diseasePrompt: "What should I know about {disease} in {animal}?",
   connection: "Connection settings", chooseModel: "AI model", otherModel: "Other model…", messageInput: "Message", messagePlaceholder: "Type a message…",
   keyMode: "AI access",
   siteKeyMode: "VetAtlas shared key",
@@ -46,6 +47,7 @@ const en = {
   provider_filtered: 'The provider declined this request.', provider_unavailable: 'The provider is temporarily unavailable.'
 };
 const ar = {
+  diseaseTopic: "موضوع المحادثة", diseasePrompt: "ما الذي ينبغي أن أعرفه عن {disease} لدى {animal}؟",
   connection: "إعدادات الاتصال", chooseModel: "نموذج الذكاء الاصطناعي", otherModel: "نموذج آخر…", messageInput: "الرسالة", messagePlaceholder: "اكتب رسالة…",
   keyMode: "طريقة استخدام الذكاء الاصطناعي",
   siteKeyMode: "مفتاح VetAtlas المشترك",
@@ -92,6 +94,7 @@ const ar = {
   provider_unavailable: 'المزود غير متاح مؤقتًا.'
 };
 const ku = {
+  diseaseTopic: "بابەتی گفتوگۆ", diseasePrompt: "دەربارەی {disease} لە {animal} چی بزانم؟",
   connection: "ڕێکخستنەکانی پەیوەندی", chooseModel: "مۆدێلی ژیری دەستکرد", otherModel: "مۆدێلێکی تر…", messageInput: "پەیام", messagePlaceholder: "پەیامێک بنووسە…",
   keyMode: "شێوازی بەکارهێنانی ژیری دەستکرد",
   siteKeyMode: "کلیلی هاوبەشی VetAtlas",

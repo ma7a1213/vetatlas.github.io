@@ -332,3 +332,30 @@ test('personal credentials work without a database and route only to the chosen 
   for (let i = 0; i < 7; i++) await (await call(body)).text();
   assert.equal((await call(body)).status, 429);
 });
+
+test('reviewed disease links keep the selected topic for follow-up questions', async () => {
+  const f = fixture();
+  await f.save();
+  const reply = await f.chat({ animal: 'cattle', disease: 'bloat', turns: [{ role: 'user', text: 'What should I watch for?' }] });
+  const frames = (await reply.text()).trim().split('\n').map(line => JSON.parse(line));
+  assert.equal(frames[0].sources[0].id, 'bloat');
+  assert.equal(frames[0].sources[0].animal, 'cattle');
+  assert.ok(f.upstream[0].data.messages[0].content.includes('Selected reviewed disease: ' + JSON.stringify(frames[0].sources[0].name)));
+  const other = await f.chat({ animal: 'dog', disease: 'dog-hip-dysplasia', challenge: 'valid-hip',
+    turns: [{ role: 'user', text: 'What questions should I ask my vet?' }] });
+  assert.match(await other.text(), /"id":"dog-hip-dysplasia"/);
+});
+
+test('reportable disease links return local guidance without contacting an AI provider', async () => {
+  const f = fixture();
+  await f.save();
+  for (const [animal, id] of [['cattle', 'anthrax'], ['sheep', 'anthrax-sheep']]) {
+    const response = await f.chat({ animal, disease: id, turns: [{ role: 'user', text: 'What should I know?' }] });
+    const body = await response.json();
+    assert.equal(body.sources[0].id, id);
+    assert.match(body.guidance, /animal-health authority/);
+  }
+  assert.equal(f.checked, 0);
+  assert.equal(f.reserved, 0);
+  assert.equal(f.upstream.length, 0);
+});

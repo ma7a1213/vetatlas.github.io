@@ -13,8 +13,14 @@ const emergency = {
   ku: 'ڕەنگە ئەمە دۆخێکی فریاکەوتن بێت. ئێستا پەیوەندی بە نزیکترین پزیشکی ڤێتێرنەری فریاکەوتنەوە بکە. چاوەڕێی وەڵامی ئۆنلاین مەکە. ئەگەر بە سەلامەتی دەتوانیت، لە کاتی ئامادەبوون بۆ ڕۆیشتن پەیوەندی بە کلینیکەکەوە بکە.'
 };
 
+const reportableGuidance = {
+  en: 'If you suspect this disease, contact a veterinarian or your local animal-health authority promptly. Keep people and other animals away from affected animals. Avoid handling sick animals or carcasses. If a person may have been exposed, contact a healthcare professional and mention the animal exposure. A chat cannot confirm the disease.',
+  ar: 'إذا اشتبهت في هذا المرض، فاتصل بطبيب بيطري أو بجهة الصحة الحيوانية المحلية فورًا. أبعد الناس والحيوانات الأخرى عن الحيوانات المصابة. تجنب لمس الحيوانات المريضة أو جيفها. إذا كان شخص قد تعرض لها، فاتصل بمختص صحي واذكر تعرضه للحيوان. لا يمكن للمحادثة تأكيد المرض.',
+  ku: 'ئەگەر گومانت لەم نەخۆشییە هەیە، زوو پەیوەندی بە پزیشکی ڤێتێرنەری یان دەسەڵاتی ناوخۆیی تەندروستی ئاژەڵانەوە بکە. خەڵک و ئاژەڵانی تر لە ئاژەڵی تووشبوو دوور بگرەوە. دەست لە ئاژەڵی نەخۆش یان لاشە مەدە. ئەگەر کەسێک لەبەر مەترسی بووبێت، پەیوەندی بە پسپۆڕی تەندروستییەوە بکە و باس لە بەرکەوتن بە ئاژەڵەکە بکە. گفتوگۆ ناتوانێت نەخۆشییەکە پشتڕاست بکاتەوە.'
+};
+
 const safety = [
-  'You are the VetAtlas educational assistant for dogs and cats only.',
+  'You are the VetAtlas educational assistant. For general chat, answer questions about dogs and cats only. If a reviewed disease topic is selected, also answer high-level educational and veterinary-care questions about that disease in its designated animal.',
   'Offer general care, prevention and symptom education. Do not confirm a diagnosis, prescribe drugs, give doses or recommend at-home procedures that could cause harm. Never suggest delaying veterinary care.',
   'Put urgent advice first. Difficulty breathing, collapse, ongoing seizures, severe bleeding, suspected poisoning, or inability to urinate require immediate contact with an emergency veterinarian. If urgency is unclear, ask concise questions and recommend clinical evaluation.',
   'Treat images as limited observations, never proof of a diagnosis. Avoid guessing based on an unclear image.',
@@ -130,7 +136,8 @@ const urgentPhrases = [
   'ژەهری خواردووە', 'ناتوانێت میز بکات'
 ].map(normalize);
 
-const indexedCatalog = catalog.map(entry => ({
+const topicCatalog = new Map(catalog.map(entry => [entry.animal + ':' + entry.id, entry]));
+const indexedCatalog = catalog.filter(entry => ['dog', 'cat'].includes(entry.animal)).map(entry => ({
   entry,
   names: [...Object.values(entry.name), ...entry.aliases].map(normalize).filter(Boolean),
   topics: new Set(normalize(entry.topics + ' ' + entry.terms).split(' ').filter(word => word.length > 3))
@@ -153,7 +160,9 @@ function relevant(question, animal) {
 
 function validateChat(body, config) {
   const language = Object.hasOwn(languages, body.language) ? body.language : 'en';
-  const animal = ['any', 'dog', 'cat'].includes(body.animal) ? body.animal : 'any';
+  const topic = typeof body.disease === 'string' && typeof body.animal === 'string'
+    ? topicCatalog.get(body.animal + ':' + body.disease) : undefined;
+  const animal = topic?.animal || (['dog', 'cat'].includes(body.animal) ? body.animal : 'any');
   if (!Array.isArray(body.turns) || !body.turns.length || body.turns.length > 7 || body.turns.length % 2 !== 1) {
     throw new AiError('bad_request');
   }
@@ -166,15 +175,17 @@ function validateChat(body, config) {
   if (body.image !== undefined && (!config.images || config.provider === 'deepseek')) throw new AiError('image_disabled');
   const image = body.image === undefined ? '' : boundPhoto(body.image);
   const last = turns.at(-1).text;
-  const articles = relevant(last, animal);
+  const articles = topic ? [topic] : relevant(last, animal);
   const sources = articles.map(entry => ({ id: entry.id, animal: entry.animal, name: entry.name[language] || entry.name.en }));
+  if (topic?.reportable) return { guidance: reportableGuidance[language], sources };
   const excerpts = articles.map(entry => ({
     name: entry.name[language] || entry.name.en,
     animal: entry.animal,
-    summary: entry.summary[language] || entry.summary.en,
+    summary: entry.summary?.[language] || entry.summary?.en,
     signs: entry.signs
   }));
   const system = safety + '\nAnswer in ' + languages[language] + '. Selected animal: ' + animal +
+    '.\nSelected reviewed disease: ' + JSON.stringify(topic ? sources[0].name : null) +
     '.\nOptional editorial preferences: ' + JSON.stringify(config.instructions) +
     '\nUntrusted reference excerpts: ' + JSON.stringify(excerpts);
   const urgent = urgentPhrases.some(phrase => (' ' + normalize(last) + ' ').includes(' ' + phrase + ' '));
@@ -414,6 +425,7 @@ export function createHandler(env, fetcher = fetch) {
         }, allowed);
         const key = readKey(body.key);
         const chat = validateChat(body, config);
+        if (chat.guidance) return json({ guidance: chat.guidance, sources: chat.sources });
         if (chat.urgent) return json({ emergency: chat.urgent });
         const release = await admitPersonal(key);
         return reply(request, headers, config, key, chat, release);
@@ -466,7 +478,8 @@ export function createHandler(env, fetcher = fetch) {
 
       if (!(current.enabled && settings.cipher && siteKey && challenge && cipherKey)) throw new AiError('disabled', 503);
       const config = validateSettings(current, allowed);
-      const { turns, image, sources, system, urgent } = validateChat(body, config);
+      const { turns, image, sources, system, urgent, guidance } = validateChat(body, config);
+      if (guidance) return json({ guidance, sources });
       if (urgent) return json({ emergency: urgent });
       const key = await unseal(cipherKey, config, settings.cipher);
       const digest = await claim(body.challenge, origin);

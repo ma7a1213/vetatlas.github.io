@@ -30,6 +30,7 @@
   /* ---------- Interface translations ---------- */
   const STRINGS = {
     en: {
+      askAI: 'Ask AI',
       navAI: 'AI Assistant', aiSettings: 'AI Settings', aiUnavailable: 'The AI assistant is currently unavailable.',
       skipLink: 'Skip to content',
       eduStrip: 'For education only. Consult a licensed veterinarian.',
@@ -213,6 +214,7 @@
       notFoundBack: 'Return home'
     },
     ku: {
+      askAI: 'لە AI بپرسە',
       navAI: 'یاریدەدەری ژیری دەستکرد', aiSettings: 'ڕێکخستنەکانی ژیری دەستکرد', aiUnavailable: 'یاریدەدەر ئێستا بەردەست نییە.',
       skipLink: 'بازدان بۆ ناوەڕۆک',
       eduStrip: 'تەنها بۆ فێربوون. پرسیار لە ڤێتەرینەرێکی مۆڵەتدار بکە.',
@@ -387,6 +389,7 @@
       notFoundBack: 'گەڕانەوە بۆ سەرەتا'
     },
     ar: {
+      askAI: 'اسأل الذكاء الاصطناعي',
       navAI: 'مساعد الذكاء الاصطناعي', aiSettings: 'إعدادات الذكاء الاصطناعي', aiUnavailable: 'المساعد غير متاح حاليًا.',
       skipLink: 'تخطَّ إلى المحتوى',
       eduStrip: 'للتعليم فقط. استشر طبيباً بيطرياً مرخّصاً.',
@@ -1239,7 +1242,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
         break;
       case 'compare': renderComparePage(main, route.params); break;
       case 'checker': renderCheckerPage(main, route.params); break;
-      case 'assistant': cleanupView = renderAiRoute(main, false); break;
+      case 'assistant': cleanupView = renderAiRoute(main, false, route.params); break;
       case 'ai-settings':
         if (!AUTH.user) renderLoginPage(main, '#/ai-settings');
         else cleanupView = renderAiRoute(main, true);
@@ -1271,7 +1274,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     }
   }
 
-  function renderAiRoute(main, admin) {
+  function renderAiRoute(main, admin, params = null) {
     const title = t(admin ? 'aiSettings' : 'navAI');
     document.title = title + ' — VetAtlas';
     const container = document.createElement('div');
@@ -1290,8 +1293,13 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     let cleanup;
     let disposed = false;
     const lang = state.lang;
+    const disease = params && byKey(compareKey({ animal: params.get('animal'), id: params.get('disease') }));
+    const topic = disease ? {
+      id: disease.id, animal: disease.animal, name: localizedName(disease),
+      species: tr(animalMeta(disease.animal)), href: diseasePath(disease)
+    } : null;
     import('./ai.js').then(ai => {
-      if (!disposed) cleanup = admin ? ai.admin(container, lang) : ai.assistant(container, lang);
+      if (!disposed) cleanup = admin ? ai.admin(container, lang) : ai.assistant(container, lang, topic);
     }).catch(() => {
       if (!disposed) status.textContent = t('aiUnavailable');
     });
@@ -1995,6 +2003,7 @@ function renderDetailPage(main, d) {
             <button class="btn btn--secondary btn--small" type="button" data-detail-compare="${esc(key)}" aria-pressed="${isComparing(d)}">
               ${icon(isComparing(d) ? 'check' : 'compare')} <span>${esc(isComparing(d) ? t('inComparison') : t('addToCompare'))}</span>
             </button>
+            <a class="btn btn--secondary btn--small" href="#/assistant?${esc(new URLSearchParams({ animal: d.animal, disease: d.id }).toString())}">${icon('spark')} ${esc(t('askAI'))}</a>
             <a class="btn btn--ghost btn--small" data-admin-only hidden href="${diseasePath(d, 'edit')}">${icon('edit')} ${esc(t('editDisease'))}</a>
 
           </div>
