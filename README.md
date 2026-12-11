@@ -1,5 +1,7 @@
 # VetAtlas — veterinary disease reference
 
+[Open the live VetAtlas veterinary disease guide](https://vetatlas.dpdns.org/)
+
 VetAtlas is a static disease guide for cattle, sheep, dogs and cats. It uses the bundled catalog for offline reading and Supabase for shared catalog changes.
 
 **For education only. Consult a licensed veterinarian.**
