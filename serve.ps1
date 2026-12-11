@@ -13,20 +13,22 @@
 #   POST /api/diseases               -> appends a disease entry (admin only)
 #   PUT  /api/diseases/{animal}/{id} -> edits a disease entry (admin only)
 #
-# The administrator password is not stored in this file. Only a PBKDF2-SHA256
-# hash is kept below; see README.md for how to change the password.
+# Local administration is optional. See README.md to configure a verifier.
 
 param([int]$Port = 8000)
 
 $root = [IO.Path]::GetFullPath((Split-Path -Parent $MyInvocation.MyCommand.Path))
-$rootPrefix = $root.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
 $dataPath = Join-Path $root 'data.json'
 $imagesDir = Join-Path $root 'images'
-$backupPath = Join-Path $root 'data.bak.json'
+$backupDir = Join-Path $root '.vetatlas-backups'
 $prefix = "http://localhost:$Port/"
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add($prefix)
 $utf8 = New-Object System.Text.UTF8Encoding($false)
+$strictUtf8 = New-Object System.Text.UTF8Encoding($false, $true)
+$allowedFiles = @('index.html', 'style.css', 'app.js', 'data.json', 'supabase-config.js')
+$policy = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https://*.supabase.co"
+$staticCache = @{}
 
 if (-not (Test-Path -LiteralPath $imagesDir)) {
   New-Item -ItemType Directory -Path $imagesDir -Force | Out-Null
@@ -43,19 +45,14 @@ try {
 
 $mime = @{
   '.html' = 'text/html; charset=utf-8'
-  '.htm'  = 'text/html; charset=utf-8'
   '.css'  = 'text/css; charset=utf-8'
   '.js'   = 'application/javascript; charset=utf-8'
   '.json' = 'application/json; charset=utf-8'
-  '.svg'  = 'image/svg+xml'
   '.png'  = 'image/png'
   '.jpg'  = 'image/jpeg'
   '.jpeg' = 'image/jpeg'
   '.webp' = 'image/webp'
   '.gif'  = 'image/gif'
-  '.ico'  = 'image/x-icon'
-  '.txt'  = 'text/plain; charset=utf-8'
-  '.md'   = 'text/plain; charset=utf-8'
 }
 
 # ---------------------------------------------------------------- API helpers
@@ -141,9 +138,11 @@ function New-DiseasePdf {
     $lines.Add('')
   }
   $name = $disease.id
-  if ($disease.name.en) { $name = $disease.name.en }
+  if ($disease.name -is [string]) { $name = $disease.name }
+  elseif ($disease.name.en) { $name = $disease.name.en }
   $summary = ''
-  if ($disease.summary.en) { $summary = $disease.summary.en }
+  if ($disease.summary -is [string]) { $summary = $disease.summary }
+  elseif ($disease.summary.en) { $summary = $disease.summary.en }
   $lines.Add("VetAtlas - Disease Reference")
   $lines.Add('')
   & $addText $name $summary
@@ -218,11 +217,12 @@ function New-DiseasePdf {
   return [Text.Encoding]::ASCII.GetBytes($pdf.ToString())
 }
 
-function Read-RequestBody {
+function Read-JsonRequest {
   param($request, [int]$limitBytes)
-  $length = [int]$request.ContentLength64
+  if ($request.ContentType -notmatch '^application/json\s*(?:;|$)') { throw 'MEDIA:Send an application/json request body.' }
+  $length = $request.ContentLength64
   if ($length -le 0) { throw 'VALIDATION:The request body is empty.' }
-  if ($length -gt $limitBytes) { throw 'VALIDATION:The request body is too large.' }
+  if ($length -gt $limitBytes) { throw 'SIZE:The request body is too large.' }
   $buffer = New-Object byte[] $length
   $offset = 0
   while ($offset -lt $length) {
@@ -230,26 +230,32 @@ function Read-RequestBody {
     if ($read -le 0) { break }
     $offset += $read
   }
-  if ($offset -eq 0) { throw 'VALIDATION:The request body is empty.' }
-  return $utf8.GetString($buffer, 0, $offset)
+  if ($offset -ne $length) { throw 'VALIDATION:The request body is incomplete.' }
+  try {
+    $json = $strictUtf8.GetString($buffer)
+    if ($json.TrimStart()[0] -ne '{') { throw 'Expected a JSON object.' }
+    return ConvertFrom-Json -InputObject $json -ErrorAction Stop
+  } catch { throw 'VALIDATION:Send a valid JSON object.' }
 }
 
 # ---------------------------------------------------------------- Admin auth
 
-# One administrator account. Only the PBKDF2 hash is stored here, never the
-# password itself. To change it, run the snippet documented in README.md and
-# replace $adminHash with the printed value.
 $adminUser = 'admin'
-$adminSalt = 'VetAtlas-Admin-2026'
-$adminHash = 'eb1bc2ef448ddbd0fbab98f74871c525f3759f8040cba75c7a6e6f3afe654969'
+$adminSalt = $null
+$adminHash = $null
+if ($env:VETATLAS_ADMIN_VERIFIER -cmatch '^([a-f0-9]{32}):([a-f0-9]{64})$') {
+  $saltHex = $Matches[1]
+  $adminHash = $Matches[2]
+  $adminSalt = [byte[]]@(for ($i = 0; $i -lt $saltHex.Length; $i += 2) { [Convert]::ToByte($saltHex.Substring($i, 2), 16) })
+}
 $sessionHours = 8
 $sessions = @{}
 $loginAttempts = @{}
+$nextAuthCleanup = [DateTime]::UtcNow
 
 function Get-PasswordHash {
   param([string]$password)
-  $salt = [Text.Encoding]::UTF8.GetBytes($adminSalt)
-  $kdf = New-Object System.Security.Cryptography.Rfc2898DeriveBytes($password, $salt, 120000)
+  $kdf = [Security.Cryptography.Rfc2898DeriveBytes]::new($password, $adminSalt, 600000, [Security.Cryptography.HashAlgorithmName]::SHA256)
   try {
     return [BitConverter]::ToString($kdf.GetBytes(32)).Replace('-', '').ToLowerInvariant()
   } finally {
@@ -279,9 +285,9 @@ function New-AdminSession {
 function Get-BearerToken {
   param($request)
   $header = $request.Headers['Authorization']
-  if ($header -and $header -match '^\s*Bearer\s+([A-Za-z0-9]+)\s*$') { return $Matches[1] }
+  if ($header -and $header -match '^\s*Bearer\s+([a-f0-9]{64})\s*$') { return $Matches[1] }
   $alternate = $request.Headers['X-Admin-Token']
-  if ($alternate) { return $alternate.Trim() }
+  if ($alternate -and $alternate.Trim() -match '^[a-f0-9]{64}$') { return $alternate.Trim() }
   return ''
 }
 
@@ -294,8 +300,6 @@ function Get-AdminSession {
     $sessions.Remove($token)
     return $null
   }
-  # Sliding expiration: every authorised request extends the session.
-  $sessions[$token] = [DateTime]::UtcNow.AddHours($sessionHours)
   return [pscustomobject]@{
     Token = $token
     User = $adminUser
@@ -336,12 +340,24 @@ function Register-LoginFailure {
   $loginAttempts[$key] = $entry
 }
 
+function Clear-ExpiredAuthState {
+  $now = [DateTime]::UtcNow
+  if ($now -lt $script:nextAuthCleanup) { return }
+  $script:nextAuthCleanup = $now.AddMinutes(1)
+  foreach ($key in @($sessions.Keys)) { if ($sessions[$key] -le $now) { $sessions.Remove($key) } }
+  foreach ($key in @($loginAttempts.Keys)) {
+    $entry = $loginAttempts[$key]
+    if ($entry.BlockedUntil -le $now -and $entry.WindowStart.AddMinutes(10) -le $now) { $loginAttempts.Remove($key) }
+  }
+}
+
 function Get-TextValue {
   param($obj, [string]$name)
   if ($null -eq $obj) { return '' }
   $prop = $obj.PSObject.Properties[$name]
   if ($null -eq $prop -or $null -eq $prop.Value) { return '' }
-  return ([string]$prop.Value).Trim()
+  if ($prop.Value -isnot [string]) { throw "VALIDATION:$name must be text." }
+  return $prop.Value.Trim()
 }
 
 function Get-BoolValue {
@@ -366,49 +382,6 @@ function Get-ImageExtension {
   return $null
 }
 
-function ConvertTo-JsonString {
-  param([string]$value)
-  if ($null -eq $value) { return '""' }
-  $sb = New-Object System.Text.StringBuilder
-  [void]$sb.Append('"')
-  foreach ($ch in $value.ToCharArray()) {
-    $code = [int]$ch
-    if ($ch -eq '"') { [void]$sb.Append('\"') }
-    elseif ($ch -eq '\') { [void]$sb.Append('\\') }
-    elseif ($code -eq 8) { [void]$sb.Append('\b') }
-    elseif ($code -eq 9) { [void]$sb.Append('\t') }
-    elseif ($code -eq 10) { [void]$sb.Append('\n') }
-    elseif ($code -eq 12) { [void]$sb.Append('\f') }
-    elseif ($code -eq 13) { [void]$sb.Append('\r') }
-    elseif ($code -lt 32) { [void]$sb.Append(('\u{0:x4}' -f $code)) }
-    else { [void]$sb.Append($ch) }
-  }
-  [void]$sb.Append('"')
-  return $sb.ToString()
-}
-
-function Add-JsonArrayProperty {
-  param($lines, [string]$key, $values, [int]$indent)
-  $pad = ' ' * $indent
-  $items = @($values)
-  if ($items.Count -eq 0) {
-    $lines.Add($pad + '"' + $key + '": [],')
-    return
-  }
-  $lines.Add($pad + '"' + $key + '": [')
-  for ($i = 0; $i -lt $items.Count; $i++) {
-    $suffix = if ($i -lt $items.Count - 1) { ',' } else { '' }
-    $lines.Add($pad + '  ' + (ConvertTo-JsonString ([string]$items[$i])) + $suffix)
-  }
-  $lines.Add($pad + '],')
-}
-
-function Get-JsonBool {
-  param($value)
-  if ($value) { return 'true' }
-  return 'false'
-}
-
 function Get-Slug {
   param([string]$text)
   $slug = $text.ToLowerInvariant()
@@ -431,9 +404,13 @@ function Save-UploadedImage {
   $extension = Get-ImageExtension $bytes
   if (-not $extension) { throw 'VALIDATION:Use a JPG, PNG, WebP or GIF image.' }
   if (-not (Test-Path -LiteralPath $imagesDir)) { New-Item -ItemType Directory -Path $imagesDir -Force | Out-Null }
-  $name = 'disease-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + (Get-Random -Minimum 1000 -Maximum 9999) + $extension
+  if ((Get-Item -LiteralPath $imagesDir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+    throw 'Image directory cannot be a link.'
+  }
+  $name = 'disease-' + [Guid]::NewGuid().ToString('N') + $extension
   $full = Join-Path $imagesDir $name
-  [IO.File]::WriteAllBytes($full, $bytes)
+  $file = [IO.File]::Open($full, [IO.FileMode]::CreateNew)
+  try { $file.Write($bytes, 0, $bytes.Length) } finally { $file.Dispose() }
   Write-Host ("  Saved image: images/" + $name) -ForegroundColor DarkGreen
   return [pscustomobject]@{ Path = "images/$name"; Bytes = $bytes.Length }
 }
@@ -456,12 +433,12 @@ function Convert-DiseasePayload {
   $summaryAr = Get-TextValue $body.summary 'ar'
   if (-not $nameEn) { $errors.Add('The English disease name is required.') }
   if (-not $summaryEn) { $errors.Add('The English summary is required.') }
-  if ($nameEn.Length -gt 160) { $errors.Add('The English name is too long.') }
+  if (@($nameEn, $nameKu, $nameAr | Where-Object { $_.Length -gt 160 }).Count -gt 0) { $errors.Add('A disease name is too long.') }
   if (-not $nameKu) { $nameKu = $nameEn }
   if (-not $nameAr) { $nameAr = $nameEn }
   if (-not $summaryKu) { $summaryKu = $summaryEn }
   if (-not $summaryAr) { $summaryAr = $summaryEn }
-  if ($summaryEn.Length -gt 1200) { $errors.Add('The summary is too long.') }
+  if (@($summaryEn, $summaryKu, $summaryAr | Where-Object { $_.Length -gt 1200 }).Count -gt 0) { $errors.Add('A summary is too long.') }
 
   $type = (Get-TextValue $body 'type').ToLowerInvariant()
   $typeIds = @($data.types | ForEach-Object { $_.id })
@@ -569,215 +546,217 @@ function Convert-DiseasePayload {
   }
 }
 
-function Set-UpdatedDate {
-  param([string]$raw)
-  $pattern = New-Object System.Text.RegularExpressions.Regex('("updated"\s*:\s*")[^"]*(")')
-  return $pattern.Replace($raw, '${1}' + (Get-Date -Format 'yyyy-MM-dd') + '${2}', 1)
+function Get-Utf8Catalog {
+  param([string]$path = $dataPath)
+  $params = @{ InputObject = [IO.File]::ReadAllText($path, $strictUtf8); ErrorAction = 'Stop' }
+  if ((Get-Command ConvertFrom-Json).Parameters.ContainsKey('DateKind')) { $params.DateKind = 'String' }
+  ConvertFrom-Json @params
+}
+
+function Invoke-CatalogWrite {
+  param([scriptblock]$action)
+  # File sharing enforces one writer even across servers on different ports.
+  $lockPath = Join-Path $root '.vetatlas-catalog.lock'
+  try { $lock = [IO.File]::Open($lockPath, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None) }
+  catch [IO.IOException] { throw 'CONFLICT:The catalog is busy. Try again shortly.' }
+  try { & $action } finally { $lock.Dispose() }
+}
+
+function Get-CatalogHash {
+  param([string]$path)
+  $stream = [IO.File]::OpenRead($path)
+  try {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return [Convert]::ToBase64String($sha.ComputeHash($stream)) } finally { $sha.Dispose() }
+  } finally { $stream.Dispose() }
 }
 
 function Save-DataJson {
   param([string]$newRaw, [int]$expectedCount)
-  $tmp = Join-Path $root 'data.json.tmp'
-  [IO.File]::WriteAllText($tmp, $newRaw, $utf8)
+  $stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfff') + '-' + [Guid]::NewGuid().ToString('N')
+  $tmp = Join-Path $root ('.catalog-' + $stamp + '.tmp')
+  [IO.Directory]::CreateDirectory($backupDir) | Out-Null
+  if ((Get-Item -LiteralPath $backupDir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+    throw 'Backup directory cannot be a link.'
+  }
+  $backup = Join-Path $backupDir ('catalog-' + $stamp + '.json')
   try {
-    $check = [IO.File]::ReadAllText($tmp) | ConvertFrom-Json
+    [IO.File]::WriteAllText($tmp, $newRaw, $utf8)
+    $check = Get-Utf8Catalog $tmp
     if (@($check.diseases).Count -ne $expectedCount) {
       throw 'VALIDATION:The edited data file failed validation.'
     }
-    try {
-      [IO.File]::Replace($tmp, $dataPath, $backupPath)
-    } catch {
-      Copy-Item -LiteralPath $tmp -Destination $dataPath -Force
-      Remove-Item -LiteralPath $tmp -Force
+    [IO.File]::Copy($dataPath, $backup, $false)
+    if ((Get-CatalogHash $backup) -ne (Get-CatalogHash $dataPath)) {
+      throw 'The catalog backup failed verification.'
     }
+    [IO.File]::Replace($tmp, $dataPath, [NullString]::Value)
     return $check
-  } catch {
+  } finally {
     if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force }
-    throw
   }
 }
 
-function Replace-DiseaseBlock {
-  param([string]$raw, [string]$animal, [string]$id, [string]$entryText)
-
-  $pattern = '(?m)^[ \t]*"id"[ \t]*:[ \t]*"' + [regex]::Escape($id) + '"[ \t]*,[ \t]*\r?\n[ \t]*"animal"[ \t]*:[ \t]*"' + [regex]::Escape($animal) + '"'
-  $matches = [regex]::Matches($raw, $pattern)
-  if ($matches.Count -eq 0) { throw 'NOTFOUND:That disease entry could not be found. It may have been removed.' }
-  if ($matches.Count -gt 1) { throw 'VALIDATION:More than one entry matched that disease.' }
-
-  $idIndex = $matches[0].Index
-  $open = $raw.LastIndexOf('{', $idIndex)
-  if ($open -lt 0) { throw 'data.json could not be parsed.' }
-  $lineStart = $raw.LastIndexOf("`n", $open)
-  $start = if ($lineStart -lt 0) { 0 } else { $lineStart + 1 }
-
-  # Find the matching closing brace without being confused by strings.
-  $depth = 0
-  $inString = $false
-  $escaped = $false
-  $close = -1
-  for ($i = $open; $i -lt $raw.Length; $i++) {
-    $ch = $raw[$i]
-    if ($inString) {
-      if ($escaped) { $escaped = $false }
-      elseif ($ch -eq '\') { $escaped = $true }
-      elseif ($ch -eq '"') { $inString = $false }
-      continue
-    }
-    if ($ch -eq '"') { $inString = $true }
-    elseif ($ch -eq '{') { $depth = $depth + 1 }
-    elseif ($ch -eq '}') {
-      $depth = $depth - 1
-      if ($depth -eq 0) { $close = $i; break }
-    }
-  }
-  if ($close -lt 0) { throw 'data.json could not be parsed.' }
-
-  return $raw.Substring(0, $start) + $entryText + $raw.Substring($close + 1)
+function Send-StaticError {
+  param($response, [int]$status, [string]$message, [string]$method)
+  $bytes = $utf8.GetBytes($message)
+  $response.StatusCode = $status
+  $response.ContentType = 'text/plain; charset=utf-8'
+  $response.Headers['Cache-Control'] = 'no-store'
+  $response.ContentLength64 = $bytes.Length
+  if ($method -ne 'HEAD') { $response.OutputStream.Write($bytes, 0, $bytes.Length) }
 }
 
-function New-DiseaseEntryText {
-  param($disease, [string]$nl)
-  $entryLines = New-DiseaseEntryLines -body $null -id $disease.Id -nameEn $disease.NameEn -nameKu $disease.NameKu `
-    -nameAr $disease.NameAr -summaryEn $disease.SummaryEn -summaryKu $disease.SummaryKu -summaryAr $disease.SummaryAr `
-    -aliases $disease.Aliases -animal $disease.Animal -type $disease.Type -systems $disease.Systems `
-    -severity $disease.Severity -zoonotic $disease.Zoonotic -zoonoticNote $disease.ZoonoticNote `
-    -notifiable $disease.Notifiable -notifiableNote $disease.NotifiableNote -meatSafe $disease.MeatSafe `
-    -meatNote $disease.MeatNote -causativeAgent $disease.CausativeAgent -affected $disease.Affected `
-    -symptoms $disease.Symptoms -symptomTags $disease.SymptomTags -diagnosis $disease.Diagnosis `
-    -postMortem $disease.PostMortem -treatment $disease.Treatment -prevention $disease.Prevention `
-    -image $disease.Image -imageAlt $disease.ImageAlt
-  return (($entryLines -join $nl).TrimEnd(',')) + $nl + '    }'
+function Send-StaticFile {
+  param($request, $response, [string]$relative, [string]$method)
+  if (-not $relative) { $relative = 'index.html' }
+  $document = $allowedFiles -contains $relative
+  $image = $relative -match '^images/[a-z0-9_-][a-z0-9._-]*\.(?:jpg|jpeg|png|gif|webp)$'
+  if (-not ($document -or $image)) { Send-StaticError $response 404 'Not found' $method; return }
+  if ($method -notin @('GET', 'HEAD')) {
+    $response.Headers['Allow'] = 'GET, HEAD'
+    Send-StaticError $response 405 'Method not allowed' $method
+    return
+  }
+  $full = Join-Path $root $relative
+  $file = Get-Item -LiteralPath $full -Force -ErrorAction SilentlyContinue
+  if (-not $file -or $file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+      ($image -and ((Get-Item -LiteralPath $imagesDir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint))) {
+    Send-StaticError $response 404 'Not found' $method
+    return
+  }
+  $etag = 'W/"{0:x}-{1:x}"' -f $file.LastWriteTimeUtc.Ticks, $file.Length
+  $response.Headers['ETag'] = $etag
+  $response.Headers['Cache-Control'] = 'no-cache'
+  if ($document) { $response.Headers['Vary'] = 'Accept-Encoding' }
+  if (($request.Headers['If-None-Match'] -split '\s*,\s*') -contains $etag) {
+    $response.StatusCode = 304
+    return
+  }
+  $response.ContentType = $mime[$file.Extension.ToLowerInvariant()]
+  if ($image) {
+    $inputFile = [IO.File]::OpenRead($full)
+    try {
+      $response.ContentLength64 = $inputFile.Length
+      if ($method -ne 'HEAD') { $inputFile.CopyTo($response.OutputStream) }
+    } finally { $inputFile.Dispose() }
+    return
+  }
+  $entry = $staticCache[$relative]
+  if (-not $entry -or $entry.ETag -ne $etag) {
+    $raw = [IO.File]::ReadAllBytes($full)
+    $compressed = [IO.MemoryStream]::new()
+    try {
+      $gzip = [IO.Compression.GZipStream]::new($compressed, [IO.Compression.CompressionLevel]::Fastest, $true)
+      try { $gzip.Write($raw, 0, $raw.Length) } finally { $gzip.Dispose() }
+      $entry = @{ ETag = $etag; Raw = $raw; Gzip = $compressed.ToArray() }
+      $staticCache[$relative] = $entry
+    } finally { $compressed.Dispose() }
+  }
+  $bytes = $entry.Raw
+  $encoding = $request.Headers['Accept-Encoding'] -split '\s*,\s*' | Where-Object { $_ -match '^gzip\s*(?:;|$)' } | Select-Object -First 1
+  if ($encoding -and $encoding -notmatch ';\s*q\s*=\s*0(?:\.0*)?\s*$' -and $entry.Gzip.Length -lt $bytes.Length) {
+    $bytes = $entry.Gzip
+    $response.Headers['Content-Encoding'] = 'gzip'
+  }
+  $response.ContentLength64 = $bytes.Length
+  if ($method -ne 'HEAD') { $response.OutputStream.Write($bytes, 0, $bytes.Length) }
+}
+
+function Save-Catalog {
+  param($catalog)
+  if ($catalog.meta -and $catalog.meta.PSObject.Properties['updated']) {
+    $catalog.meta.updated = [DateTime]::UtcNow.ToString('yyyy-MM-dd')
+  }
+  $json = ConvertTo-Json -InputObject $catalog -Depth 100 -ErrorAction Stop -WarningAction Stop
+  Save-DataJson ($json + "`n") (@($catalog.diseases).Count) | Out-Null
+}
+
+function New-DiseaseRecord {
+  param($disease)
+  $record = [ordered]@{
+    id = $disease.Id
+    animal = $disease.Animal
+    name = [pscustomobject]@{ en = $disease.NameEn; ku = $disease.NameKu; ar = $disease.NameAr }
+    summary = [pscustomobject]@{ en = $disease.SummaryEn; ku = $disease.SummaryKu; ar = $disease.SummaryAr }
+    aliases = @($disease.Aliases)
+    type = $disease.Type
+    systems = @($disease.Systems)
+    severity = $disease.Severity
+    zoonotic = $disease.Zoonotic
+    zoonoticNote = $disease.ZoonoticNote
+    notifiable = $disease.Notifiable
+    notifiableNote = $disease.NotifiableNote
+    meatSafe = $disease.MeatSafe
+    meatNote = $disease.MeatNote
+    causativeAgent = $disease.CausativeAgent
+    affected = $disease.Affected
+    symptoms = @($disease.Symptoms)
+    symptomTags = @($disease.SymptomTags)
+    diagnosis = $disease.Diagnosis
+    postMortem = $disease.PostMortem
+    treatment = $disease.Treatment
+    prevention = $disease.Prevention
+  }
+  if ($disease.Image) {
+    $record['image'] = $disease.Image
+    if ($disease.ImageAlt) { $record['imageAlt'] = $disease.ImageAlt }
+  }
+  return [pscustomobject]$record
 }
 
 function Add-DiseaseEntry {
   param($body)
-
-  $data = [IO.File]::ReadAllText($dataPath) | ConvertFrom-Json
-  $disease = Convert-DiseasePayload $body $data
-
-  # Unique id derived from the English name.
-  $id = Get-Slug $disease.NameEn
+  $catalog = Get-Utf8Catalog
+  $disease = Convert-DiseasePayload $body $catalog
+  $base = Get-Slug $disease.NameEn
   $used = @{}
-  foreach ($existing in $data.diseases) { $used[$existing.id] = $true }
-  if ($used.ContainsKey($id)) {
-    $base = $id
-    $counter = 2
-    while ($used.ContainsKey($id)) { $id = "$base-$counter"; $counter++ }
-  }
+  foreach ($existing in $catalog.diseases) { $used[$existing.id] = $true }
+  $id = $base
+  $sequence = 2
+  while ($used.ContainsKey($id)) { $id = "$base-$sequence"; $sequence++ }
   $disease.Id = $id
-
-  $raw = [IO.File]::ReadAllText($dataPath)
-  $nl = if ($raw.Contains("`r`n")) { "`r`n" } else { "`n" }
-  $entryText = New-DiseaseEntryText $disease $nl
-
-  $close = $raw.LastIndexOf(']')
-  if ($close -lt 0) { throw 'data.json does not contain a diseases array.' }
-  $head = $raw.Substring(0, $close).TrimEnd()
-  $tail = $raw.Substring($close)
-  $comma = if ($head.EndsWith('[')) { '' } else { ',' }
-  $newRaw = Set-UpdatedDate ($head + $comma + $nl + $entryText + $nl + '  ' + $tail)
-
-  $saved = Save-DataJson $newRaw (@($data.diseases).Count + 1)
-  $savedDisease = @($saved.diseases | Where-Object { $_.id -eq $id -and $_.animal -eq $disease.Animal }) | Select-Object -First 1
-
-  Write-Host ("  Added disease: " + $id + " (" + $disease.Animal + ")") -ForegroundColor DarkGreen
-  return [pscustomobject]@{
-    Id = $id
-    Animal = $disease.Animal
-    Disease = $savedDisease
-  }
+  $record = New-DiseaseRecord $disease
+  $catalog.diseases += $record
+  Save-Catalog $catalog
+  return [pscustomobject]@{ Id = $id; Animal = $disease.Animal; Disease = $record }
 }
 
 function Update-DiseaseEntry {
   param([string]$animal, [string]$id, $body)
-
-  $data = [IO.File]::ReadAllText($dataPath) | ConvertFrom-Json
-  $existing = @($data.diseases | Where-Object { $_.animal -eq $animal -and $_.id -eq $id })
-  if ($existing.Count -ne 1) {
-    throw 'NOTFOUND:That disease entry could not be found. It may have been removed.'
+  $catalog = Get-Utf8Catalog
+  $matches = @($catalog.diseases | Where-Object { $_.animal -eq $animal -and $_.id -eq $id })
+  if ($matches.Count -ne 1) { throw 'NOTFOUND:That disease entry could not be found.' }
+  $disease = Convert-DiseasePayload $body $catalog
+  if ($disease.Animal -ne $animal -and @($catalog.diseases | Where-Object { $_.animal -eq $disease.Animal -and $_.id -eq $id }).Count) {
+    throw 'CONFLICT:Another entry already uses that ID for the selected animal.'
   }
-
-  $disease = Convert-DiseasePayload $body $data
   $disease.Id = $id
-
-  if ($disease.Animal -ne $animal) {
-    $conflict = @($data.diseases | Where-Object { $_.animal -eq $disease.Animal -and $_.id -eq $id })
-    if ($conflict.Count -gt 0) {
-      throw 'VALIDATION:Another entry already uses that ID for the selected animal.'
+  $updated = New-DiseaseRecord $disease
+  $record = $matches[0]
+  foreach ($field in @('name', 'summary')) {
+    if ($record.$field -isnot [pscustomobject]) { continue }
+    foreach ($translation in $record.$field.PSObject.Properties) {
+      if (-not $updated.$field.PSObject.Properties[$translation.Name]) {
+        $updated.$field | Add-Member -NotePropertyName $translation.Name -NotePropertyValue $translation.Value
+      }
     }
   }
-
-  $raw = [IO.File]::ReadAllText($dataPath)
-  $nl = if ($raw.Contains("`r`n")) { "`r`n" } else { "`n" }
-  $entryText = New-DiseaseEntryText $disease $nl
-  $newRaw = Set-UpdatedDate (Replace-DiseaseBlock $raw $animal $id $entryText)
-
-  $saved = Save-DataJson $newRaw (@($data.diseases).Count)
-  $savedDisease = @($saved.diseases | Where-Object { $_.id -eq $id -and $_.animal -eq $disease.Animal }) | Select-Object -First 1
-
-  Write-Host ("  Updated disease: " + $id + " (" + $animal + " -> " + $disease.Animal + ")") -ForegroundColor DarkGreen
-  return [pscustomobject]@{
-    Id = $id
-    Animal = $disease.Animal
-    Disease = $savedDisease
+  foreach ($field in @('image', 'imageAlt')) {
+    if (-not $updated.PSObject.Properties[$field]) { $record.PSObject.Properties.Remove($field) }
   }
-}
-
-function New-DiseaseEntryLines {
-  param(
-    $body, [string]$id, [string]$nameEn, [string]$nameKu, [string]$nameAr,
-    [string]$summaryEn, [string]$summaryKu, [string]$summaryAr, $aliases,
-    [string]$animal, [string]$type, $systems, [string]$severity,
-    $zoonotic, [string]$zoonoticNote, $notifiable, [string]$notifiableNote,
-    $meatSafe, [string]$meatNote, [string]$causativeAgent, [string]$affected,
-    $symptoms, $symptomTags, [string]$diagnosis, [string]$postMortem,
-    [string]$treatment, [string]$prevention, [string]$image, [string]$imageAlt
-  )
-  $lines = New-Object System.Collections.Generic.List[string]
-  $lines.Add('    {')
-  $lines.Add('      "id": ' + (ConvertTo-JsonString $id) + ',')
-  $lines.Add('      "animal": ' + (ConvertTo-JsonString $animal) + ',')
-  $lines.Add('      "name": {')
-  $lines.Add('        "en": ' + (ConvertTo-JsonString $nameEn) + ',')
-  $lines.Add('        "ku": ' + (ConvertTo-JsonString $nameKu) + ',')
-  $lines.Add('        "ar": ' + (ConvertTo-JsonString $nameAr))
-  $lines.Add('      },')
-  $lines.Add('      "summary": {')
-  $lines.Add('        "en": ' + (ConvertTo-JsonString $summaryEn) + ',')
-  $lines.Add('        "ku": ' + (ConvertTo-JsonString $summaryKu) + ',')
-  $lines.Add('        "ar": ' + (ConvertTo-JsonString $summaryAr))
-  $lines.Add('      },')
-  Add-JsonArrayProperty $lines 'aliases' $aliases 6
-  $lines.Add('      "type": ' + (ConvertTo-JsonString $type) + ',')
-  Add-JsonArrayProperty $lines 'systems' $systems 6
-  $lines.Add('      "severity": ' + (ConvertTo-JsonString $severity) + ',')
-  $lines.Add('      "zoonotic": ' + (Get-JsonBool $zoonotic) + ',')
-  $lines.Add('      "zoonoticNote": ' + (ConvertTo-JsonString $zoonoticNote) + ',')
-  $lines.Add('      "notifiable": ' + (Get-JsonBool $notifiable) + ',')
-  $lines.Add('      "notifiableNote": ' + (ConvertTo-JsonString $notifiableNote) + ',')
-  $lines.Add('      "meatSafe": ' + (Get-JsonBool $meatSafe) + ',')
-  $lines.Add('      "meatNote": ' + (ConvertTo-JsonString $meatNote) + ',')
-  $lines.Add('      "causativeAgent": ' + (ConvertTo-JsonString $causativeAgent) + ',')
-  $lines.Add('      "affected": ' + (ConvertTo-JsonString $affected) + ',')
-  Add-JsonArrayProperty $lines 'symptoms' $symptoms 6
-  Add-JsonArrayProperty $lines 'symptomTags' $symptomTags 6
-  $lines.Add('      "diagnosis": ' + (ConvertTo-JsonString $diagnosis) + ',')
-  $lines.Add('      "postMortem": ' + (ConvertTo-JsonString $postMortem) + ',')
-  $lines.Add('      "treatment": ' + (ConvertTo-JsonString $treatment) + ',')
-  $lines.Add('      "prevention": ' + (ConvertTo-JsonString $prevention) + ',')
-  if ($image) {
-    $lines.Add('      "image": ' + (ConvertTo-JsonString $image) + ',')
-    if ($imageAlt) { $lines.Add('      "imageAlt": ' + (ConvertTo-JsonString $imageAlt) + ',') }
+  foreach ($property in $updated.PSObject.Properties) {
+    $record | Add-Member -NotePropertyName $property.Name -NotePropertyValue $property.Value -Force
   }
-  return $lines
+  Save-Catalog $catalog
+  return [pscustomobject]@{ Id = $id; Animal = $disease.Animal; Disease = $record }
 }
 
 # ---------------------------------------------------------------- HTTP loop
 
 Write-Host ""
 Write-Host "  VetAtlas is running at $prefix" -ForegroundColor Green
-Write-Host "  Admin sign-in at ${prefix}index.html#/account"
+if ($adminHash) { Write-Host "  Local admin API enabled on loopback." }
 Write-Host "  Press Ctrl+C to stop."
 Write-Host ""
 
@@ -787,11 +766,21 @@ try {
     $request = $context.Request
     $response = $context.Response
 
-    $localPath = [Uri]::UnescapeDataString($request.Url.LocalPath)
+    $localPath = $request.Url.LocalPath
     $method = $request.HttpMethod.ToUpperInvariant()
+    $response.Headers['X-Content-Type-Options'] = 'nosniff'
+    $response.Headers['X-Frame-Options'] = 'DENY'
+    $response.Headers['Referrer-Policy'] = 'no-referrer'
+    $response.Headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+    $response.Headers['Content-Security-Policy'] = $policy
 
     if ($localPath.StartsWith('/api/')) {
       try {
+        Clear-ExpiredAuthState
+        $origin = $request.Headers['Origin']
+        if ($method -in @('POST', 'PUT') -and $origin -and $origin -cne $prefix.TrimEnd('/')) {
+          throw 'ORIGIN:Use the same local origin.'
+        }
         if ($localPath -eq '/api/health') {
           if ($method -ne 'GET') { Send-Json $response 405 @{ error = 'Method not allowed.' } }
           else { Send-Json $response 200 @{ ok = $true; service = 'vetatlas'; port = $Port; auth = 'admin' } }
@@ -799,19 +788,18 @@ try {
         elseif ($localPath -eq '/api/login') {
           if ($method -ne 'POST') { Send-Json $response 405 @{ error = 'Method not allowed.' } }
           else {
-            $client = [string]$request.RemoteEndPoint
+            if (-not $adminHash) { throw 'DISABLED:Local administrator sign-in is disabled.' }
+            $client = $request.RemoteEndPoint.Address.MapToIPv6().ToString()
             if (Test-LoginBlocked $client) {
               throw 'THROTTLE:Too many failed sign-in attempts. Wait a minute and try again.'
             }
-            $bodyText = Read-RequestBody $request 8KB
-            $payload = $bodyText | ConvertFrom-Json
+            $payload = Read-JsonRequest $request 8KB
             $user = Get-TextValue $payload 'username'
             $passProperty = $payload.PSObject.Properties['password']
-            $pass = if ($passProperty -and $null -ne $passProperty.Value) { [string]$passProperty.Value } else { '' }
-            $valid = ($user -eq $adminUser) -and ($pass.Length -le 200) -and (Test-HashMatch (Get-PasswordHash $pass) $adminHash)
+            $pass = if ($passProperty.Value -is [string]) { $passProperty.Value } else { '' }
+            $valid = $pass.Length -gt 0 -and $pass.Length -le 200 -and (Test-HashMatch (Get-PasswordHash $pass) $adminHash) -and $user -eq $adminUser
             if (-not $valid) {
               Register-LoginFailure $client
-              Start-Sleep -Milliseconds 350
               throw 'AUTH:Incorrect username or password.'
             }
             $loginAttempts.Remove($client)
@@ -843,8 +831,7 @@ try {
           if ($method -ne 'POST') { Send-Json $response 405 @{ error = 'Method not allowed.' } }
           else {
             Require-Admin $request | Out-Null
-            $bodyText = Read-RequestBody $request 10MB
-            $payload = $bodyText | ConvertFrom-Json
+            $payload = Read-JsonRequest $request 10MB
             $saved = Save-UploadedImage $payload
             Send-Json $response 200 @{ ok = $true; path = $saved.Path; bytes = $saved.Bytes }
           }
@@ -853,46 +840,49 @@ try {
           if ($method -ne 'POST') { Send-Json $response 405 @{ error = 'Method not allowed.' } }
           else {
             Require-Admin $request | Out-Null
-            $bodyText = Read-RequestBody $request 8KB
-            $payload = $bodyText | ConvertFrom-Json
+            $payload = Read-JsonRequest $request 8KB
             $en = Get-TextValue $payload 'en'
             $ku = Get-TextValue $payload 'ku'
             $ar = Get-TextValue $payload 'ar'
             if (-not $en) { throw 'VALIDATION:The English animal name is required.' }
-            if ($en.Length -gt 80) { throw 'VALIDATION:The animal name is too long.' }
+            if (@($en, $ku, $ar | Where-Object { $_.Length -gt 80 }).Count -gt 0) { throw 'VALIDATION:The animal name is too long.' }
             if (-not $ku) { $ku = $en }
             if (-not $ar) { $ar = $en }
             $id = (($en.ToLowerInvariant() -replace '[^a-z0-9]+', '-') -replace '^-|-$', '')
             if (-not $id) { throw 'VALIDATION:The animal name must contain letters or numbers.' }
-            $data = Get-Content -LiteralPath $dataPath -Raw | ConvertFrom-Json
-            if (@($data.animals | Where-Object { $_.id -eq $id }).Count -gt 0) { throw 'VALIDATION:That animal already exists.' }
-            $data.animals += [pscustomobject]@{ id = $id; en = $en; ku = $ku; ar = $ar }
-            $jsonText = $data | ConvertTo-Json -Depth 100
-            [IO.File]::Copy($dataPath, $backupPath, $true)
-            [IO.File]::WriteAllText($dataPath, $jsonText + "`n", $utf8)
-            Send-Json $response 201 @{ ok = $true; animal = [pscustomobject]@{ id = $id; en = $en; ku = $ku; ar = $ar } }
+            if ($id -in @('all', 'disease', 'compare', 'checker', 'add', 'account', 'edit')) { throw 'VALIDATION:That animal name is reserved.' }
+            $animal = [pscustomobject]@{ id = $id; en = $en; ku = $ku; ar = $ar }
+            Invoke-CatalogWrite {
+              $data = Get-Utf8Catalog
+              if (@($data.animals | Where-Object { $_.id -eq $id }).Count -gt 0) { throw 'CONFLICT:That animal already exists.' }
+              $data.animals += $animal
+              Save-Catalog $data
+            }
+            Send-Json $response 201 @{ ok = $true; animal = $animal }
           }
         }
         elseif ($localPath -eq '/api/diseases') {
           if ($method -ne 'POST') { Send-Json $response 405 @{ error = 'Method not allowed.' } }
           else {
             Require-Admin $request | Out-Null
-            $bodyText = Read-RequestBody $request 2MB
-            $payload = $bodyText | ConvertFrom-Json
-            $created = Add-DiseaseEntry $payload
+            $payload = Read-JsonRequest $request 2MB
+            $created = Invoke-CatalogWrite { Add-DiseaseEntry $payload }
             Send-Json $response 201 @{ ok = $true; id = $created.Id; animal = $created.Animal; disease = $created.Disease }
           }
         }
-        elseif ($localPath -match '^/api/diseases/(cattle|sheep)/([A-Za-z0-9._-]+)/pdf$') {
+        elseif ($localPath -match '^/api/diseases/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+)/pdf$') {
           $routeAnimal = $Matches[1]
           $routeId = $Matches[2]
           if ($method -ne 'GET') { Send-Json $response 405 @{ error = 'Method not allowed.' } }
           else {
-            $data = Get-Content -LiteralPath $dataPath -Raw | ConvertFrom-Json
+            $data = Get-Utf8Catalog
             $disease = @($data.diseases | Where-Object { $_.animal -eq $routeAnimal -and $_.id -eq $routeId }) | Select-Object -First 1
             if (-not $disease) { throw 'NOTFOUND:Disease entry was not found.' }
             $pdfBytes = New-DiseasePdf $disease
-            $filename = (($disease.name.en -replace '[^A-Za-z0-9]+', '-').Trim('-').ToLowerInvariant()) + '.pdf'
+            $title = if ($disease.name -is [string]) { $disease.name } else { $disease.name.en }
+            $safeTitle = ([string]$title -replace '[^A-Za-z0-9]+', '-').Trim('-').ToLowerInvariant()
+            if (-not $safeTitle) { $safeTitle = Get-Slug $routeId }
+            $filename = $safeTitle + '.pdf'
             Send-Pdf $response $pdfBytes $filename
           }
         }
@@ -902,9 +892,8 @@ try {
           if ($method -ne 'PUT') { Send-Json $response 405 @{ error = 'Method not allowed.' } }
           else {
             Require-Admin $request | Out-Null
-            $bodyText = Read-RequestBody $request 2MB
-            $payload = $bodyText | ConvertFrom-Json
-            $updated = Update-DiseaseEntry $routeAnimal $routeId $payload
+            $payload = Read-JsonRequest $request 2MB
+            $updated = Invoke-CatalogWrite { Update-DiseaseEntry $routeAnimal $routeId $payload }
             Send-Json $response 200 @{ ok = $true; id = $updated.Id; animal = $updated.Animal; disease = $updated.Disease }
           }
         }
@@ -916,7 +905,18 @@ try {
         if ($message -like 'AUTH:*') {
           Send-Json $response 401 @{ error = $message.Substring(5); code = 'unauthorized' }
         } elseif ($message -like 'THROTTLE:*') {
+          $response.Headers['Retry-After'] = '60'
           Send-Json $response 429 @{ error = $message.Substring(9); code = 'throttled' }
+        } elseif ($message -like 'MEDIA:*') {
+          Send-Json $response 415 @{ error = $message.Substring(6) }
+        } elseif ($message -like 'SIZE:*') {
+          Send-Json $response 413 @{ error = $message.Substring(5) }
+        } elseif ($message -like 'ORIGIN:*') {
+          Send-Json $response 403 @{ error = $message.Substring(7) }
+        } elseif ($message -like 'DISABLED:*') {
+          Send-Json $response 503 @{ error = $message.Substring(9) }
+        } elseif ($message -like 'CONFLICT:*') {
+          Send-Json $response 409 @{ error = $message.Substring(9) }
         } elseif ($message -like 'VALIDATION:*') {
           Send-Json $response 400 @{ error = $message.Substring(11) }
         } elseif ($message -like 'NOTFOUND:*') {
@@ -931,30 +931,11 @@ try {
     }
 
     try {
-      $relative = $localPath.TrimStart('/')
-      if (-not $relative) { $relative = 'index.html' }
-      $full = [IO.Path]::GetFullPath((Join-Path $root $relative))
-
-      if (-not $full.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase) -or
-          -not (Test-Path -LiteralPath $full -PathType Leaf)) {
-        $response.StatusCode = 404
-        $body = [Text.Encoding]::UTF8.GetBytes('Not found')
-        $response.ContentType = 'text/plain; charset=utf-8'
-      } else {
-        $response.StatusCode = 200
-        $extension = [IO.Path]::GetExtension($full).ToLowerInvariant()
-        $response.ContentType = if ($mime.ContainsKey($extension)) { $mime[$extension] } else { 'application/octet-stream' }
-        $body = [IO.File]::ReadAllBytes($full)
-      }
-
-      $response.Headers['Cache-Control'] = 'no-store'
-      $response.ContentLength64 = $body.Length
-      $response.OutputStream.Write($body, 0, $body.Length)
+      Send-StaticFile $request $response $localPath.TrimStart('/') $method
     } catch {
       try { $response.StatusCode = 500 } catch { }
     } finally {
-      $response.OutputStream.Close()
-      $response.Close()
+      try { $response.OutputStream.Close(); $response.Close() } catch { }
     }
   }
 } finally {

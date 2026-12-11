@@ -1,6 +1,6 @@
 # VetAtlas — cattle & sheep disease reference
 
-A self-contained, offline-first educational website for bovine and ovine diseases. It uses plain HTML, CSS and JavaScript with one `data.json` file — no build step, no framework and no internet connection required.
+VetAtlas is a static cattle and sheep disease guide. It uses the bundled catalog for offline reading and Supabase for shared catalog changes.
 
 **For education only. Consult a licensed veterinarian.**
 
@@ -24,15 +24,19 @@ Choose another port if needed:
 powershell -ExecutionPolicy Bypass -File .\serve.ps1 -Port 8080
 ```
 
-### Any other system
+### Static hosting or preview on another system
 
-Use any static file server from this folder, for example:
+Create a separate public directory containing `index.html`, `style.css`, `app.js`,
+`data.json`, `supabase-config.js`, and the public raster images under `images/`.
+Serve that directory with your static host. For a local preview, run this inside
+the public directory:
 
 ```bash
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open <http://localhost:8000>.
+Then open <http://127.0.0.1:8000>. Keep PowerShell scripts, backups, workspace
+files and SQL out of the public directory.
 
 ### Opening `index.html` directly
 
@@ -46,10 +50,28 @@ The site detects the blocked JSON request and offers a **Choose data.json** butt
 | `style.css` | Responsive mobile-first theme, light/dark modes, RTL layout and print styles |
 | `app.js` | Routing, pages, search, filters, comparison, symptom checker, language and theme |
 | `data.json` | All disease entries, taxonomy and the symptom catalogue |
-| `serve.ps1` | Windows PowerShell local web server plus the small local API used by the “Add disease” page |
+| `serve.ps1` | Loopback-only Windows PowerShell web server and standalone local catalog API |
 | `images/` | Photos added through the “Add disease” page (created automatically) |
 
-Everything runs locally. There are no CDNs, web fonts, analytics or external requests.
+The bundled catalog loads independently of the version-pinned Supabase client from jsDelivr. Cloud edits appear after synchronization. The content security policy allows the pinned script and managed `*.supabase.co` connections. For a custom Supabase domain, update `connect-src` in the page, local server, and hosting headers to include its HTTPS origin.
+
+### Local API administrator
+
+The website's sign-in page uses Supabase. The separate loopback API has an optional
+administrator for local API clients. Local writes stay disabled until a verifier is
+configured. Generate a verifier for a new, unique password in your PowerShell session:
+
+```powershell
+$env:VETATLAS_ADMIN_VERIFIER = & .\hash.ps1
+.\serve.ps1
+```
+
+Use `POST /api/login` with JSON containing the username `admin` and your new password.
+Pass the returned token in `Authorization: Bearer <token>` to local write requests.
+The token expires after eight hours or when signed out. Each local catalog write
+creates a verified, timestamped copy in `.vetatlas-backups` before replacing `data.json`.
+The local API and the static catalog are separate from Supabase. Keep the verifier and the
+backup directory private. Rotate the previous bundled password anywhere it was reused.
 
 ## Features
 
@@ -66,15 +88,8 @@ Everything runs locally. There are no CDNs, web fonts, analytics or external req
 
 ### From the website
 
-1. Start the local server with `serve.ps1` (see above). The add form needs it to write files; opening `index.html` directly cannot save.
-2. Open <http://localhost:8000/index.html#/add>, or choose **Add disease** in the navigation.
-3. Fill in the fields. The English name and summary are required; Kurdish and Arabic fall back to English when left empty.
-4. Optionally attach a JPG, PNG, WebP or GIF photo (up to 5 MB). It is stored in `images/` and shown on the entry and in the disease lists.
-5. Save. The server validates the entry, gives it a unique ID from the English name, appends it to `data.json`, refreshes `meta.updated`, and keeps the previous file as `data.bak.json`.
+Sign in with the email and password of a Supabase administrator and choose **Add disease**. The form supports JPG, PNG, WebP and GIF photos up to 5 MB. Changes to animals and diseases are shared through Supabase. Reload the site to see changes made by another browser.
 
-The form has a **Disease type**, **Body systems** and **Symptom checker tags** picker built from the existing taxonomy, so values always match the rest of the app.
-
-If the local server is not running, the page shows a warning and disables saving. Nothing is ever sent to the internet.
 
 ### By editing `data.json`
 
@@ -152,25 +167,24 @@ The disease name and summary should include all three languages. Clinical descri
 
 `meatSafe: true` means meat may enter the food chain only after recovery, official ante- and post-mortem inspection and completion of drug withdrawal periods. It is never permission to eat an animal that died of disease or was not slaughtered under inspection. Use official local meat-inspection rules for every decision.
 
-## Supabase cloud setup (GitHub Pages)
+## Supabase setup and upgrade
 
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor**, open [supabase.sql](supabase.sql), replace every `admin@example.com` with your admin email, and run it.
-3. Open **Authentication > Users**, create a user with that exact email and a strong password, and enable that user for email/password sign-in.
-4. Open **Project Settings > API**, copy the Project URL and `anon` public key.
-5. Fill those values in [supabase-config.js](supabase-config.js):
+1. Back up the current conditions table. In **Authentication > Users**, confirm that your administrator has an email/password account. Set a new password if you reused the password from an older site build.
+2. Run supabase.sql in the Supabase SQL Editor. It preserves existing rows, enables public reads, and restricts writes to administrators. The old website's admin forms need the new frontend after this step.
+3. In the SQL Editor, run the following after replacing the sample UUID with your administrator's user ID from **Authentication > Users**. This updates trusted app metadata while preserving existing metadata.
 
-```js
-window.SUPABASE_CONFIG = {
-  url: 'https://YOUR_PROJECT_ID.supabase.co',
-  anonKey: 'YOUR_SUPABASE_ANON_KEY',
-  adminEmail: 'your-admin@example.com'
-};
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+    || '{"vetatlas_admin": true}'::jsonb
+where id = '00000000-0000-0000-0000-000000000000'::uuid;
 ```
 
-6. Commit and deploy the site to GitHub Pages. Visitors can read public disease data without signing in; only the configured admin email can add, edit, or delete data.
+4. Keep your project's URL and publishable or legacy anon key in supabase-config.js. Verify that the configured key is public before deploying.
+5. Verify your existing policies in a staging Supabase project before making deployment changes. Deploy the public frontend over HTTPS. Configure the host to send `Content-Security-Policy` with the page's policy plus `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`. Test public browsing and sign in as an administrator in separate staging sessions. Use staging fixtures for write tests.
 
-Animal, disease, and image changes are saved in Supabase immediately and appear for visitors after their next data refresh. Existing entries in `data.json` remain available as the offline/static fallback. The local `serve.ps1` files are not used on GitHub Pages.
+The catalog reads bundled entries and applies cloud changes by ID. Deletions hide entries through cloud markers that preserve the saved record. Removing an animal from the catalog hides its diseases. Offline visitors see the bundled catalog. Catalog records acquire a `_vetatlas_rev` revision on their next save to detect stale edits between updated clients. A conflicting edit requires a reload.
+
 
 ## Content note
 

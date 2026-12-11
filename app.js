@@ -26,12 +26,7 @@
   document.documentElement.dataset.theme = initialTheme === 'dark' ? 'dark' : 'light';
 
   /* ---------- Administrator session ---------- */
-  const AUTH = {
-    key: 'vetatlas.token',
-    token: PREF.get('vetatlas.token', ''),
-    user: ''
-  };
-
+  const AUTH = { user: '' };
   /* ---------- Interface translations ---------- */
   const STRINGS = {
     en: {
@@ -45,6 +40,8 @@
       footerAlertBody: 'Disease signs overlap and treatments depend on local rules, drug availability and the individual animal. Always involve a licensed veterinarian before treating, moving or culling animals. In a notifiable-disease emergency, contact the relevant veterinary authority.',
       footerTagline: 'Clear, practical disease information for better animal care.',
       retry: 'Try again', backHome: 'Back to home',
+      catalogConflict: 'This entry changed after you opened it. Reload before trying again.',
+      deleteAction: 'Delete',
 
       heroEyebrow: 'A field-ready veterinary reference',
       heroTitleTop: 'Know the signs.',
@@ -130,9 +127,9 @@
       addEyebrow: 'Contribute to the reference',
       addTitle: 'Add a disease entry',
       addIntro: 'Fill in the fields below to create a new entry. The local server saves it to data.json and stores any photo in the images folder.',
-      addServerChecking: 'Checking the local server…',
-      addServerOk: 'Local server connected. Your entry will be saved to data.json.',
-      addServerDown: 'Browser storage is unavailable. Enable local storage in your browser and reload this page.',
+      addServerChecking: 'Checking Supabase…',
+      addServerOk: 'Connected to Supabase. Disease changes are shared with all visitors.',
+      addServerDown: 'Supabase is unavailable. Editing is disabled.',
       addSectionBasics: 'Basics',
       addSectionClinical: 'Clinical details',
       addSectionSafety: 'Safety & reporting',
@@ -164,7 +161,7 @@
       addNeedMeat: 'Choose whether the meat is safe after inspection.',
       addImageTooLarge: 'The photo is larger than 5 MB.',
       addImageBadType: 'Use a JPG, PNG, WebP or GIF image.',
-      addServerRequired: 'The local server is needed to save entries.',
+      addServerRequired: 'Connect to Supabase and sign in as an administrator to edit the catalog.',
       addChoose: 'Choose…',
       addNoTags: 'No signs match that filter.',
       addFieldRequired: '{field} is required.',
@@ -172,6 +169,7 @@
       navAccount: 'Sign in', navAccountAdmin: 'Account',
       loginEyebrow: 'Administrator access',
       loginTitle: 'Sign in to manage diseases',
+      adminEmail: 'Email',
       loginIntro: 'Only the administrator can add or edit disease entries. The rest of the reference stays open to everyone.',
       loginUser: 'Username', loginPassword: 'Password',
       loginSubmit: 'Sign in', loginSaving: 'Signing in…',
@@ -300,9 +298,9 @@
       addEyebrow: 'بەشداریکردن لە ڕێنماییەکە',
       addTitle: 'زیادکردنی تۆمارێکی نەخۆشی',
       addIntro: 'خانەکانی خوارەوە پڕبکەرەوە بۆ دروستکردنی تۆمارێکی نوێ. سێرڤەری ناوخۆیی تۆمارەکە لە data.json پاشەکەوت دەکات و وێنەکە لە فۆڵدەری images دادەنێت.',
-      addServerChecking: 'پشکنینی سێرڤەری ناوخۆیی…',
-      addServerOk: 'سێرڤەری ناوخۆیی پەیوەستە. تۆمارەکەت لە data.json پاشەکەوت دەکرێت.',
-      addServerDown: 'بیرگەی وێبگەڕ بەردەست نییە. بڕۆکۆڵی ناوچەی وێبگەڕ چالاک بکە و دووبارە باربکەرەوە.',
+      addServerChecking: 'پشکنینی Supabase…',
+      addServerOk: 'پەیوەندی بە Supabase هەیە. گۆڕانکارییەکان بۆ هەمووان دەردەکەون.',
+      addServerDown: 'Supabase بەردەست نییە. دەستکاری ناچالاکە.',
       addSectionBasics: 'زانیاری بنەڕەتی',
       addSectionClinical: 'وردەکاری کلینیکی',
       addSectionSafety: 'سەلامەتی و ڕاپۆرتکردن',
@@ -334,7 +332,7 @@
       addNeedMeat: 'هەڵبژێرە ئایا گۆشت دوای پشکنین سەلامەتە.',
       addImageTooLarge: 'وێنەکە لە ٥ مێگابایت گەورەترە.',
       addImageBadType: 'وێنەی JPG، PNG، WebP یان GIF بەکاربهێنە.',
-      addServerRequired: 'بۆ پاشەکەوتکردنی تۆمار سێرڤەری ناوخۆیی پێویستە.',
+      addServerRequired: 'بۆ دەستکاری، پەیوەندی بە Supabase بکە و وەک بەڕێوەبەر بچۆ ژوورەوە.',
       addChoose: 'هەڵبژێرە…',
       addNoTags: 'هیچ نیشانەیەک لەگەڵ ئەم فلتەرە ناگونجێت.',
       addFieldRequired: '{field} پێویستە.',
@@ -342,12 +340,15 @@
       navAccount: 'چوونەژوورەوە', navAccountAdmin: 'هەژمار',
       loginEyebrow: 'دەستگەیشتنی بەڕێوەبەر',
       loginTitle: 'بچۆ ژوورەوە بۆ بەڕێوەبردنی نەخۆشیەکان',
+      adminEmail: 'ئیمەیڵ',
       loginIntro: 'تەنها بەڕێوەبەر دەتوانێت تۆماری نەخۆشی زیاد بکات یان دەستکاری بکات. باقی ڕێنماییەکە بۆ هەمووان کراوەیە.',
       loginUser: 'ناوی بەکارهێنەر', loginPassword: 'وشەی نهێنی',
       loginSubmit: 'چوونەژوورەوە', loginSaving: 'دەچێتە ژوورەوە…',
       loginEmpty: 'ناوی بەکارهێنەر و وشەی نهێنی بنووسە.',
       loginError: 'داواکاری چوونەژوورەوە سەرکەوتوو نەبوو. ئایا سێرڤەری ناوخۆیی کاردەکات؟',
       loginInvalid: 'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە.',
+      catalogConflict: 'ئەم تۆمارە گۆڕاوە. پەڕەکە نوێ بکەرەوە و دووبارە هەوڵ بدە.',
+      deleteAction: 'سڕینەوە',
       loginLocked: 'هەوڵی زۆر شکستخواردوو. خولەکێک چاوەڕوان بە و دووبارە هەوڵبدە.',
       loginNote: 'گۆڕانکاریەکانی بەڕێوەبەر لە ئەم وێبگەڕەدا بە شێوەی ناوخۆیی پاشەکەوت دەکرێن. هیچ شتێک بۆ ئینتەرنێت نانێردرێت.',
       loginNeeded: 'بۆ زیادکردن یان دەستکاریکردنی نەخۆشی، وەک بەڕێوەبەر بچۆ ژوورەوە.',
@@ -469,9 +470,9 @@
       addEyebrow: 'ساهم في المرجع',
       addTitle: 'إضافة مدخل مرض جديد',
       addIntro: 'املأ الحقول أدناه لإنشاء مدخل جديد. يحفظه الخادم المحلي في data.json ويضع الصورة في مجلد images.',
-      addServerChecking: 'جارٍ التحقق من الخادم المحلي…',
-      addServerOk: 'الخادم المحلي متصل. سيُحفظ المدخل في data.json.',
-      addServerDown: 'التخزين المحلي غير متاح. فعّل التخزين في المتصفح ثم أعد تحميل الصفحة.',
+      addServerChecking: 'جارٍ التحقق من Supabase…',
+      addServerOk: 'تم الاتصال بـ Supabase. تظهر التغييرات لجميع الزوار.',
+      addServerDown: 'Supabase غير متاح. التعديل معطّل.',
       addSectionBasics: 'الأساسيات',
       addSectionClinical: 'التفاصيل السريرية',
       addSectionSafety: 'السلامة والإبلاغ',
@@ -503,7 +504,7 @@
       addNeedMeat: 'اختر ما إذا كان اللحم سليماً بعد الفحص.',
       addImageTooLarge: 'الصورة أكبر من 5 ميغابايت.',
       addImageBadType: 'استخدم صورة JPG أو PNG أو WebP أو GIF.',
-      addServerRequired: 'يلزم الخادم المحلي لحفظ المدخلات.',
+      addServerRequired: 'اتصل بـ Supabase وسجّل الدخول كمسؤول لتعديل الدليل.',
       addChoose: 'اختر…',
       addNoTags: 'لا توجد علامات تطابق هذا التصفية.',
       addFieldRequired: '{field} مطلوب.',
@@ -511,12 +512,15 @@
       navAccount: 'تسجيل الدخول', navAccountAdmin: 'الحساب',
       loginEyebrow: 'وصول المسؤول',
       loginTitle: 'سجّل الدخول لإدارة الأمراض',
+      adminEmail: 'البريد الإلكتروني',
       loginIntro: 'يمكن للمسؤول فقط إضافة مداخل الأمراض أو تعديلها. يبقى بقية المرجع متاحاً للجميع.',
       loginUser: 'اسم المستخدم', loginPassword: 'كلمة المرور',
       loginSubmit: 'تسجيل الدخول', loginSaving: 'جارٍ تسجيل الدخول…',
       loginEmpty: 'أدخل اسم المستخدم وكلمة المرور.',
       loginError: 'فشل طلب تسجيل الدخول. هل الخادم المحلي يعمل؟',
       loginInvalid: 'اسم المستخدم أو كلمة المرور غير صحيحة.',
+      catalogConflict: 'تغير هذا السجل. أعد تحميل الصفحة قبل المحاولة مرة أخرى.',
+      deleteAction: 'حذف',
       loginLocked: 'محاولات فاشلة كثيرة. انتظر دقيقة ثم حاول مرة أخرى.',
       loginNote: 'تُحفظ تغييرات المسؤول في هذا المتصفح محلياً ولا تُرسل إلى الإنترنت.',
       loginNeeded: 'سجّل الدخول كمسؤول لإضافة الأمراض أو تعديلها.',
@@ -558,10 +562,10 @@
     theme: document.documentElement.dataset.theme,
     data: null,
     route: null,
-    listFilters: {
+    listFilters: Object.assign(Object.create(null), {
       cattle: { q: '', type: 'all', system: 'all', severity: 'all', sort: 'az' },
       sheep: { q: '', type: 'all', system: 'all', severity: 'all', sort: 'az' }
-    },
+    }),
     compareKeys: [],
     compareLeft: '',
     compareRight: '',
@@ -591,6 +595,7 @@
     let text = String(value ?? '');
     if (!/[\u00c2-\u00c3\u00d8-\u00da]/.test(text)) return text;
     for (let pass = 0; pass < 6; pass++) {
+      if (/[^\u0000-\u00ff]/.test(text)) break;
       try {
         const bytes = Uint8Array.from(text, character => character.charCodeAt(0) & 0xff);
         const candidate = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
@@ -611,7 +616,7 @@
   }
 
   function icon(name, className = '') {
-    return `<svg class="icon${className ? ' ' + className : ''}" aria-hidden="true" focusable="false"><use href="#i-${name}"></use></svg>`;
+    return `<svg class="icon${className ? ' ' + className : ''}" aria-hidden="true" focusable="false"><use href="#i-${esc(name)}"></use></svg>`;
   }
 
   function langDir(lang) {
@@ -623,11 +628,11 @@
   }
 
   function formatNumber(value) {
-    try { return new Intl.NumberFormat(localeName()).format(value); } catch { return String(value); }
+    return localeTools(Intl.NumberFormat, numberFormats).format(value);
   }
 
   function normalized(value) {
-    return String(value ?? '')
+    return repairText(value)
       .toLowerCase()
       .normalize('NFKD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -635,7 +640,7 @@
       .replace(/[أإآٱ]/g, 'ا')
       .replace(/ى/g, 'ي')
       .replace(/ة/g, 'ه')
-      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
       .replace(/[^\p{L}\p{N}\s]/gu, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -650,8 +655,7 @@
   }
 
   function byKey(key) {
-    if (!state.data || !key) return null;
-    return state.data.diseases.find(d => `${d.animal}:${d.id}` === key) || null;
+    return diseaseIndex.get(key) || null;
   }
 
   function typeMeta(id) { return state.data?.types.find(x => x.id === id) || { en: id, ku: id, ar: id }; }
@@ -662,6 +666,11 @@
 
   function localizedName(d) { return tr(d?.name) || repairText(d?.id || 'Disease'); }
   function localizedSummary(d) { return tr(d?.summary) || ''; }
+  function localizedClinicalFooter(d, section) {
+    const value = d?.[section];
+    if (typeof value === 'string') return value;
+    return tr(value) || value?.en || '';
+  }
   function altName(d) {
     if (!d?.name || typeof d.name !== 'object') return '';
     const current = tr(d.name);
@@ -694,133 +703,54 @@
     if (!d || typeof d.image !== 'string') return '';
     const value = d.image.trim();
     if (!value) return '';
-    return /^(https?:)?\/\//i.test(value) || value.startsWith('/') ? value : value.replace(/^\.\//, '');
+    if (/^data:image\/(?:jpeg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(value)) return value;
+    if (/[\u0000-\u001f\u007f]/.test(value)) return '';
+    try {
+      const url = new URL(value, document.baseURI);
+      if (url.username || url.password) return '';
+      if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+      if (location.protocol === 'file:' && url.protocol === 'file:' &&
+          url.pathname.startsWith(new URL('images/', document.baseURI).pathname)) return url.href;
+    } catch { /* malformed image URL */ }
+    return '';
   }
 
-  /* ---------- Browser-only administrator storage ---------- */
-  const ADMIN_USER = 'admin';
-  const ADMIN_PASSWORD = '@Hunar2005';
-  const ADMIN_SESSION_TOKEN = 'vetatlas-local-admin-session';
-  const LOCAL_DATA_KEY = 'vetatlas.localData';
-  const LOCAL_DATA_VERSION_KEY = 'vetatlas.localDataVersion';
-  const LOCAL_DATA_VERSION = '2026-10-31-catalog-fix';
-
-  if (localStorage.getItem(LOCAL_DATA_VERSION_KEY) !== LOCAL_DATA_VERSION) {
-    localStorage.setItem(LOCAL_DATA_KEY, '{}');
-    localStorage.setItem(LOCAL_DATA_VERSION_KEY, LOCAL_DATA_VERSION);
-  }
-
-  function getLocalData() {
-    try { return JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || '{}') || {}; }
-    catch { return {}; }
-  }
-
-  function saveLocalData(next) {
-    localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(next));
-  }
-
-  function mergeLocalData(baseData) {
-    const local = getLocalData();
-    const deletedAnimals = new Set(local.deletedAnimals || []);
-    const deletedDiseases = new Set(local.deletedDiseases || []);
-    const deletedDefaultCount = [...deletedDiseases].filter(key => (baseData.diseases || []).some(disease => `${disease.animal}:${disease.id}` === key)).length;
-    if (deletedDefaultCount > 0 && deletedDefaultCount >= Math.max(1, (baseData.diseases || []).length - 3)) {
-      deletedDiseases.clear();
-      local.deletedDiseases = (local.deletedDiseases || []).filter(key => !(baseData.diseases || []).some(disease => `${disease.animal}:${disease.id}` === key));
-      saveLocalData(local);
-    }
-    const animalsById = new Map((baseData.animals || []).filter(animal => !deletedAnimals.has(animal.id)).map(animal => [animal.id, { ...animal }]));
-    for (const animal of local.animals || []) {
-      if (!deletedAnimals.has(animal.id)) animalsById.set(animal.id, { ...animal });
-    }
-    const diseaseByKey = new Map();
-    for (const disease of baseData.diseases || []) {
-      const key = `${disease.animal}:${disease.id}`;
-      if (!deletedDiseases.has(key) && !deletedAnimals.has(disease.animal)) diseaseByKey.set(key, { ...disease });
-    }
-    for (const disease of local.diseases || []) {
-      const key = `${disease.animal}:${disease.id}`;
-      if (!deletedDiseases.has(key) && !deletedAnimals.has(disease.animal)) diseaseByKey.set(key, { ...disease });
-    }
-    return { ...baseData, animals: [...animalsById.values()], diseases: [...diseaseByKey.values()] };
-  }
-
-  function saveLocalDisease(disease) {
-    const local = getLocalData();
-    local.diseases = [...(local.diseases || []).filter(item => !(item.animal === disease.animal && item.id === disease.id)), { ...disease }];
-    local.deletedDiseases = (local.deletedDiseases || []).filter(key => key !== `${disease.animal}:${disease.id}`);
-    saveLocalData(local);
-  }
-
-  function deleteLocalDisease(animal, id) {
-    const local = getLocalData();
-    local.diseases = (local.diseases || []).filter(item => !(item.animal === animal && item.id === id));
-    local.deletedDiseases = [...new Set([...(local.deletedDiseases || []), `${animal}:${id}`])];
-    saveLocalData(local);
-  }
-
-  function saveLocalAnimal(animal) {
-    const local = getLocalData();
-    local.animals = [...(local.animals || []).filter(item => item.id !== animal.id), { ...animal }];
-    local.deletedAnimals = (local.deletedAnimals || []).filter(id => id !== animal.id);
-    saveLocalData(local);
-  }
-
-  function deleteLocalAnimal(id) {
-    const local = getLocalData();
-    local.animals = (local.animals || []).filter(item => item.id !== id);
-    local.deletedAnimals = [...new Set([...(local.deletedAnimals || []), id])];
-    local.deletedDiseases = [...new Set([...(local.deletedDiseases || []), ...(local.diseases || []).filter(disease => disease.animal === id).map(disease => `${disease.animal}:${disease.id}`)])];
-    local.diseases = (local.diseases || []).filter(disease => disease.animal !== id);
-    saveLocalData(local);
-  }
-
-  /* ---------- Administrator session helpers ---------- */
-  function authHeaders(extra = {}) {
-    return AUTH.token ? { ...extra, Authorization: `Bearer ${AUTH.token}` } : { ...extra };
-  }
 
   function applyAuthUI() {
     const admin = Boolean(AUTH.user);
-    document.querySelectorAll('[data-admin-only]').forEach(el => { el.hidden = !admin; });
+    document.querySelectorAll('[data-admin-only]').forEach(el => {
+      if (el instanceof HTMLElement) el.hidden = !admin;
+    });
     document.querySelectorAll('[data-nav="account"]').forEach(el => {
       el.textContent = t(admin ? 'navAccountAdmin' : 'navAccount');
     });
   }
 
-  function saveSession(token, user) {
-    AUTH.token = token || '';
-    AUTH.user = user || 'admin';
-    PREF.set(AUTH.key, AUTH.token);
+  function setAdminUser(user) {
+    AUTH.user = user?.app_metadata?.vetatlas_admin === true ? user.email : '';
     applyAuthUI();
   }
 
-  function clearSession() {
-    AUTH.token = '';
-    AUTH.user = '';
-    try { localStorage.removeItem(AUTH.key); } catch { /* private mode */ }
-    applyAuthUI();
-  }
-
-  async function initAuth() {
-    if (!AUTH.token) {
-      AUTH.user = '';
-      applyAuthUI();
-      return;
-    }
-    try {
-      if (AUTH.token !== ADMIN_SESSION_TOKEN) throw new Error('unauthorized');
-      AUTH.user = ADMIN_USER;
-    } catch {
-      clearSession();
-    }
-    applyAuthUI();
+  function initAuth() {
+    try { localStorage.removeItem('vetatlas.token'); } catch { /* storage unavailable */ }
+    window.vetSupabase.auth.onAuthStateChange((_event, session) => {
+      const previous = AUTH.user;
+      setAdminUser(session?.user);
+      if (previous !== AUTH.user && isAdminView(state.route?.view) && !document.querySelector('#login-submit:disabled')) {
+        renderCurrentRoute({ focus: false, scroll: false });
+      }
+    });
   }
 
   async function signOut() {
-    clearSession();
-    showToast(t('loginSignedOut'));
-    navigateTo('#/');
+    try {
+      const { error } = await window.vetSupabase.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      showToast(t('loginSignedOut'));
+      navigateTo('#/');
+    } catch (error) {
+      showToast(error?.message || t('loginError'));
+    }
   }
 
   function compareKey(d) { return `${d.animal}:${d.id}`; }
@@ -835,17 +765,16 @@
     toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 3200);
   }
 
-  function sortCollator() {
-    try { return new Intl.Collator(localeName(), { sensitivity: 'base' }); }
-    catch { return new Intl.Collator('en', { sensitivity: 'base' }); }
+  const collators = new Map();
+  const numberFormats = new Map();
+
+  function localeTools(Formatter, cache, options) {
+    const locale = localeName();
+    if (!cache.has(locale)) cache.set(locale, new Formatter(locale, options));
+    return cache.get(locale);
   }
 
-  function findAnimalInRoute(route) {
-    if (!route) return null;
-    if (route.view === 'list') return route.animal;
-    if (route.view === 'detail') return route.disease?.animal;
-    return null;
-  }
+  function sortCollator() { return localeTools(Intl.Collator, collators, { sensitivity: 'base' }); }
 
   /* ---------- Static chrome, theme, language ---------- */
   function applyStaticTranslations() {
@@ -933,78 +862,185 @@
   }
 
   /* ---------- Data loading ---------- */
-  function supabaseIsConfigured() {
-    return Boolean(window.vetSupabase && window.SUPABASE_CONFIG && !window.SUPABASE_CONFIG.url.includes('YOUR_PROJECT_ID'));
+  const SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+  const SDK_INTEGRITY = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV';
+  let catalogBase;
+  let cloudReady = false;
+  let cloudPending = true;
+  let cloudConnection;
+  let cloudRows = new Map();
+  let diseaseIndex = new Map();
+  let searchIndex = new WeakMap();
+  let cleanupView;
+
+  function isPublicSupabaseKey(key) {
+    if (typeof key !== 'string') return false;
+    if (key.startsWith('sb_publishable_')) return true;
+    try {
+      const payload = key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(payload)).role === 'anon';
+    } catch { return false; }
+  }
+
+  async function connectCloud() {
+    const config = window.SUPABASE_CONFIG;
+    if (!config || !isPublicSupabaseKey(config.anonKey)) return false;
+    try {
+      const url = new URL(config.url);
+      if (url.protocol !== 'https:' || url.href !== url.origin + '/') return false;
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const finish = callback => {
+          clearTimeout(timer);
+          script.onload = null;
+          script.onerror = null;
+          callback();
+        };
+        const unavailable = () => finish(() => {
+          script.remove();
+          reject(new Error('Supabase SDK unavailable.'));
+        });
+        const timer = setTimeout(unavailable, 7000);
+        script.onload = () => finish(resolve);
+        script.onerror = unavailable;
+        script.crossOrigin = 'anonymous';
+        script.integrity = SDK_INTEGRITY;
+        script.src = SDK_URL;
+        document.head.append(script);
+      });
+      window.vetSupabase = window.supabase.createClient(url.origin, config.anonKey);
+      initAuth();
+      return true;
+    } catch { return false; }
   }
 
   async function loadSupabaseConditions() {
-    if (!supabaseIsConfigured()) return null;
-    const { data, error } = await window.vetSupabase
-      .from('conditions')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    return data || [];
-  }
-
-  async function insertSupabaseCondition(disease) {
-    const { id, animal, ...data } = disease;
-    const { error } = await window.vetSupabase.from('conditions').insert({ id, animal, data });
-    if (error) throw error;
-  }
-
-  async function updateSupabaseCondition(original, disease) {
-    const { id, animal, ...data } = disease;
-    if (original.animal !== animal || original.id !== id) {
-      await window.vetSupabase.from('conditions').delete().eq('animal', original.animal).eq('id', original.id);
-      await insertSupabaseCondition(disease);
-      return;
+    const rows = [];
+    const pageSize = 100;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      let cursor;
+      for (;;) {
+        let query = window.vetSupabase.from('conditions').select('id, animal, data').order('id').limit(pageSize);
+        if (cursor !== undefined) query = query.gt('id', cursor);
+        const { data, error } = await query.abortSignal(controller.signal);
+        if (error) throw error;
+        if (!data.length) return rows;
+        rows.push(...data);
+        if (data.length < pageSize) return rows;
+        cursor = data.at(-1).id;
+      }
+    } finally {
+      clearTimeout(timer);
     }
-    const { error } = await window.vetSupabase.from('conditions').update({ animal, data }).eq('id', id).eq('animal', animal);
-    if (error) throw error;
   }
 
-  async function deleteSupabaseCondition(animal, id) {
-    const { error } = await window.vetSupabase.from('conditions').delete().eq('animal', animal).eq('id', id);
-    if (error) throw error;
+  function mergeCloudCatalog(json, rows) {
+    const animals = new Map(json.animals.map(animal => [animal.id, animal]));
+    const diseases = new Map(json.diseases.map(disease => [compareKey(disease), disease]));
+    const bundledById = new Map();
+    for (const disease of json.diseases) {
+      const matches = bundledById.get(disease.id) || [];
+      matches.push(disease);
+      bundledById.set(disease.id, matches);
+    }
+    for (const { id, animal, data } of rows) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) continue;
+      if (id === 'animal:' + animal && data.kind === 'animal') {
+        if (data.deleted === true) animals.delete(animal);
+        else if (typeof data.en === 'string' && data.en.trim()) animals.set(animal, { en: data.en, ku: data.ku, ar: data.ar, id: animal });
+      } else if (id && animal) {
+        const key = compareKey({ id, animal });
+        const matches = bundledById.get(id);
+        const moved = !diseases.has(key) && matches?.length === 1 ? compareKey(matches[0]) : key;
+        if (data.deleted === true) diseases.delete(moved);
+        else if (typeof data.name === 'string' || typeof data.name?.en === 'string') {
+          if (moved !== key) diseases.delete(moved);
+          diseases.set(key, { ...data, id, animal });
+        }
+      }
+    }
+    return {
+      ...json,
+      animals: [...animals.values()],
+      diseases: [...diseases.values()].filter(disease => animals.has(disease.animal))
+    };
+  }
+
+  async function writeCatalogRow(row, operation, sourceAnimal = row.animal) {
+    if (!cloudReady || !AUTH.user) throw new Error(t('addServerRequired'));
+    const table = window.vetSupabase.from('conditions');
+    const previous = cloudRows.get(row.id);
+    const revision = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+    row.data = { ...row.data, _vetatlas_rev: revision };
+    if (operation === 'edit' && previous) {
+      if (previous.animal !== sourceAnimal) throw new Error(t('catalogConflict'));
+      row.data = { ...previous.data, ...row.data };
+      const query = table.update({ animal: row.animal, data: row.data }).eq('id', row.id).eq('animal', sourceAnimal);
+      const previousRevision = previous.data?._vetatlas_rev;
+      const conditional = previousRevision == null ? query.is('data->>_vetatlas_rev', null) : query.eq('data->>_vetatlas_rev', previousRevision);
+      const { data, error } = await conditional.select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error(t('catalogConflict'));
+    } else {
+      const { error } = await table.insert(row);
+      if (error?.code === '23505') throw new Error(t('catalogConflict'));
+      if (error) throw error;
+    }
+    cloudRows.set(row.id, row);
+    acceptData(mergeCloudCatalog(catalogBase, cloudRows.values()), { render: false });
   }
 
   async function loadData() {
     try {
-      const response = await fetch(`data.json?v=${Date.now()}`, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const json = await response.json();
-      if (supabaseIsConfigured()) {
-        try {
-          const rows = await loadSupabaseConditions();
-          const cloudDiseases = rows.map(row => ({
-            ...(row.data && typeof row.data === 'object' ? row.data : {}),
-            id: row.id,
-            animal: row.animal
-          })).filter(disease => disease.id && disease.animal);
-          if (cloudDiseases.length) json.diseases = cloudDiseases;
-        } catch (error) {
-          console.warn('Supabase conditions could not be loaded; using static data.', error);
-        }
-      }
-      acceptData(json);
-      if (supabaseIsConfigured() && !window.__vetatlasRealtimeChannel) {
-        window.__vetatlasRealtimeChannel = window.vetSupabase
-          .channel('vetatlas-conditions-live')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'conditions' }, () => loadData())
-          .subscribe();
-      }
+      const response = await fetch('data.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      installCatalog(await response.json());
     } catch (error) {
+      if (state.data) return;
       state.loadingError = true;
       renderLoadError(error);
     }
   }
 
-  function acceptData(json) {
-    if (!json || !Array.isArray(json.diseases) || !Array.isArray(json.symptomCatalog) || !Array.isArray(json.types)) {
-      renderLoadError(new Error(t('invalidData')));
-      return;
+  function installCatalog(json) {
+    const groups = ['animals', 'types', 'systems', 'severities', 'symptomCatalog'];
+    const hasId = value => typeof value?.id === 'string' && value.id.length > 0;
+    if (!json || !groups.every(key => Array.isArray(json[key]) && json[key].every(hasId)) ||
+        !Array.isArray(json.diseases) || !json.diseases.every(disease => hasId(disease) && typeof disease.animal === 'string')) {
+      throw new Error(t('invalidData'));
     }
+    catalogBase = json;
+    acceptData(cloudRows.size ? mergeCloudCatalog(json, cloudRows.values()) : json);
+  }
+
+  async function syncCloud() {
+    const ready = await cloudConnection;
+    try {
+      if (ready) {
+        const rows = await loadSupabaseConditions();
+        cloudRows = new Map(rows.map(row => [row.id, row]));
+        cloudReady = true;
+      }
+    } catch {
+      // Bundled browsing remains available while cloud writes are disabled.
+    } finally {
+      cloudPending = false;
+      if (state.data && (cloudRows.size || state.routeWaiting)) {
+        const focusedId = document.activeElement?.id;
+        if (cloudRows.size) acceptData(mergeCloudCatalog(catalogBase, cloudRows.values()), { render: false });
+        if (!AUTH.user && document.getElementById('login-form')) return;
+        renderCurrentRoute({ focus: false, scroll: false });
+        if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
+      } else {
+        state.compareKeys = state.compareKeys.filter(key => byKey(key));
+      }
+    }
+  }
+
+  function acceptData(json, { render = true } = {}) {
+    const first = !state.data;
     const arrayFields = ['systems', 'aliases', 'symptoms', 'symptomTags'];
     (json.diseases || []).forEach(disease => {
       arrayFields.forEach(field => {
@@ -1017,19 +1053,22 @@
       });
     });
     state.data = json;
+    diseaseIndex = new Map(json.diseases.map(disease => [compareKey(disease), disease]));
+    searchIndex = new WeakMap();
     (state.data.animals || []).forEach(animal => {
       if (!state.listFilters[animal.id]) {
         state.listFilters[animal.id] = { q: '', type: 'all', system: 'all', severity: 'all', sort: 'az' };
       }
     });
     state.loadingError = false;
-    try {
-      const saved = JSON.parse(PREF.sessionGet('vetatlas.compare', '[]'));
-      if (Array.isArray(saved)) state.compareKeys = saved.filter(k => byKey(k)).slice(0, 2);
-    } catch { state.compareKeys = []; }
-    applyStaticTranslations();
-    renderCurrentRoute({ focus: true, scroll: true });
-    renderCompareTray();
+    if (first) {
+      try {
+        const saved = JSON.parse(PREF.sessionGet('vetatlas.compare', '[]'));
+        if (Array.isArray(saved)) state.compareKeys = [...new Set(saved)].slice(0, 2);
+      } catch { state.compareKeys = []; }
+    }
+    if (!cloudPending) state.compareKeys = state.compareKeys.filter(key => byKey(key));
+    if (render) renderCurrentRoute({ focus: true, scroll: true });
   }
 
   function renderLoadError(error) {
@@ -1062,7 +1101,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       if (!file) return;
       try {
         const text = await file.text();
-        acceptData(JSON.parse(text));
+        installCatalog(JSON.parse(text));
       } catch {
         showToast(t('invalidData'));
       }
@@ -1070,6 +1109,12 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
   }
 
   /* ---------- Routing ---------- */
+  function isAdminView(view) { return ['add', 'edit', 'account'].includes(view); }
+
+  function diseasePath(disease, view = 'disease') {
+    return `#/${view}/${encodeURIComponent(disease.animal)}/${encodeURIComponent(disease.id)}`;
+  }
+
   function parseRoute() {
     let raw = location.hash.replace(/^#/, '');
     if (!raw) raw = '/';
@@ -1080,10 +1125,9 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     const params = new URLSearchParams(queryPart);
     if (segments.length === 0) return { view: 'home', params };
     const animalIds = state.data?.animals.map(animal => animal.id) || [];
-    if (animalIds.includes(segments[0])) return { view: 'list', animal: segments[0], params };
     if (segments[0] === 'disease' && segments.length >= 3) {
       const animal = segments[1];
-      const disease = state.data?.diseases.find(d => d.animal === animal && d.id === segments[2]);
+      const disease = byKey(compareKey({ animal, id: segments[2] }));
       return { view: 'detail', animal, disease: disease || null, params };
     }
     if (segments[0] === 'compare') return { view: 'compare', params };
@@ -1092,9 +1136,10 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     if (segments[0] === 'account') return { view: 'account', params };
     if (segments[0] === 'edit' && segments.length >= 3) {
       const animal = segments[1];
-      const disease = state.data?.diseases.find(d => d.animal === animal && d.id === segments[2]);
+      const disease = byKey(compareKey({ animal, id: segments[2] }));
       return { view: 'edit', animal, id: segments[2], disease: disease || null, params };
     }
+    if (segments.length === 1 && animalIds.includes(segments[0])) return { view: 'list', animal: segments[0], params };
     return { view: 'notfound', params };
   }
 
@@ -1112,6 +1157,14 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     closeHomeResults();
     const main = document.getElementById('main');
     if (!main) return;
+    cleanupView?.();
+    cleanupView = undefined;
+    state.routeWaiting = cloudPending && (route.view === 'notfound' ||
+      (['detail', 'edit'].includes(route.view) && !route.disease) || (AUTH.user && isAdminView(route.view)));
+    if (state.routeWaiting) {
+      main.innerHTML = `<div class="container page-loading" role="status">${esc(t('loading'))}</div>`;
+      return;
+    }
 
     switch (route.view) {
       case 'home': renderHome(main); break;
@@ -1131,8 +1184,9 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       default: renderNotFound(main);
     }
 
+    applyAuthUI();
     renderCompareTray();
-    if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+    if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
     if (focus) {
       requestAnimationFrame(() => {
         const heading = main.querySelector('h1');
@@ -1169,8 +1223,8 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
 function searchBlob(d) {
   const parts = [
     d.id,
-    ...Object.values(d.name || {}),
-    ...Object.values(d.summary || {}),
+    ...(typeof d.name === 'string' ? [d.name] : Object.values(d.name || {})),
+    ...(typeof d.summary === 'string' ? [d.summary] : Object.values(d.summary || {})),
     ...(d.aliases || []),
     d.causativeAgent || '',
     d.affected || '',
@@ -1189,7 +1243,11 @@ function searchDiseases(query, animal = 'all') {
   return state.data.diseases
     .filter(d => animal === 'all' || d.animal === animal)
     .filter(d => {
-      const blob = searchBlob(d);
+      let blob = searchIndex.get(d);
+      if (blob === undefined) {
+        blob = searchBlob(d);
+        searchIndex.set(d, blob);
+      }
       return terms.every(term => blob.includes(term));
     });
 }
@@ -1245,22 +1303,23 @@ function refreshCompareButtons() {
 function renderCompareTray() {
   const tray = document.getElementById('compare-tray');
   if (!tray) return;
-  const show = state.compareKeys.length > 0 && state.route?.view !== 'compare';
+  const keys = state.compareKeys.filter(key => byKey(key));
+  const show = keys.length > 0 && state.route?.view !== 'compare';
   tray.hidden = !show;
   document.body.classList.toggle('has-tray', show);
   if (!show) return;
   const count = document.getElementById('compare-count');
-  if (count) count.textContent = `${state.compareKeys.length}/2`;
+  if (count) count.textContent = `${keys.length}/2`;
   const items = document.getElementById('compare-tray-items');
   if (!items) return;
-  items.innerHTML = state.compareKeys.map(key => {
+  items.innerHTML = keys.map(key => {
     const d = byKey(key);
     if (!d) return '';
     const label = `${localizedName(d)} · ${tr(animalMeta(d.animal))}`;
     return `<span class="tray-item"><span>${esc(label)}</span><button type="button" data-tray-remove="${esc(key)}" aria-label="${esc(t('clear'))}: ${esc(label)}">${icon('x')}</button></span>`;
   }).join('');
   const go = document.getElementById('compare-go');
-  if (go) go.setAttribute('aria-disabled', String(state.compareKeys.length < 2));
+  if (go) go.setAttribute('aria-disabled', String(keys.length < 2));
 }
 
 
@@ -1279,7 +1338,7 @@ function renderHome(main) {
     const iconName = 'stethoscope';
     const description = isDefaultCattle ? t('cattleDesc') : isDefaultSheep ? t('sheepDesc') : `${tr(animal)} ${t('conditionsCount', { count })}`;
     const cardClass = evenTheme ? 'animal-card--cattle' : 'animal-card--sheep';
-    return `<a class="animal-card ${cardClass}" href="#/${esc(animal.id)}">
+    return `<a class="animal-card ${cardClass}" href="#/${encodeURIComponent(animal.id)}">
       <span class="animal-card__count">${formatNumber(count)}</span>
       <div class="animal-card__copy">
         <span class="animal-card__kicker">${icon(iconName)} ${esc(tr(animal))}</span>
@@ -1398,6 +1457,7 @@ function setupHomeSearch() {
   const clear = document.getElementById('home-search-clear');
   const results = document.getElementById('home-search-results');
   if (!form || !input || !results) return;
+  input.value = state.homeQuery;
 
   const run = () => {
     const query = input.value.trim();
@@ -1422,7 +1482,7 @@ function setupHomeSearch() {
       </div>
       ${shown.map(d => {
         const meta = `${tr(animalMeta(d.animal))} · ${tr(typeMeta(d.type))}`;
-        return `<a class="result-link" href="#/disease/${esc(d.animal)}/${esc(d.id)}">
+        return `<a class="result-link" href="${diseasePath(d)}">
           <span class="result-link__icon">${icon(d.animal === 'cattle' ? 'cow' : 'sheep')}</span>
           <span class="result-link__main"><strong>${esc(localizedName(d))}</strong><small>${esc(meta)}</small></span>
           ${icon('arrow-right')}
@@ -1461,12 +1521,14 @@ function setupHomeSearch() {
     event.preventDefault();
     const query = input.value.trim();
     if (!query) { input.focus(); return; }
+    run();
     const first = results.querySelector('.result-link');
     if (first) first.focus();
     else showToast(t('searchNoResults'));
   });
   clear?.addEventListener('click', () => {
     input.value = '';
+    state.homeQuery = '';
     clear.hidden = true;
     results.hidden = true;
     results.innerHTML = '';
@@ -1649,10 +1711,7 @@ function hasActiveFilters(filters) {
 }
 
 function resetListFilters(animal) {
-  state.listFilters[animal] = {
-    q: '', type: 'all', system: 'all', severity: 'all',
-    sort: state.listFilters[animal].sort || 'az'
-  };
+  Object.assign(state.listFilters[animal], { q: '', type: 'all', system: 'all', severity: 'all' });
 }
 
 function refreshListResults(animal) {
@@ -1716,11 +1775,10 @@ function refreshListResults(animal) {
 
 function renderDiseaseCard(d) {
   const other = altName(d);
-  const href = `#/disease/${esc(d.animal)}/${esc(d.id)}`;
+  const href = diseasePath(d);
   const diseaseSystems = Array.isArray(d.systems) ? d.systems : (typeof d.systems === 'string' ? d.systems.split(',').map(value => value.trim()).filter(Boolean) : []);
   const primarySystem = diseaseSystems[0] || 'systemic';
   const systems = diseaseSystems.slice(0, 3).map(systemChip).join('');
-  const aliases = Array.isArray(d.aliases) ? d.aliases : (typeof d.aliases === 'string' ? [d.aliases] : []);
   const image = imageSrc(d);
   return `<li class="disease-card card-focus">
     ${image ? `<div class="disease-card__media"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"></div>` : ''}
@@ -1772,7 +1830,7 @@ function renderDetailPage(main, d) {
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <a href="#/">${esc(t('navHome'))}</a>
           ${icon('chevron-down')}
-          <a href="#/${esc(d.animal)}">${esc(tr(animal))}</a>
+          <a href="#/${encodeURIComponent(d.animal)}">${esc(tr(animal))}</a>
           ${icon('chevron-down')}
           <span aria-current="page">${esc(localizedName(d))}</span>
         </nav>
@@ -1794,7 +1852,7 @@ function renderDetailPage(main, d) {
             <button class="btn btn--secondary btn--small" type="button" data-detail-compare="${esc(key)}" aria-pressed="${isComparing(d)}">
               ${icon(isComparing(d) ? 'check' : 'compare')} <span>${esc(isComparing(d) ? t('inComparison') : t('addToCompare'))}</span>
             </button>
-            ${AUTH.user ? `<a class="btn btn--ghost btn--small" href="#/edit/${esc(d.animal)}/${esc(d.id)}">${icon('edit')} ${esc(t('editDisease'))}</a>` : ''}
+            <a class="btn btn--ghost btn--small" data-admin-only hidden href="${diseasePath(d, 'edit')}">${icon('edit')} ${esc(t('editDisease'))}</a>
 
           </div>
         </div>
@@ -1829,6 +1887,7 @@ function renderDetailPage(main, d) {
               <h2 id="diagnosis-title">${esc(t('diagnosisHeading'))}</h2>
             </div>
             <p class="detail-card__lead"${en}>${esc(d.diagnosis)}</p>
+            ${d.diagnosisFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'diagnosisFooter'))}</em></p>` : ''}
           </section>
 
           ${d.postMortem ? `
@@ -1838,7 +1897,7 @@ function renderDetailPage(main, d) {
               <h2 id="postmortem-title">${esc(t('postMortemHeading'))}</h2>
             </div>
             <p class="detail-card__lead"${en}>${esc(d.postMortem)}</p>
-            <p class="detail-card__note muted">${esc(t('postMortemNote'))}</p>
+            <p class="detail-card__note muted"><em>${esc(d.postMortemFooter ? localizedClinicalFooter(d, 'postMortemFooter') : t('postMortemNote'))}</em></p>
           </section>` : ''}
 
           <section class="detail-card" aria-labelledby="treatment-title">
@@ -1847,6 +1906,7 @@ function renderDetailPage(main, d) {
               <h2 id="treatment-title">${esc(t('treatmentHeading'))}</h2>
             </div>
             <p class="detail-card__lead"${en}>${esc(d.treatment)}</p>
+            ${d.treatmentFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'treatmentFooter'))}</em></p>` : ''}
           </section>
 
           <section class="detail-card" aria-labelledby="prevention-title">
@@ -1855,6 +1915,7 @@ function renderDetailPage(main, d) {
               <h2 id="prevention-title">${esc(t('preventionHeading'))}</h2>
             </div>
             <p class="detail-card__lead"${en}>${esc(d.prevention)}</p>
+            ${d.preventionFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'preventionFooter'))}</em></p>` : ''}
           </section>
 
           ${d.notifiable ? `
@@ -2118,7 +2179,7 @@ function renderCompareColumn(d) {
     .map(lang => `<span lang="${lang}" dir="${langDir(lang)}">${esc(d.name[lang])}</span>`)
     .join(' · ');
   const systems = (d.systems || []).map(systemChip).join('');
-  const href = `#/disease/${esc(d.animal)}/${esc(d.id)}`;
+  const href = diseasePath(d);
   return `
     <article class="compare-column">
       <header class="compare-column__head">
@@ -2212,8 +2273,10 @@ function checkerMatches() {
 
 function renderCheckerPage(main, params) {
   const requested = params?.get('animal');
-  if (requested === 'cattle' || requested === 'sheep' || requested === 'all') {
+  if (checkerAnimalList().some(animal => animal.id === requested)) {
     state.checker.animal = requested;
+  } else if (!checkerAnimalList().some(animal => animal.id === state.checker.animal)) {
+    state.checker.animal = 'all';
   }
   pruneCheckerSelection();
   document.title = `${t('checkerTitle')} — VetAtlas`;
@@ -2330,6 +2393,9 @@ function setupCheckerPage() {
     const animalButton = event.target.closest('[data-checker-animal]');
     if (animalButton) {
       state.checker.animal = animalButton.getAttribute('data-checker-animal');
+      const params = parseRoute().params;
+      params.set('animal', state.checker.animal);
+      history.replaceState(null, '', `#/checker?${params}`);
       panel.querySelectorAll('[data-checker-animal]').forEach(button => {
         button.setAttribute('aria-pressed', String(button === animalButton));
       });
@@ -2412,7 +2478,7 @@ function refreshCheckerResults() {
         const matched = item.matched;
         const percent = Math.round((matched.length / selectedCount) * 100);
         return `<li>
-          <a class="match-card" href="#/disease/${esc(d.animal)}/${esc(d.id)}">
+          <a class="match-card" href="${diseasePath(d)}">
             <div class="match-card__top">
               <div>
                 <span class="match-card__name">${esc(localizedName(d))}</span>
@@ -2455,8 +2521,8 @@ function renderLoginPage(main, next = '#/add', notice = '') {
       <form class="auth-card" id="login-form" novalidate>
         <div class="form-errors" id="login-errors" role="alert" tabindex="-1" hidden></div>
         <div class="field">
-          <label for="login-user">${esc(t('loginUser'))}</label>
-          <input class="input" id="login-user" type="text" autocomplete="username" maxlength="100" required dir="ltr" lang="en" spellcheck="false">
+          <label for="login-user">${esc(t('adminEmail'))}</label>
+          <input class="input" id="login-user" type="email" autocomplete="username" maxlength="100" required dir="ltr" lang="en" spellcheck="false">
         </div>
         <div class="field">
           <label for="login-password">${esc(t('loginPassword'))}</label>
@@ -2483,33 +2549,44 @@ function renderLoginPage(main, next = '#/add', notice = '') {
     box.hidden = false;
     box.innerHTML = `<strong>${esc(message)}</strong>`;
     box.focus({ preventScroll: true });
-    box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    box.scrollIntoView({ block: 'center' });
   };
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    const user = document.getElementById('login-user')?.value.trim() || '';
-    const password = document.getElementById('login-password')?.value || '';
+    if (button?.disabled) return;
+    const emailField = /** @type {HTMLInputElement} */ (form.querySelector('#login-user'));
+    const passwordField = /** @type {HTMLInputElement} */ (form.querySelector('#login-password'));
+    const user = emailField.value.trim();
+    const password = passwordField.value;
     if (!user || !password) {
       showError(t('loginEmpty'));
       return;
     }
+    if (!emailField.reportValidity()) return;
     if (box) box.hidden = true;
     if (button) button.disabled = true;
     const originalLabel = label?.textContent || '';
     if (label) label.textContent = t('loginSaving');
 
     try {
-      if (user !== ADMIN_USER || password !== ADMIN_PASSWORD) throw new Error(t('loginInvalid'));
-      saveSession(ADMIN_SESSION_TOKEN, ADMIN_USER);
+      if (!await cloudConnection) throw new Error(t('addServerRequired'));
+      if (!form.isConnected) return;
+      const { data, error } = await window.vetSupabase.auth.signInWithPassword({ email: user, password });
+      if (error) throw error;
+      if (data.user?.app_metadata?.vetatlas_admin !== true) {
+        await window.vetSupabase.auth.signOut({ scope: 'local' });
+        throw new Error(t('loginInvalid'));
+      }
+      setAdminUser(data.user);
       showToast(t('loginWelcome'));
-      navigateTo(target);
+      if (form.isConnected) navigateTo(target);
     } catch (error) {
       showError(error?.message || t('loginError'));
       if (button) button.disabled = false;
       if (label) label.textContent = originalLabel;
-      const passwordField = document.getElementById('login-password');
-      if (passwordField) { passwordField.value = ''; passwordField.focus(); }
+      passwordField.value = '';
+      if (form.isConnected) passwordField.focus();
     }
   });
 }
@@ -2531,7 +2608,7 @@ function renderAccountPage(main) {
           ${(state.data.animals || []).map(animal => `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--line)">
               <strong>${esc(tr(animal))}</strong>
-              <button class="btn btn--danger btn--small" type="button" data-delete-animal="${esc(animal.id)}">Delete</button>
+              <button class="btn btn--danger btn--small" type="button" data-delete-animal="${esc(animal.id)}"${cloudReady ? '' : ' disabled'}>${esc(t('deleteAction'))}</button>
             </div>`).join('')}
         </div>
         <div class="add-actions">
@@ -2546,12 +2623,12 @@ function renderAccountPage(main) {
       const animal = animalMeta(animalId);
       if (!window.confirm(`Delete ${tr(animal)} and all its diseases?`)) return;
       try {
-        deleteLocalAnimal(animalId);
-        state.data.animals = state.data.animals.filter(item => item.id !== animalId);
-        state.data.diseases = state.data.diseases.filter(item => item.animal !== animalId);
+        button.disabled = true;
+        await writeCatalogRow({ id: 'animal:' + animalId, animal: animalId, data: { ...animal, kind: 'animal', deleted: true } }, 'edit');
+        if (button.isConnected) renderCurrentRoute({ focus: false, scroll: false });
         showToast('Animal deleted.');
-        renderAccountPage(main);
       } catch (error) {
+        button.disabled = false;
         showToast(error?.message || 'Animal delete failed');
       }
     });
@@ -2569,7 +2646,7 @@ function renderAddPage(main) {
 
 function renderEditPage(main, disease) {
   if (!AUTH.user) {
-    renderLoginPage(main, `#/edit/${encodeURIComponent(disease.animal)}/${encodeURIComponent(disease.id)}`, t('loginNeeded'));
+    renderLoginPage(main, diseasePath(disease, 'edit'), t('loginNeeded'));
     return;
   }
   renderDiseaseForm(main, { mode: 'edit', disease });
@@ -2841,7 +2918,7 @@ function renderDiseaseForm(main, { mode = 'add', disease = null } = {}) {
           <button class="btn btn--primary" type="submit" id="add-submit" disabled>
             ${icon('check')} <span>${esc(t(isEdit ? 'editSubmit' : 'addSubmit'))}</span>
           </button>
-          <a class="btn btn--ghost" href="${isEdit ? `#/disease/${esc(disease.animal)}/${esc(disease.id)}` : '#/'}">${esc(t('addCancel'))}</a>
+          <a class="btn btn--ghost" href="${isEdit ? diseasePath(disease) : '#/'}">${esc(t('addCancel'))}</a>
         </div>
       </form>
     </div>`;
@@ -2861,21 +2938,23 @@ function readFileAsDataURL(file) {
 function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
   const isEdit = mode === 'edit' && Boolean(disease);
   const form = document.getElementById('add-form');
-  document.getElementById('delete-disease-button')?.addEventListener('click', async () => {
+  document.getElementById('delete-disease-button')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
     if (!window.confirm(`Delete ${disease.name?.en || 'this disease'}?`)) return;
     try {
-      if (supabaseIsConfigured()) await deleteSupabaseCondition(disease.animal, disease.id);
-      else deleteLocalDisease(disease.animal, disease.id);
+      button.disabled = true;
+      await writeCatalogRow({ id: disease.id, animal: disease.animal, data: { ...disease, deleted: true } }, 'edit');
       showToast('Disease deleted.');
-      await loadData();
-      navigateTo('#/');
+      if (button.isConnected) navigateTo('#/');
     } catch (error) {
+      button.disabled = false;
       showErrors([error?.message || 'Delete failed']);
     }
   });
   if (!form) return;
   const status = document.getElementById('add-server-status');
-  const submit = document.getElementById('add-submit');
+  const submit = /** @type {HTMLButtonElement | null} */ (document.getElementById('add-submit'));
   const errorsBox = document.getElementById('add-errors');
   const animalToggle = document.getElementById('add-animal-toggle');
   const animalPanel = document.getElementById('new-animal-panel');
@@ -2885,7 +2964,8 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     animalToggle.setAttribute('aria-expanded', String(opening));
     if (opening) document.getElementById('new-animal-en')?.focus();
   });
-  document.getElementById('add-animal-save')?.addEventListener('click', async () => {
+  document.getElementById('add-animal-save')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
     const english = document.getElementById('new-animal-en').value.trim();
     if (!english) {
       document.getElementById('new-animal-en').focus();
@@ -2897,23 +2977,25 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
       ar: document.getElementById('new-animal-ar').value.trim() || english
     };
     try {
-      let json;
+      button.disabled = true;
       const id = payload.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      if (!id) throw new Error('Enter a valid animal name.');
+      if (!id || ['all', 'disease', 'compare', 'checker', 'add', 'account', 'edit'].includes(id)) throw new Error('Enter a different animal name.');
       const animal = { id, en: payload.en, ku: payload.ku, ar: payload.ar };
-      saveLocalAnimal(animal);
-      json = { animal };
-      state.data.animals.push(json.animal);
+      if (state.data.animals.some(item => item.id === id)) throw new Error('That animal already exists.');
+      await writeCatalogRow({ id: 'animal:' + id, animal: id, data: { ...payload, kind: 'animal' } }, 'insert');
+      if (!form.isConnected) return;
       const option = document.createElement('option');
-      option.value = json.animal.id;
-      option.textContent = tr(json.animal);
+      option.value = id;
+      option.textContent = tr(animal);
       document.getElementById('add-animal').appendChild(option);
-      document.getElementById('add-animal').value = json.animal.id;
+      document.getElementById('add-animal').value = id;
       animalPanel.hidden = true;
       animalToggle.setAttribute('aria-expanded', 'false');
       showToast(t('addAnimalSaved'));
     } catch (error) {
       showToast(error.message);
+    } finally {
+      button.disabled = false;
     }
   });
   const fileInput = document.getElementById('add-image');
@@ -2928,7 +3010,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
   const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
   const maxBytes = 5 * 1024 * 1024;
   let imageFile = null;
-  let currentImage = isEdit ? (disease.image || '') : '';
+  let currentImage = isEdit && typeof disease.image === 'string' ? disease.image : '';
   let previewUrl = '';
   let serverReady = false;
 
@@ -2939,9 +3021,14 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
       status.innerHTML = `${icon(ready ? 'pulse' : 'alert')} <span>${esc(ready ? t('addServerOk') : t('addServerDown'))}</span>`;
     }
     if (submit) submit.disabled = !ready;
+    for (const id of ['delete-disease-button', 'add-animal-save']) {
+      const button = document.getElementById(id);
+      if (button) button.disabled = !ready;
+    }
   };
 
-  setServerState(true);
+  setServerState(cloudReady);
+  cleanupView = () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };
 
   const updateTagCount = () => {
     if (!tagCount) return;
@@ -2976,9 +3063,10 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
   const renderPreview = () => {
     if (imageFile && previewUrl) {
       showPreview(previewUrl, `${imageFile.name} · ${formatBytes(imageFile.size)}`);
-    } else if (currentImage) {
+    } else if (imageSrc({ image: currentImage })) {
       const name = currentImage.split('/').pop();
-      showPreview(currentImage, `${t('addCurrentPhoto')} · ${name}`, disease?.imageAlt || '');
+      const label = currentImage.startsWith('data:') ? t('addCurrentPhoto') : `${t('addCurrentPhoto')} · ${name}`;
+      showPreview(imageSrc({ image: currentImage }), label, disease?.imageAlt || '');
     } else {
       hidePreview();
     }
@@ -3004,7 +3092,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
   fileInput?.addEventListener('change', () => {
     const file = fileInput.files?.[0];
     if (!file) { resetFileInput(); return; }
-    if (!allowedTypes.includes(file.type)) {
+    if (!file.size || !allowedTypes.includes(file.type)) {
       showToast(t('addImageBadType'));
       resetFileInput();
       return;
@@ -3030,10 +3118,10 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     setValue('add-animal', disease.animal);
     setValue('add-type', disease.type);
     setValue('add-severity', disease.severity);
-    setValue('add-name-en', disease.name?.en || '');
+    setValue('add-name-en', typeof disease.name === 'string' ? disease.name : disease.name?.en);
     setValue('add-name-ku', disease.name?.ku || '');
     setValue('add-name-ar', disease.name?.ar || '');
-    setValue('add-summary-en', disease.summary?.en || '');
+    setValue('add-summary-en', typeof disease.summary === 'string' ? disease.summary : disease.summary?.en);
     setValue('add-summary-ku', disease.summary?.ku || '');
     setValue('add-summary-ar', disease.summary?.ar || '');
     setValue('add-aliases', (disease.aliases || []).join(', '));
@@ -3115,7 +3203,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     errorsBox.hidden = false;
     errorsBox.innerHTML = `<strong>${esc(t('addErrorValidation'))}</strong><ul>${messages.map(message => `<li>${esc(message)}</li>`).join('')}</ul>`;
     errorsBox.focus({ preventScroll: true });
-    errorsBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    errorsBox.scrollIntoView({ block: 'center' });
   };
 
   const validate = payload => {
@@ -3163,6 +3251,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
       showErrors([t('addServerRequired')]);
       return;
     }
+    if (submit?.disabled) return;
     const payload = collect();
     const problems = validate(payload);
     if (problems.length) {
@@ -3191,26 +3280,28 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
         imageAlt: value('add-image-alt')
       };
       const { name, summary, ...diseaseData } = body;
-      let diseaseId = isEdit ? disease.id : body.name.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').replace(/-+/g, '-');
+      const diseaseId = isEdit ? disease.id : body.name.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').replace(/-+/g, '-');
       if (!diseaseId) throw new Error(t('addFieldRequired', { field: t('addNameEn') }));
-      const condition = { ...diseaseData, name, summary, id: diseaseId, animal: body.animal };
-      if (supabaseIsConfigured()) {
-        if (isEdit) await updateSupabaseCondition(disease, condition);
-        else await insertSupabaseCondition(condition);
-      } else {
-        if (isEdit && disease.animal !== body.animal) deleteLocalDisease(disease.animal, disease.id);
-        saveLocalDisease(condition);
+      const condition = {
+        ...disease, ...diseaseData,
+        name: { ...(typeof disease?.name === 'object' ? disease.name : {}), ...name },
+        summary: { ...(typeof disease?.summary === 'object' ? disease.summary : {}), ...summary },
+        id: diseaseId, animal: body.animal
+      };
+      if (!isEdit && state.data.diseases.some(item => item.id === diseaseId)) {
+        throw new Error('A disease with this ID already exists.');
       }
+      const { id, animal, ...data } = condition;
+      await writeCatalogRow({ id, animal, data }, isEdit ? 'edit' : 'insert', disease?.animal);
       const saved = { animal: body.animal, id: diseaseId };
 
       showToast(t(isEdit ? 'editSuccess' : 'addSuccess'));
-      await loadData();
-      navigateTo(`#/disease/${encodeURIComponent(saved.animal)}/${encodeURIComponent(saved.id)}`);
+      if (form.isConnected) navigateTo(diseasePath(saved));
     } catch (error) {
       showErrors([t('addError'), error?.message || ''].filter(Boolean));
       if (submit) submit.disabled = false;
       if (label) label.textContent = originalLabel;
-      if (!AUTH.user) {
+      if (!AUTH.user && form.isConnected) {
         renderLoginPage(document.getElementById('main'), location.hash, t('authExpired'));
       }
     }
@@ -3297,7 +3388,8 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     setTheme(state.theme, false);
     setLanguage(state.lang, false);
     bindGlobalEvents();
-    await initAuth();
+    cloudConnection = connectCloud();
+    void syncCloud();
     await loadData();
   }
 
