@@ -1,4 +1,10 @@
 const en = {
+  keyMode: "AI access",
+  siteKeyMode: "VetAtlas shared key",
+  personalKeyMode: "Use my own API key",
+  personalKey: "Your API key",
+  personalOnly: "Use your own provider key to start chatting. Shared access is awaiting setup.",
+  personalPrivacy: "Your key is used for this open page only. The selected provider bills requests to your account.",
   chat: 'AI Assistant', settings: 'AI Settings', intro: 'Ask about dog and cat symptoms, prevention, and everyday care.',
   disclaimer: 'This assistant provides general information. It cannot confirm a diagnosis or replace a veterinarian.',
   urgent: 'For breathing trouble, collapse, severe bleeding, suspected poisoning, or inability to urinate, contact an emergency veterinarian immediately.',
@@ -40,6 +46,12 @@ const en = {
   provider_filtered: 'The provider declined this request.', provider_unavailable: 'The provider is temporarily unavailable.'
 };
 const ar = {
+  keyMode: "طريقة استخدام الذكاء الاصطناعي",
+  siteKeyMode: "مفتاح VetAtlas المشترك",
+  personalKeyMode: "استخدام مفتاحي الخاص",
+  personalKey: "مفتاح واجهتك",
+  personalOnly: "استخدم مفتاحك للبدء. الوصول المشترك بانتظار الإعداد.",
+  personalPrivacy: "يُستخدم مفتاحك على هذه الصفحة المفتوحة فقط. يحسب المزود الطلبات على حسابك.",
   chat: 'مساعد الذكاء الاصطناعي', settings: 'إعدادات الذكاء الاصطناعي', intro: 'اسأل عن أعراض الكلاب والقطط والوقاية والرعاية اليومية.',
   disclaimer: 'يقدم المساعد معلومات عامة. لا يمكنه تأكيد التشخيص أو أن يحل محل الطبيب البيطري.',
   urgent: 'عند صعوبة التنفس أو الانهيار أو النزيف الحاد أو الاشتباه في التسمم أو تعذر التبول، اتصل بطبيب بيطري للطوارئ فورًا.',
@@ -80,6 +92,12 @@ const ar = {
   provider_unavailable: 'المزود غير متاح مؤقتًا.'
 };
 const ku = {
+  keyMode: "شێوازی بەکارهێنانی ژیری دەستکرد",
+  siteKeyMode: "کلیلی هاوبەشی VetAtlas",
+  personalKeyMode: "کلیلی تایبەتی خۆم بەکاربهێنم",
+  personalKey: "کلیلی API ی تۆ",
+  personalOnly: "بۆ دەستپێکردن کلیلی خۆت بەکاربهێنە. دەستگەیشتنی هاوبەش چاوەڕێی ڕێکخستنە.",
+  personalPrivacy: "کلیلەکەت تەنها بۆ ئەم پەڕە کراوەیە بەکار دێت. دابینکەر داواکارییەکان لە هەژمارەکەت حیساب دەکات.",
   chat: 'یاریدەدەری ژیری دەستکرد', settings: 'ڕێکخستنەکانی ژیری دەستکرد', intro: 'دەربارەی نیشانەکان، پێشگیری و چاودێری سەگ و پشیلە بپرسە.',
   disclaimer: 'یاریدەدەر زانیاری گشتی دەدات. ناتوانێت دەستنیشان پشتڕاست بکاتەوە یان جێی پزیشکی ڤێتێرنەری بگرێتەوە.',
   urgent: 'بۆ هەناسەدانی قورس، لەهۆشچوون، خوێنبەربوونی زۆر، گومانی ژەهراویبوون یان نەتوانینی میزکردن، دەستبەجێ پەیوەندی بە پزیشکی ڤێتێرنەری فریاکەوتنەوە بکە.',

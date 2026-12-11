@@ -36,3 +36,11 @@ VetAtlas stays on static hosting. The optional `vetatlas-ai` Supabase Edge Funct
 - Run `node --test tests/vetatlas-ai.test.mjs` for the provider, authorization, key storage, budget, photo and failure fixtures.
 - Run `node scripts/generate-ai-knowledge.cjs --check` to verify the checked-in knowledge snapshot.
 - To pause service immediately, switch off **Enable assistant** in AI Settings or remove the saved key. If needed, redeploy the previous Edge Function version and revert the web commit. The isolated AI tables can remain in place during rollback. No catalog migration or data restoration is needed for a UI rollback.
+
+### Visitor API keys
+
+Open **AI Assistant**, select **Use my own API key**, choose a provider, enter a model ID and paste the key in **Your API key**. Google Gemini preselects `gemini-3.5-flash-lite`. Change the model if your account requires a different one. Custom endpoints are available when listed in `AI_CUSTOM_ENDPOINTS`.
+
+Visitor keys are held in the open page and sent in the request body to the Edge Function. The function forwards the key only to the selected provider. VetAtlas does not store it in browser storage, the database, or application logs. Separate conversations are used when credentials or providers change. Requests in this mode use the visitor's provider account and have per-worker rate and concurrency limits. They do not use or unlock the shared site key.
+
+On the production VetAtlas Supabase project, visitor-key mode is enabled by default for `https://vetatlas.dpdns.org`. Set `AI_PERSONAL_KEYS=false` to disable this route, or set `AI_PERSONAL_KEYS=true` and `AI_ALLOWED_ORIGINS` explicitly in staging. Visitor keys work independently of the shared-key migration. For site-wide Gemini access, an administrator saves a key in **Account → AI Settings → Google Gemini → Save a new key** after the shared backend is configured.

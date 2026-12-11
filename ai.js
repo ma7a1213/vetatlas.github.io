@@ -213,11 +213,11 @@ async function photoJpeg(file) {
   } finally { bitmap.close(); }
 }
 
-function contextTurns(question) {
+function contextTurns(question, conversation) {
   const turns = [{ role: 'user', text: question }];
   let characters = question.length;
-  for (let i = history.length - 2; i >= 0 && turns.length < 7; i -= 2) {
-    const [user, answer] = history.slice(i, i + 2);
+  for (let i = conversation.length - 2; i >= 0 && turns.length < 7; i -= 2) {
+    const [user, answer] = conversation.slice(i, i + 2);
     if (user.role !== 'user' || answer.role !== 'assistant') break;
     const excerpt = answer.text.slice(0, 2400);
     characters += user.text.length + excerpt.length;
@@ -293,7 +293,12 @@ export function assistant(container, lang) {
   let currentPhoto = '';
   let photoSequence = 0;
   let busyPhoto = false;
-  let available = false;
+  let shared = false;
+  let sharedImages = false;
+  let personal = false;
+  let conversation = [];
+  const usePersonal = () => personal && mode.value === 'personal';
+  const available = () => shared || personal;
   preparePage(container, t, 'chat');
 
   const general = element('aside', 'info-callout ai-disclaimer');
@@ -310,6 +315,29 @@ export function assistant(container, lang) {
   error.setAttribute('role', 'alert');
   error.hidden = true;
   const form = element('form', 'ai-compose');
+  form.autocomplete = 'off';
+  const mode = makeSelect([['shared', t('siteKeyMode')], ['personal', t('personalKeyMode')]]);
+  const modeField = labelled(t('keyMode'), mode);
+  modeField.hidden = true;
+  const provider = makeSelect(providerList);
+  provider.value = 'gemini';
+  const model = fieldInput('text');
+  model.value = 'gemini-3.5-flash-lite';
+  model.maxLength = 140;
+  model.dir = 'ltr';
+  const endpoint = fieldInput('url');
+  endpoint.maxLength = 300;
+  endpoint.dir = 'ltr';
+  const endpointField = labelled(t('endpoint'), endpoint);
+  const key = fieldInput('password');
+  key.autocomplete = 'new-password';
+  key.spellcheck = false;
+  key.maxLength = 4096;
+  key.dir = 'ltr';
+  const personalFields = element('fieldset', 'ai-settings__fields');
+  personalFields.append(labelled(t('provider'), provider), labelled(t('model'), model), endpointField,
+    labelled(t('personalKey'), key), element('p', 'field-hint', t('personalPrivacy')));
+  personalFields.hidden = true;
   const pet = makeSelect([['any', t('any')], ['dog', t('dog')], ['cat', t('cat')]]);
   const message = element('textarea', 'input');
   message.placeholder = t('placeholder');
@@ -335,15 +363,25 @@ export function assistant(container, lang) {
   controls.append(send, stop, clear, remove);
   const gate = element('div', 'ai-verification');
   gate.setAttribute('aria-label', t('human'));
-  form.append(labelled(t('pet'), pet), labelled(t('question'), message), fileField, gate, controls);
+  form.append(modeField, personalFields, labelled(t('pet'), pet), labelled(t('question'), message), fileField, gate, controls);
   panel.append(log, status, error, form, rememberLabel, element('p', 'field-hint ai-privacy', t('privacy')));
   container.append(panel);
 
   function setControls() {
-    send.disabled = !available || Boolean(request) || busyPhoto;
-    file.disabled = Boolean(request) || !available;
-    message.disabled = !available;
-    pet.disabled = !available || Boolean(request);
+    const own = usePersonal();
+    const canSend = Boolean(own ? key.value.trim() && model.value.trim() : shared);
+    personalFields.hidden = !own;
+    personalFields.disabled = !own || Boolean(request);
+    mode.disabled = Boolean(request);
+    model.required = own;
+    key.required = own;
+    endpointField.hidden = provider.value !== 'custom';
+    endpoint.required = own && !endpointField.hidden;
+    fileField.hidden = !(own ? provider.value !== 'deepseek' : sharedImages);
+    send.disabled = !canSend || Boolean(request) || busyPhoto;
+    file.disabled = Boolean(request) || fileField.hidden;
+    message.disabled = !available();
+    pet.disabled = !available() || Boolean(request);
     stop.hidden = !request;
   }
   function setError(code) { error.textContent = code ? errorText(t, code) : ''; error.hidden = !code; }
@@ -362,6 +400,23 @@ export function assistant(container, lang) {
     hint.textContent = t('photoHint');
     setControls();
   }
+  mode.addEventListener('change', () => {
+    key.value = '';
+    conversation = [];
+    status.textContent = '';
+    setError('');
+    resetPhoto();
+  });
+  provider.addEventListener('change', () => {
+    key.value = '';
+    model.value = provider.value === 'gemini' ? 'gemini-3.5-flash-lite' : '';
+    resetPhoto();
+  });
+  endpoint.addEventListener('change', () => { key.value = ''; setControls(); });
+  personalFields.addEventListener('input', () => {
+    conversation = [];
+    setControls();
+  });
   file.addEventListener('change', async () => {
     const selected = file.files?.[0];
     if (!selected) { resetPhoto(); return; }
@@ -393,6 +448,7 @@ export function assistant(container, lang) {
     request = undefined;
     active?.abort();
     history = [];
+    conversation = [];
     session.remove(historyKey);
     message.value = '';
     resetPhoto();
@@ -413,7 +469,8 @@ export function assistant(container, lang) {
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (request || busyPhoto || !available || !verify) return;
+    const own = usePersonal();
+    if (request || busyPhoto || (own ? !key.value.trim() || !model.value.trim() : !verify)) return;
     const question = message.value.trim();
     if (!question) {
       setError('bad_request');
@@ -426,8 +483,13 @@ export function assistant(container, lang) {
     request = active;
     setControls();
     setError('');
-    status.textContent = t('verifying');
-    const payload = { action: 'chat', language: lang, animal: pet.value, turns: contextTurns(question), image: currentPhoto || undefined };
+    status.textContent = t(own ? 'working' : 'verifying');
+    const payload = {
+      action: own ? 'personal' : 'chat', language: lang, animal: pet.value,
+      turns: contextTurns(question, conversation), image: currentPhoto || undefined,
+      ...(own ? { provider: provider.value, model: model.value.trim(), endpoint: endpoint.value.trim(), key: key.value.trim() } : {}),
+      challenge: undefined
+    };
     const first = { role: 'user', text: question };
     const answer = { role: 'assistant', text: '', sources: [] };
     log.querySelector('.ai-empty')?.remove();
@@ -443,7 +505,7 @@ export function assistant(container, lang) {
     }
     log.scrollTop = log.scrollHeight;
     try {
-      payload.challenge = await verify.get(active.signal);
+      if (!own) payload.challenge = await verify.get(active.signal);
       if (active.signal.aborted) return;
       status.textContent = t('working');
       status.classList.add('ai-waiting');
@@ -459,6 +521,7 @@ export function assistant(container, lang) {
       if (request !== active || active.signal.aborted || view.signal.aborted) return;
       if (!answer.text.trim()) throw new Error('provider_response');
       history = [...history, first, answer].slice(-20);
+      conversation = [...conversation, first, answer].slice(-6);
       persistHistory();
       if (message.value.trim() === question) message.value = '';
       resetPhoto();
@@ -470,6 +533,7 @@ export function assistant(container, lang) {
         else { setError(cause?.message); status.textContent = ''; }
       }
     } finally {
+      payload.key = undefined;
       if (frame) cancelAnimationFrame(frame);
       if (request === active) {
         request = undefined;
@@ -492,15 +556,21 @@ export function assistant(container, lang) {
   setControls();
   api(null, view.signal).then(response => response.json()).then(config => {
     if (view.signal.aborted) return;
-    available = config.enabled === true && typeof config.siteKey === 'string' && !!config.siteKey;
-    if (available) verify = verifier(gate, config.siteKey, lang);
-    fileField.hidden = !(available && config.images);
-    status.textContent = available ? '' : t('disabled');
+    shared = config.enabled === true && typeof config.siteKey === 'string' && !!config.siteKey;
+    personal = config.personal === true;
+    if (shared) verify = verifier(gate, config.siteKey, lang);
+    sharedImages = shared && config.images === true;
+    if (config.personalCustom === true) provider.append(new Option(t('custom'), 'custom'));
+    modeField.hidden = !personal;
+    mode.options[0].disabled = !shared;
+    if (!shared && personal) mode.value = 'personal';
+    status.textContent = shared ? '' : t(personal ? 'personalOnly' : 'disabled');
     setControls();
   }).catch(() => {
     if (!view.signal.aborted) status.textContent = t('disabled');
   });
   return () => {
+    key.value = '';
     view.abort();
     request?.abort();
     verify?.remove();

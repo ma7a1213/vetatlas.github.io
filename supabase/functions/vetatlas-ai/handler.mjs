@@ -39,6 +39,12 @@ function text(value, max, required = false) {
   return result;
 }
 
+function readKey(value) {
+  const key = text(value, 4096, true);
+  if (key.length < 8 || !/^[\x21-\x7E]+$/.test(key)) throw new AiError('settings');
+  return key;
+}
+
 function integer(value, min, max) {
   if (!Number.isSafeInteger(value) || value < min || value > max) throw new AiError('settings');
   return value;
@@ -221,6 +227,9 @@ const knownFailure = error => failureCodes.has(error?.code) ? error.code : 'prov
 
 export function createHandler(env, fetcher = fetch) {
   const origins = new Set(split(env.AI_ALLOWED_ORIGINS));
+  const personal = env.AI_PERSONAL_KEYS === 'true';
+  const personalOrigin = 'https://vetatlas.dpdns.org';
+  const publicPersonal = origin => personal && (origins.has(origin) || (!origins.size && origin === personalOrigin));
   const allowed = new Set(split(env.AI_CUSTOM_ENDPOINTS));
   const base = env.SUPABASE_URL?.replace(/\/$/, '');
   const backendKey = env.AI_SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
@@ -228,6 +237,27 @@ export function createHandler(env, fetcher = fetch) {
   const challenge = env.AI_TURNSTILE_SECRET_KEY;
   const siteKey = env.AI_TURNSTILE_SITE_KEY;
   const cipherKey = env.AI_ENCRYPTION_KEY;
+  let personalWindow = -1;
+  let personalRequests = 0;
+  let personalInFlight = 0;
+  const personalKeys = new Map();
+
+  async function admitPersonal(key) {
+    const digest = await crypto.subtle.digest('SHA-256', encoder.encode(key));
+    const id = b64(new Uint8Array(digest));
+    const minute = Math.floor(Date.now() / 60000);
+    if (minute !== personalWindow) {
+      personalWindow = minute;
+      personalRequests = 0;
+      personalKeys.clear();
+    }
+    const count = personalKeys.get(id) || 0;
+    if (personalInFlight >= 8 || personalRequests >= 40 || count >= 8) throw new AiError('limit', 429);
+    personalRequests++;
+    personalInFlight++;
+    personalKeys.set(id, count + 1);
+    return () => { personalInFlight--; };
+  }
 
   async function rpc(name, args = {}) {
     if (!base || !backendKey) throw new AiError('setup', 503);
@@ -296,9 +326,50 @@ export function createHandler(env, fetcher = fetch) {
     };
   }
 
+  function reply(request, headers, config, key, { turns, image, sources, system }, finish) {
+    const controller = new AbortController();
+    const signal = signalFor(request, controller);
+    let cancelled = false;
+    const send = (stream, data) => {
+      if (!cancelled && !request.signal.aborted) stream.enqueue(encoder.encode(JSON.stringify(data) + '\n'));
+    };
+    const stream = new ReadableStream({
+      async start(stream) {
+        let usage;
+        let code = 'ok';
+        let tail = '';
+        const redact = delta => {
+          const output = (tail + delta).replaceAll(key, '[redacted]');
+          let prefix = Math.min(key.length - 1, output.length);
+          while (prefix > 0 && !key.startsWith(output.slice(-prefix))) prefix--;
+          tail = prefix ? output.slice(-prefix) : '';
+          const visible = output.slice(0, output.length - prefix);
+          if (visible) send(stream, { delta: visible });
+        };
+        try {
+          send(stream, { sources });
+          usage = await streamAnswer(fetcher, config, key, system, turns, image, allowed, signal, redact);
+          if (tail) send(stream, { delta: tail });
+          send(stream, { done: true });
+        } catch (error) {
+          code = knownFailure(error);
+          send(stream, { error: code });
+        } finally {
+          if (!cancelled && !request.signal.aborted) stream.close();
+          await finish(usage, code);
+        }
+      },
+      cancel() {
+        cancelled = true;
+        controller.abort();
+      }
+    });
+    return new Response(stream, { headers: { ...headers, 'Content-Type': 'application/x-ndjson; charset=utf-8' } });
+  }
+
   return async request => {
     const origin = request.headers.get('Origin');
-    if (!origin || !origins.has(origin)) return new Response(null, { status: 403 });
+    if (!origin || (!origins.has(origin) && !publicPersonal(origin))) return new Response(null, { status: 403 });
     const headers = {
       'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff'
@@ -310,10 +381,19 @@ export function createHandler(env, fetcher = fetch) {
     } });
     try {
       if (request.method === 'GET') {
-        const settings = await rpc('snapshot');
-        const config = configOf(settings);
-        const enabled = !!(config.enabled && settings.cipher && siteKey && challenge && cipherKey);
-        return json({ enabled, images: enabled && config.images && config.provider !== 'deepseek', siteKey: enabled ? siteKey : '' });
+        const usePersonal = publicPersonal(origin);
+        let enabled = false;
+        let images = false;
+        if (siteKey && challenge && cipherKey) {
+          try {
+            const settings = await rpc('snapshot');
+            const config = configOf(settings);
+            enabled = !!(config.enabled && settings.cipher);
+            images = enabled && config.images && config.provider !== 'deepseek';
+          } catch (error) { if (!usePersonal) throw error; }
+        }
+        const status = { enabled, images, siteKey: enabled ? siteKey : '' };
+        return json(usePersonal ? { ...status, personal: true, personalCustom: allowed.size > 0 } : status);
       }
       if (request.method !== 'POST') throw new AiError('method', 405);
       if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')) throw new AiError('bad_request', 415);
@@ -325,7 +405,20 @@ export function createHandler(env, fetcher = fetch) {
         if (error instanceof AiError) throw error;
         throw new AiError('bad_request');
       }
-      if (!body || !['settings', 'save', 'test', 'chat'].includes(body.action)) throw new AiError('bad_request');
+      if (!body || !['settings', 'save', 'test', 'chat', 'personal'].includes(body.action)) throw new AiError('bad_request');
+      if (body.action === 'personal') {
+        if (!publicPersonal(origin)) throw new AiError('disabled', 503);
+        const config = validateSettings({
+          ...defaults, provider: body.provider, model: body.model, endpoint: body.endpoint,
+          images: body.image !== undefined
+        }, allowed);
+        const key = readKey(body.key);
+        const chat = validateChat(body, config);
+        if (chat.urgent) return json({ emergency: chat.urgent });
+        const release = await admitPersonal(key);
+        return reply(request, headers, config, key, chat, release);
+      }
+      if (!origins.has(origin)) throw new AiError('disabled', 503);
       if (body.action !== 'chat') await administrator(request);
       const settings = await rpc('snapshot');
       const current = configOf(settings);
@@ -338,9 +431,7 @@ export function createHandler(env, fetcher = fetch) {
         if (!['keep', 'replace', 'remove'].includes(body.keyAction)) throw new AiError('settings');
         let cipher = settings.cipher;
         if (body.keyAction === 'replace') {
-          const raw = text(body.key, 4096, true);
-          if (!/^[\x21-\x7E]+$/.test(raw)) throw new AiError('settings');
-          cipher = await seal(cipherKey, config, raw);
+          cipher = await seal(cipherKey, config, readKey(body.key));
         } else if (body.keyAction === 'remove') {
           cipher = null;
           config.enabled = false;
@@ -380,35 +471,8 @@ export function createHandler(env, fetcher = fetch) {
       const key = await unseal(cipherKey, config, settings.cipher);
       const digest = await claim(body.challenge, origin);
       const day = await reserve(settings, system, turns, image, config.maxOutput, digest);
-      const controller = new AbortController();
-      const signal = signalFor(request, controller);
-      let cancelled = false;
-      const send = (stream, data) => {
-        if (!cancelled && !request.signal.aborted) stream.enqueue(encoder.encode(JSON.stringify(data) + '\n'));
-      };
-      const stream = new ReadableStream({
-        async start(stream) {
-          let usage;
-          let code = 'ok';
-          try {
-            send(stream, { sources });
-            usage = await streamAnswer(fetcher, config, key, system, turns, image, allowed, signal,
-              delta => send(stream, { delta }));
-            send(stream, { done: true });
-          } catch (error) {
-            code = knownFailure(error);
-            send(stream, { error: code });
-          } finally {
-            if (!cancelled && !request.signal.aborted) stream.close();
-            await record(day, settings.revision, usage, code, false);
-          }
-        },
-        cancel() {
-          cancelled = true;
-          controller.abort();
-        }
-      });
-      return new Response(stream, { headers: { ...headers, 'Content-Type': 'application/x-ndjson; charset=utf-8' } });
+      return reply(request, headers, config, key, { turns, image, sources, system },
+        (usage, code) => record(day, settings.revision, usage, code, false));
     } catch (error) {
       if (error instanceof AiError) return json({ error: error.code }, error.status);
       return json({ error: 'unavailable' }, 503);

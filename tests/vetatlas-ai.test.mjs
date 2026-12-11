@@ -293,3 +293,42 @@ test('provider timeouts, malformed bodies and truncated streams report recoverab
   await assert.rejects(call(async () => new Response('data: {"choices":[{"delta":{"content":"partial"}}]}\n\n',
     { headers: { 'Content-Type': 'text/event-stream' } })), { code: 'provider_response' });
 });
+
+test('personal credentials work without a database and route only to the chosen provider', async () => {
+  const publicOrigin = 'https://vetatlas.dpdns.org';
+  const providerKey = 'fixture-personal-key';
+  const hits = [];
+  const handler = createHandler({ AI_PERSONAL_KEYS: 'true' }, async (url, options) => {
+    hits.push({ url, options });
+    const echo = [
+      { candidates: [{ content: { parts: [{ text: 'Credential: ' + providerKey.slice(0, 10) }] } }] },
+      { candidates: [{ content: { parts: [{ text: providerKey.slice(10) + '. Reply.' }] }, finishReason: 'STOP' }] }
+    ];
+    return new Response(echo.map(item => 'data: ' + JSON.stringify(item) + '\n\n').join(''),
+      { headers: { 'Content-Type': 'text/event-stream' } });
+  });
+  const call = (body, origin = publicOrigin) => handler(new Request(supabase + '/functions/v1/vetatlas-ai', {
+    method: body ? 'POST' : 'GET', headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  }));
+  const body = { action: 'personal', key: providerKey, provider: 'gemini', model: 'fixture-gemini',
+    animal: 'dog', turns: [{ role: 'user', text: 'How often should a dog get a checkup?' }] };
+  assert.deepEqual(await (await call()).json(), {
+    enabled: false, images: false, siteKey: '', personal: true, personalCustom: false
+  });
+  assert.equal((await call(body, 'https://other.example.net')).status, 403);
+  assert.equal((await call({ ...body, action: 'chat' })).status, 503);
+  assert.equal((await call({ ...body, provider: 'custom', endpoint: custom })).status, 400);
+  assert.equal(hits.length, 0);
+  const response = await call(body);
+  assert.equal(response.status, 200);
+  const frames = (await response.text()).trim().split('\n').map(line => JSON.parse(line));
+  assert.equal(frames.map(frame => frame.delta || '').join(''), 'Credential: [redacted]. Reply.');
+  assert.equal(frames.at(-1).done, true);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].url, 'https://generativelanguage.googleapis.com/v1beta/models/fixture-gemini:streamGenerateContent?alt=sse');
+  assert.equal(hits[0].options.headers['x-goog-api-key'], providerKey);
+  assert.doesNotMatch(hits[0].options.body, /fixture-personal-key/);
+  for (let i = 0; i < 7; i++) await (await call(body)).text();
+  assert.equal((await call(body)).status, 429);
+});
