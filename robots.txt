@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vetatlas.dpdns.org/sitemap.xml

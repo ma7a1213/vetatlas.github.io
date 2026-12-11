@@ -201,3 +201,7 @@ Generate a fresh SQL seed from the reviewed catalog with `node scripts/generate-
 ## Content note
 
 The entries are practical educational summaries, not a formulary or a diagnostic standard. Drug choices, withdrawal periods, vaccination schedules and notifiable-disease rules vary by country and change over time. Have local content reviewed by a licensed veterinarian before using the guide for decisions.
+
+## Public search directory
+
+Run **node scripts/generate-disease-directory.cjs** when the bundled catalog changes. **diseases.html** is the HTML directory used by the public sitemap.

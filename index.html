@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An educational disease reference for cattle, sheep, dogs and cats, with comparison tools and symptom guidance.">
+  <meta name="description" content="Free veterinary disease reference for dogs, cats, cattle, and sheep. Browse the disease directory, symptom checker, and comparison tools.">
   <meta name="theme-color" content="#0d3b2e">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https://*.supabase.co">
   <meta name="referrer" content="no-referrer">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3b2d'/%3E%3Cpath d='M16 5l9 3.8v6c0 5.8-3.8 9.8-9 11.6-5.2-1.8-9-5.8-9-11.6v-6L16 5z' fill='none' stroke='%23c8e67a' stroke-width='2'/%3E%3Cpath d='M16 11v6M13 14h6' fill='none' stroke='%23c8e67a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
-  <title>VetAtlas — Veterinary Disease Reference</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="canonical" href="https://vetatlas.dpdns.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VetAtlas Veterinary Disease Guide">
+  <meta property="og:title" content="VetAtlas Veterinary Disease Guide">
+  <meta property="og:description" content="Free veterinary disease reference for dogs, cats, cattle, and sheep. Browse the disease directory, symptom checker, and comparison tools.">
+  <meta property="og:url" content="https://vetatlas.dpdns.org/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VetAtlas Veterinary Disease Guide","alternateName":"VetAtlas","url":"https://vetatlas.dpdns.org/"}</script>
+  <title>VetAtlas Veterinary Disease Guide for Dogs, Cats, Cattle &amp; Sheep</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="supabase-config.js"></script>
   <script src="app.js" defer></script>
@@ -115,22 +122,12 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <div class="container page-loading" aria-live="polite">
-      <div class="skeleton skeleton--title"></div>
-      <div class="skeleton skeleton--text"></div>
-      <div class="skeleton-grid">
-        <div class="skeleton skeleton--card"></div>
-        <div class="skeleton skeleton--card"></div>
-        <div class="skeleton skeleton--card"></div>
-      </div>
-      <p class="loading-note" data-i18n="loading">Loading the field guide…</p>
-    </div>
-    <noscript>
-      <div class="container error-panel">
-        <h1>JavaScript is required</h1>
-        <p>Please enable JavaScript to use this offline reference. For education only. Consult a licensed veterinarian.</p>
-      </div>
-    </noscript>
+    <section class="container inner-page page-head" role="region" aria-labelledby="guide-title">
+      <h1 id="guide-title">VetAtlas Veterinary Disease Guide</h1>
+      <p>A free veterinary reference for diseases and symptoms in dogs, cats, cattle, and sheep.</p>
+      <a class="btn btn--primary" href="diseases.html" data-i18n="navDirectory">Browse the disease directory</a>
+      <noscript><p>The interactive tools require JavaScript. The disease directory can be browsed without JavaScript.</p></noscript>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -150,6 +147,7 @@
         </a>
         <p data-i18n="footerTagline">Clear, practical disease information for better animal care.</p>
         <div class="footer-links">
+          <a href="diseases.html" data-i18n="navDirectory">Disease directory</a>
           <a href="#/cattle" data-i18n="navCattle">Cattle</a>
           <a href="#/sheep" data-i18n="navSheep">Sheep</a>
           <a href="#/dog" data-i18n="navDog">Dogs</a>

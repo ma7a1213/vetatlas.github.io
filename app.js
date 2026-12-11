@@ -30,6 +30,8 @@
   /* ---------- Interface translations ---------- */
   const STRINGS = {
     en: {
+      siteTitle: 'VetAtlas Veterinary Disease Guide for Dogs, Cats, Cattle & Sheep',
+      navDirectory: 'Disease directory',
       askAI: 'Ask AI',
       navAI: 'AI Assistant', aiSettings: 'AI Settings', aiUnavailable: 'The AI assistant is currently unavailable.',
       skipLink: 'Skip to content',
@@ -214,6 +216,8 @@
       notFoundBack: 'Return home'
     },
     ku: {
+      siteTitle: 'VetAtlas — ڕێنمایی نەخۆشییەکانی سەگ، پشیلە، مانگا و مەڕ',
+      navDirectory: 'فەرهەنگی نەخۆشییەکان',
       askAI: 'لە AI بپرسە',
       navAI: 'یاریدەدەری ژیری دەستکرد', aiSettings: 'ڕێکخستنەکانی ژیری دەستکرد', aiUnavailable: 'یاریدەدەر ئێستا بەردەست نییە.',
       skipLink: 'بازدان بۆ ناوەڕۆک',
@@ -389,6 +393,8 @@
       notFoundBack: 'گەڕانەوە بۆ سەرەتا'
     },
     ar: {
+      siteTitle: 'VetAtlas — دليل أمراض الكلاب والقطط والأبقار والأغنام',
+      navDirectory: 'دليل الأمراض',
       askAI: 'اسأل الذكاء الاصطناعي',
       navAI: 'مساعد الذكاء الاصطناعي', aiSettings: 'إعدادات الذكاء الاصطناعي', aiUnavailable: 'المساعد غير متاح حاليًا.',
       skipLink: 'تخطَّ إلى المحتوى',
@@ -1436,7 +1442,7 @@ function renderCompareTray() {
    ========================================================= */
 
 function renderHome(main) {
-  document.title = `VetAtlas — ${t('brandTagline')}`;
+  document.title = t('siteTitle');
   const total = state.data.diseases.length;
   const animalCards = state.data.animals.map((animal, index) => {
     const count = state.data.diseases.filter(disease => disease.animal === animal.id).length;
