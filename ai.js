@@ -1,0 +1,690 @@
+
+import { translate } from './ai-locales.js';
+
+/**
+ * @typedef {{
+ *   render: (container: Element, options: Record<string, unknown>) => string,
+ *   execute: (widget: string) => void,
+ *   reset: (widget: string) => void,
+ *   remove: (widget: string) => void,
+ *   ready?: (callback: () => void) => void
+ * }} Turnstile
+ */
+/** @typedef {{data?: {session?: {access_token?: string}}}} BrowserSession */
+/** @typedef {{auth: {getSession: () => Promise<BrowserSession>}}} BrowserAuth */
+const services = /** @type {Window & {
+  SUPABASE_CONFIG?: {url: string, anonKey: string}, vetSupabase?: BrowserAuth, turnstile?: Turnstile
+}} */ (window);
+const errorText = (t, code) => t(({ settings: 'settingsInvalid', endpoint: 'endpointInvalid', cancelled: 'interrupted' })[code] || code) || t('generalError');
+const historyKey = 'vetatlas.ai.tab-history.v1';
+const preferenceKey = 'vetatlas.ai.keep-tab-history.v1';
+const session = {
+  get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { sessionStorage.setItem(key, value); return true; } catch { return false; } },
+  remove(key) { try { sessionStorage.removeItem(key); } catch { /* unavailable */ } }
+};
+let keepHistory = session.get(preferenceKey) === 'yes';
+let history = [];
+if (keepHistory) {
+  try {
+    const saved = JSON.parse(session.get(historyKey) || '[]');
+    if (Array.isArray(saved)) history = saved.slice(-20).filter(item =>
+      ['user', 'assistant'].includes(item?.role) && typeof item.text === 'string' && item.text.length <= 24000);
+  } catch { /* invalid local history */ }
+}
+function persistHistory() {
+  if (keepHistory) session.set(historyKey, JSON.stringify(history.map(({ role, text }) => ({ role, text }))));
+}
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+function button(text, variant = 'secondary') {
+  const node = element('button', 'btn btn--' + variant + ' btn--small', text);
+  node.type = 'button';
+  return node;
+}
+let fieldSequence = 0;
+function labelled(label, input) {
+  const field = element('div', 'ai-field field');
+  const caption = element('label', 'ai-field__label', label);
+  input.id = 'ai-field-' + ++fieldSequence;
+  caption.htmlFor = input.id;
+  field.append(caption, input);
+  return field;
+}
+function makeSelect(options) {
+  const select = element('select', 'select');
+  for (const [value, title] of options) {
+    const option = element('option', '', title);
+    option.value = value;
+    select.append(option);
+  }
+  return select;
+}
+function fieldInput(type) {
+  const input = element('input', 'input');
+  input.type = type;
+  return input;
+}
+function checkbox(label) {
+  const input = element('input');
+  input.type = 'checkbox';
+  const field = element('label', 'ai-toggle');
+  field.append(input, element('span', '', label));
+  return [field, input];
+}
+function preparePage(container, t, type) {
+  container.querySelector('.page-head')?.append(element('p', '', t(type === 'chat' ? 'intro' : 'settingsIntro')));
+  container.querySelector('[data-ai-loading]')?.remove();
+}
+
+async function api(body, signal, admin = false) {
+  const config = services.SUPABASE_CONFIG;
+  if (!config?.url || !config.anonKey) throw new Error('setup');
+  const url = new URL(config.url);
+  if (url.protocol !== 'https:' || url.href !== url.origin + '/') throw new Error('setup');
+  const headers = { apikey: config.anonKey };
+  if (admin) {
+    const session = await services.vetSupabase?.auth.getSession();
+    const access = session?.data?.session?.access_token;
+    if (!access) throw new Error('sign_in');
+    headers.Authorization = 'Bearer ' + access;
+  }
+  if (body) headers['Content-Type'] = 'application/json';
+  const response = await fetch(url.origin + '/functions/v1/vetatlas-ai', {
+    method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined,
+    cache: 'no-store', credentials: 'omit', redirect: 'error',
+    signal: AbortSignal.any([signal, AbortSignal.timeout(35000)])
+  });
+  if (!response.ok) {
+    let data;
+    try { data = await response.json(); } catch { /* gateway response unavailable */ }
+    throw new Error(data?.error || 'setup');
+  }
+  return response;
+}
+
+/** @type {Promise<Turnstile> | undefined} */
+let widgetScript;
+function loadWidget() {
+  if (services.turnstile?.render) return Promise.resolve(services.turnstile);
+  if (widgetScript) return widgetScript;
+  widgetScript = new Promise((resolve, reject) => {
+    const script = element('script');
+    const timer = setTimeout(failed, 12000);
+    function failed() {
+      clearTimeout(timer);
+      script.remove();
+      widgetScript = undefined;
+      reject(new Error('verification'));
+    }
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = () => {
+      clearTimeout(timer);
+      if (services.turnstile?.render) {
+        if (typeof services.turnstile.ready === 'function') services.turnstile.ready(() => resolve(services.turnstile));
+        else resolve(services.turnstile);
+      } else failed();
+    };
+    script.onerror = failed;
+    document.head.append(script);
+  });
+  return widgetScript;
+}
+
+function verifier(container, sitekey, lang) {
+  let widget;
+  let pending;
+  let ui;
+  async function get(signal) {
+    try { ui = await loadWidget(); } catch { throw new Error('verification'); }
+    if (signal.aborted) throw new Error('cancelled');
+    if (widget === undefined) widget = ui.render(container, {
+      sitekey, action: 'vetatlas_chat', execution: 'execute', appearance: 'interaction-only',
+      size: window.innerWidth <= 380 ? 'compact' : 'normal', language: lang === 'ku' ? 'auto' : lang,
+      callback: token => pending?.resolve(token),
+      'error-callback': () => { pending?.reject(new Error('verification')); return true; },
+      'timeout-callback': () => pending?.reject(new Error('verification')),
+      'expired-callback': () => pending?.reject(new Error('verification'))
+    });
+    else ui.reset(widget);
+    const abort = () => pending?.reject(new Error('cancelled'));
+    const timer = setTimeout(() => pending?.reject(new Error('verification')), 90000);
+    signal.addEventListener('abort', abort, { once: true });
+    try {
+      return await new Promise((resolve, reject) => {
+        pending = { resolve, reject };
+        ui.execute(widget);
+      });
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', abort);
+      pending = undefined;
+      if (signal.aborted && widget !== undefined) ui.reset(widget);
+    }
+  }
+  return { get, remove() { if (widget !== undefined) ui.remove(widget); widget = undefined; } };
+}
+
+function stripJpegMetadata(encoded) {
+  const bytes = atob(encoded);
+  const segments = [bytes.slice(0, 2)];
+  for (let offset = 2; offset + 4 <= bytes.length;) {
+    if (bytes.charCodeAt(offset) !== 255) break;
+    const marker = bytes.charCodeAt(offset + 1);
+    if (marker === 218) {
+      segments.push(bytes.slice(offset));
+      return btoa(segments.join(''));
+    }
+    const length = (bytes.charCodeAt(offset + 2) << 8) | bytes.charCodeAt(offset + 3);
+    const end = offset + 2 + length;
+    if (length < 2 || end > bytes.length) break;
+    // Canvas output can include an ICC profile. Decoding and re-encoding only needs the JPEG frame.
+    if ((marker < 225 || marker > 239) && marker !== 254) segments.push(bytes.slice(offset, end));
+    offset = end;
+  }
+  throw new Error('image');
+}
+
+async function photoJpeg(file) {
+  if (!file?.size || file.size > 8 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    throw new Error('image');
+  }
+  const bitmap = await createImageBitmap(file);
+  try {
+    const ratio = Math.min(1, 1120 / Math.max(bitmap.width, bitmap.height));
+    const canvas = element('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+    canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) throw new Error('image');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.82, 0.68, 0.48]) {
+      const jpeg = canvas.toDataURL('image/jpeg', quality).split(',')[1];
+      if (jpeg && jpeg.length < 480000) return stripJpegMetadata(jpeg);
+    }
+    throw new Error('image');
+  } finally { bitmap.close(); }
+}
+
+function contextTurns(question) {
+  const turns = [{ role: 'user', text: question }];
+  let characters = question.length;
+  for (let i = history.length - 2; i >= 0 && turns.length < 7; i -= 2) {
+    const [user, answer] = history.slice(i, i + 2);
+    if (user.role !== 'user' || answer.role !== 'assistant') break;
+    const excerpt = answer.text.slice(0, 2400);
+    characters += user.text.length + excerpt.length;
+    if (characters > 7200) break;
+    turns.unshift({ role: 'user', text: user.text }, { role: 'assistant', text: excerpt });
+  }
+  return turns;
+}
+
+function addMessage(log, t, item) {
+  const article = element('article', 'ai-message ai-message--' + item.role);
+  article.append(element('strong', 'ai-message__label', t(item.role === 'user' ? 'you' : 'chat')));
+  const text = element('div', 'ai-message__text', item.text);
+  text.dir = 'auto';
+  article.append(text);
+  if (item.sources?.length) {
+    const refs = element('ul', 'ai-references');
+    refs.setAttribute('aria-label', t('references'));
+    for (const source of item.sources) {
+      if (!['dog', 'cat'].includes(source?.animal) || !/^[a-z0-9-]{1,100}$/.test(source.id || '')) continue;
+      const link = element('a', '', typeof source.name === 'string' ? source.name : '');
+      link.dir = 'auto';
+      link.href = '#/disease/' + source.animal + '/' + source.id;
+      const li = element('li');
+      li.append(link);
+      refs.append(li);
+    }
+    article.append(refs);
+  }
+  log.append(article);
+  return text;
+}
+
+async function readChat(response, onFrame) {
+  if (!response.headers.get('Content-Type')?.includes('x-ndjson')) {
+    const data = await response.json();
+    if (typeof data.emergency !== 'string') throw new Error('provider_response');
+    onFrame({ delta: data.emergency });
+    return;
+  }
+  if (!response.body) throw new Error('provider_response');
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = '';
+  let done = false;
+  try {
+    while (!done) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      pending += decoder.decode(chunk.value, { stream: true });
+      let newline;
+      while ((newline = pending.indexOf('\n')) >= 0) {
+        const frame = JSON.parse(pending.slice(0, newline));
+        pending = pending.slice(newline + 1);
+        if (frame.error) throw new Error(frame.error);
+        if (frame.done) { done = true; break; }
+        onFrame(frame);
+      }
+      if (pending.length > 50000) throw new Error('provider_response');
+    }
+    if (!done) throw new Error('provider_response');
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+export function assistant(container, lang) {
+  const t = key => translate(lang, key);
+  const view = new AbortController();
+  let request;
+  let verify;
+  let currentPhoto = '';
+  let photoSequence = 0;
+  let busyPhoto = false;
+  let available = false;
+  preparePage(container, t, 'chat');
+
+  const general = element('aside', 'info-callout ai-disclaimer');
+  general.append(element('strong', '', t('disclaimer')), element('p', '', t('urgent')));
+  container.append(general);
+  const panel = element('div', 'detail-card ai-panel');
+  const log = element('div', 'ai-log');
+  log.setAttribute('role', 'region');
+  log.setAttribute('aria-label', t('chat'));
+  log.tabIndex = 0;
+  const status = element('p', 'ai-status', t('loading'));
+  status.setAttribute('role', 'status');
+  const error = element('p', 'form-errors');
+  error.setAttribute('role', 'alert');
+  error.hidden = true;
+  const form = element('form', 'ai-compose');
+  const pet = makeSelect([['any', t('any')], ['dog', t('dog')], ['cat', t('cat')]]);
+  const message = element('textarea', 'input');
+  message.placeholder = t('placeholder');
+  message.rows = 3;
+  message.maxLength = 1800;
+  message.required = true;
+  const file = fieldInput('file');
+  file.accept = 'image/jpeg,image/png,image/webp';
+  const fileField = labelled(t('photo'), file);
+  const hint = element('small', 'field-hint', t('photoHint'));
+  fileField.append(hint);
+  fileField.hidden = true;
+  const remove = button(t('removePhoto'), 'ghost');
+  remove.hidden = true;
+  const send = button(t('send'), 'primary');
+  send.type = 'submit';
+  const stop = button(t('stop'));
+  stop.hidden = true;
+  const clear = button(t('clear'), 'ghost');
+  const [rememberLabel, remember] = checkbox(t('remember'));
+  remember.checked = keepHistory;
+  const controls = element('div', 'ai-actions');
+  controls.append(send, stop, clear, remove);
+  const gate = element('div', 'ai-verification');
+  gate.setAttribute('aria-label', t('human'));
+  form.append(labelled(t('pet'), pet), labelled(t('question'), message), fileField, gate, controls);
+  panel.append(log, status, error, form, rememberLabel, element('p', 'field-hint ai-privacy', t('privacy')));
+  container.append(panel);
+
+  function setControls() {
+    send.disabled = !available || Boolean(request) || busyPhoto;
+    file.disabled = Boolean(request) || !available;
+    message.disabled = !available;
+    pet.disabled = !available || Boolean(request);
+    stop.hidden = !request;
+  }
+  function setError(code) { error.textContent = code ? errorText(t, code) : ''; error.hidden = !code; }
+  function redraw() {
+    log.replaceChildren();
+    if (!history.length) log.append(element('p', 'ai-empty', t('empty')));
+    history.forEach(item => addMessage(log, t, item));
+    log.scrollTop = log.scrollHeight;
+  }
+  function resetPhoto() {
+    photoSequence++;
+    currentPhoto = '';
+    file.value = '';
+    busyPhoto = false;
+    remove.hidden = true;
+    hint.textContent = t('photoHint');
+    setControls();
+  }
+  file.addEventListener('change', async () => {
+    const selected = file.files?.[0];
+    if (!selected) { resetPhoto(); return; }
+    currentPhoto = '';
+    const sequence = ++photoSequence;
+    busyPhoto = true;
+    remove.hidden = false;
+    hint.textContent = t('preparing');
+    setControls();
+    setError('');
+    try {
+      const resized = await photoJpeg(selected);
+      if (sequence !== photoSequence || view.signal.aborted) return;
+      currentPhoto = resized;
+      hint.textContent = t('photoReady');
+    } catch {
+      if (sequence === photoSequence && !view.signal.aborted) {
+        resetPhoto();
+        setError('image');
+      }
+    } finally {
+      if (sequence === photoSequence) { busyPhoto = false; setControls(); }
+    }
+  });
+  remove.addEventListener('click', resetPhoto);
+  stop.addEventListener('click', () => request?.abort());
+  clear.addEventListener('click', () => {
+    const active = request;
+    request = undefined;
+    active?.abort();
+    history = [];
+    session.remove(historyKey);
+    message.value = '';
+    resetPhoto();
+    status.classList.remove('ai-waiting');
+    setError('');
+    status.textContent = t('cleared');
+    redraw();
+  });
+  remember.addEventListener('change', () => {
+    keepHistory = remember.checked && session.set(preferenceKey, 'yes');
+    remember.checked = keepHistory;
+    if (keepHistory) persistHistory();
+    else {
+      session.remove(preferenceKey);
+      session.remove(historyKey);
+    }
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (request || busyPhoto || !available || !verify) return;
+    const question = message.value.trim();
+    if (!question) {
+      setError('bad_request');
+      message.focus();
+      return;
+    }
+    const focusResponse = document.activeElement === send;
+    const active = new AbortController();
+    let completed = false;
+    request = active;
+    setControls();
+    setError('');
+    status.textContent = t('verifying');
+    const payload = { action: 'chat', language: lang, animal: pet.value, turns: contextTurns(question), image: currentPhoto || undefined };
+    const first = { role: 'user', text: question };
+    const answer = { role: 'assistant', text: '', sources: [] };
+    log.querySelector('.ai-empty')?.remove();
+    addMessage(log, t, first);
+    const bubble = addMessage(log, t, answer);
+    let frame = 0;
+    function paint() {
+      frame = 0;
+      if (request !== active || view.signal.aborted) return;
+      const following = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+      bubble.textContent = answer.text;
+      if (following) log.scrollTop = log.scrollHeight;
+    }
+    log.scrollTop = log.scrollHeight;
+    try {
+      payload.challenge = await verify.get(active.signal);
+      if (active.signal.aborted) return;
+      status.textContent = t('working');
+      status.classList.add('ai-waiting');
+      const response = await api(payload, active.signal);
+      await readChat(response, item => {
+        if (typeof item.delta === 'string') {
+          answer.text += item.delta;
+          if (answer.text.length > 24000) throw new Error('provider_response');
+          if (!frame) frame = requestAnimationFrame(paint);
+        }
+        if (Array.isArray(item.sources)) answer.sources = item.sources.slice(0, 3);
+      });
+      if (request !== active || active.signal.aborted || view.signal.aborted) return;
+      if (!answer.text.trim()) throw new Error('provider_response');
+      history = [...history, first, answer].slice(-20);
+      persistHistory();
+      if (message.value.trim() === question) message.value = '';
+      resetPhoto();
+      status.textContent = t('responseReady');
+      completed = true;
+    } catch (cause) {
+      if (request === active && !view.signal.aborted) {
+        if (active.signal.aborted) status.textContent = t('interrupted');
+        else { setError(cause?.message); status.textContent = ''; }
+      }
+    } finally {
+      if (frame) cancelAnimationFrame(frame);
+      if (request === active) {
+        request = undefined;
+        status.classList.remove('ai-waiting');
+        setControls();
+        redraw();
+        if (completed && (document.activeElement === document.body || document.activeElement === send)) {
+          const reply = log.lastElementChild;
+          if (focusResponse && reply instanceof HTMLElement) {
+            reply.tabIndex = -1;
+            reply.focus({ preventScroll: true });
+          }
+          log.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+      }
+    }
+  });
+
+  redraw();
+  setControls();
+  api(null, view.signal).then(response => response.json()).then(config => {
+    if (view.signal.aborted) return;
+    available = config.enabled === true && typeof config.siteKey === 'string' && !!config.siteKey;
+    if (available) verify = verifier(gate, config.siteKey, lang);
+    fileField.hidden = !(available && config.images);
+    status.textContent = available ? '' : t('disabled');
+    setControls();
+  }).catch(() => {
+    if (!view.signal.aborted) status.textContent = t('disabled');
+  });
+  return () => {
+    view.abort();
+    request?.abort();
+    verify?.remove();
+  };
+}
+
+const providerList = [
+  ['openai', 'OpenAI'], ['gemini', 'Google Gemini'], ['anthropic', 'Anthropic Claude'],
+  ['deepseek', 'DeepSeek'], ['openrouter', 'OpenRouter']
+];
+export function admin(container, lang) {
+  const t = key => translate(lang, key);
+  const view = new AbortController();
+  preparePage(container, t, 'settings');
+  const status = element('p', 'ai-status', t('loading'));
+  status.setAttribute('role', 'status');
+  const error = element('p', 'form-errors');
+  error.hidden = true;
+  error.setAttribute('role', 'alert');
+  const form = element('form', 'detail-card ai-settings');
+  form.autocomplete = 'off';
+  form.hidden = true;
+  const inputs = element('fieldset', 'ai-settings__fields');
+  const grid = element('div', 'ai-settings__grid');
+  const [enabledLabel, enabled] = checkbox(t('enable'));
+  const [imagesLabel, images] = checkbox(t('images'));
+  const [streamingLabel, streaming] = checkbox(t('streaming'));
+  const provider = makeSelect([...providerList, ['custom', t('custom')]]);
+  const model = fieldInput('text');
+  model.required = true;
+  model.maxLength = 140;
+  model.dir = 'ltr';
+  const endpoint = fieldInput('url');
+  endpoint.maxLength = 300;
+  endpoint.dir = 'ltr';
+  const endpointField = labelled(t('endpoint'), endpoint);
+  endpointField.append(element('small', 'field-hint', t('endpointHint')));
+  const instructions = element('textarea', 'input');
+  instructions.maxLength = 1400;
+  instructions.rows = 4;
+  const keyAction = makeSelect([['keep', t('keep')], ['replace', t('replace')], ['remove', t('remove')]]);
+  const key = fieldInput('password');
+  key.autocomplete = 'new-password';
+  key.spellcheck = false;
+  key.maxLength = 4096;
+  key.dir = 'ltr';
+  const keyField = labelled(t('newKey'), key);
+  const keyStatus = element('p', 'field-hint');
+  /** @type {[string, number, number, number][]} */
+  const limitSpecs = [
+    ['maxOutput', 128, 2000, 1], ['perMinute', 1, 20, 1], ['dailyRequests', 1, 1000, 1],
+    ['dailyUnits', 2000, 10000000, 1], ['rateMicros', 0.000001, 1, 0.000001], ['dailyMicros', 0.001, 50, 0.000001]
+  ];
+  const limits = limitSpecs.map(([name, min, max, step]) => {
+    const input = fieldInput('number');
+    Object.assign(input, { min: String(min), max: String(max), step: String(step), required: true, dir: 'ltr' });
+    return { name, input, field: labelled(t(name), input), money: name.endsWith('Micros') };
+  });
+  const save = button(t('save'), 'primary');
+  save.type = 'submit';
+  const test = button(t('test'));
+  const refresh = button(t('refresh'), 'ghost');
+  const actions = element('div', 'ai-actions');
+  actions.append(save, test, refresh);
+  grid.append(labelled(t('provider'), provider), labelled(t('model'), model), endpointField,
+    labelled(t('key'), keyAction), keyField, ...limits.map(limit => limit.field));
+  inputs.append(enabledLabel, imagesLabel, streamingLabel, grid, keyStatus, labelled(t('editorial'), instructions),
+    element('p', 'field-hint', t('budgetNote')), actions);
+  form.append(inputs);
+  const meter = element('section', 'detail-card ai-meter');
+  meter.hidden = true;
+  const metrics = element('dl', 'ai-settings__grid');
+  meter.append(element('h2', '', t('usage')), metrics);
+  container.append(status, error, form, meter);
+
+  let saved;
+  let busy = false;
+  let dirty = false;
+  const locale = lang === 'ku' ? 'ckb' : lang;
+  const number = new Intl.NumberFormat(locale);
+  const dollars = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
+  function fields() {
+    endpointField.hidden = provider.value !== 'custom';
+    endpoint.required = !endpointField.hidden;
+    keyField.hidden = keyAction.value !== 'replace';
+    key.required = !keyField.hidden;
+    if (keyField.hidden) key.value = '';
+    images.disabled = provider.value === 'deepseek';
+    if (images.disabled) images.checked = false;
+    test.disabled = busy || dirty || !saved?.keySaved;
+    test.title = dirty ? t('needsSave') : '';
+    refresh.disabled = busy;
+    inputs.disabled = busy;
+  }
+  form.addEventListener('input', () => { dirty = true; fields(); });
+  form.addEventListener('change', () => { dirty = true; fields(); });
+
+  function display(data, replaceSettings) {
+    const config = data.config;
+    if (replaceSettings) {
+      saved = data;
+      enabled.checked = config.enabled;
+      images.checked = config.images;
+      streaming.checked = config.streaming;
+      provider.value = config.provider;
+      model.value = config.model;
+      endpoint.value = config.endpoint;
+      instructions.value = config.instructions;
+      keyAction.value = 'keep';
+      key.value = '';
+      keyStatus.textContent = data.keySaved ? t('keySaved') : t('keyMissing');
+      for (const { input, name, money } of limits) input.value = String(money ? config[name] / 1000000 : config[name]);
+      dirty = false;
+    }
+    fields();
+    form.hidden = false;
+    if (status.parentElement !== inputs) actions.after(status, error);
+    meter.hidden = false;
+    metrics.replaceChildren();
+    const date = value => value ? new Date(value).toLocaleString(locale) : t('never');
+    const usage = data.usage || {};
+    for (const [label, value] of [
+      ['status', t(config.enabled ? 'active' : 'inactive')],
+      ['requests', number.format(usage.requests || 0)], ['units', number.format(usage.units || 0)],
+      ['estimate', dollars.format((usage.estimatedMicros || 0) / 1000000)],
+      ['input', number.format(usage.inputTokens || 0)], ['output', number.format(usage.outputTokens || 0)],
+      ['failures', number.format(usage.failures || 0)],
+      ['lastError', usage.lastError ? errorText(t, usage.lastError) + ' · ' + date(usage.lastErrorAt) : '—'],
+      ['lastTest', data.testCode ? (data.testCode === 'ok' ? t('testOk') : errorText(t, data.testCode)) + ' · ' + date(data.testAt) : t('never')]
+    ]) {
+      const item = element('div', 'ai-metric');
+      item.append(element('dt', '', t(label)), element('dd', '', value));
+      metrics.append(item);
+    }
+  }
+  async function run(payload) {
+    if (busy) return;
+    busy = true;
+    fields();
+    form.setAttribute('aria-busy', 'true');
+    error.hidden = true;
+    status.textContent = t('loading');
+    try {
+      const response = await api(payload, view.signal, true);
+      const data = await response.json();
+      if (view.signal.aborted) return;
+      display(data, !dirty || payload.action === 'save');
+      status.textContent = payload.action === 'save' ? t('saved') : payload.action === 'test' ? t('testOk') :
+        data.guestConfigured ? '' : t('noGuest');
+    } catch (cause) {
+      if (!view.signal.aborted) {
+        status.textContent = '';
+        error.textContent = errorText(t, cause?.message);
+        error.hidden = false;
+        if (payload.action === 'test') {
+          try {
+            const response = await api({ action: 'settings' }, view.signal, true);
+            const data = await response.json();
+            if (!view.signal.aborted) display(data, false);
+          } catch { /* keep the original connection error */ }
+        }
+        if (cause?.message === 'conflict') dirty = false;
+      }
+    } finally {
+      busy = false;
+      fields();
+      form.removeAttribute('aria-busy');
+    }
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!saved || busy) return;
+    const config = {
+      enabled: enabled.checked, provider: provider.value, model: model.value, endpoint: endpoint.value,
+      instructions: instructions.value, images: images.checked, streaming: streaming.checked
+    };
+    for (const { input, name, money } of limits) config[name] = money ? Math.round(input.valueAsNumber * 1000000) : input.valueAsNumber;
+    const payload = { action: 'save', revision: saved.revision, config, keyAction: keyAction.value };
+    if (keyAction.value === 'replace') payload.key = key.value;
+    key.value = '';
+    void run(payload);
+  });
+  test.addEventListener('click', () => { void run({ action: 'test' }); });
+  refresh.addEventListener('click', () => { void run({ action: 'settings' }); });
+  void run({ action: 'settings' });
+  return () => view.abort();
+}

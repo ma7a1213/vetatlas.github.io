@@ -1,0 +1,6 @@
+
+project_id = "vetatlas"
+
+[functions.vetatlas-ai]
+# Public status and Turnstile chat share this route with separately verified administrator actions.
+verify_jwt = false

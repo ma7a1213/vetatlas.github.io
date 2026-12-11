@@ -4,6 +4,10 @@ VetAtlas is a static disease guide for cattle, sheep, dogs and cats. It uses the
 
 **For education only. Consult a licensed veterinarian.**
 
+## Optional AI assistant
+
+Set up the assistant, administrator settings, and production safeguards with the [AI setup guide](docs/ai.md).
+
 ## Run it locally
 
 Browsers block `fetch()` of local JSON when a page is opened with `file://`, so use a small local server.

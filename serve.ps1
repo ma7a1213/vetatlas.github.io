@@ -26,8 +26,8 @@ $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add($prefix)
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $strictUtf8 = New-Object System.Text.UTF8Encoding($false, $true)
-$allowedFiles = @('index.html', 'style.css', 'app.js', 'data.json', 'supabase-config.js')
-$policy = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https://*.supabase.co"
+$allowedFiles = @('index.html', 'style.css', 'app.js', 'ai.js', 'ai-locales.js', 'data.json', 'supabase-config.js')
+$policy = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https://*.supabase.co"
 $staticCache = @{}
 
 if (-not (Test-Path -LiteralPath $imagesDir)) {

@@ -30,6 +30,7 @@
   /* ---------- Interface translations ---------- */
   const STRINGS = {
     en: {
+      navAI: 'AI Assistant', aiSettings: 'AI Settings', aiUnavailable: 'The AI assistant is currently unavailable.',
       skipLink: 'Skip to content',
       eduStrip: 'For education only. Consult a licensed veterinarian.',
       brandTagline: 'Field guide for cattle & sheep',
@@ -212,6 +213,7 @@
       notFoundBack: 'Return home'
     },
     ku: {
+      navAI: 'یاریدەدەری ژیری دەستکرد', aiSettings: 'ڕێکخستنەکانی ژیری دەستکرد', aiUnavailable: 'یاریدەدەر ئێستا بەردەست نییە.',
       skipLink: 'بازدان بۆ ناوەڕۆک',
       eduStrip: 'تەنها بۆ فێربوون. پرسیار لە ڤێتەرینەرێکی مۆڵەتدار بکە.',
       brandTagline: 'ڕێنمایی مەیدانی بۆ مانگا و مەڕ',
@@ -385,6 +387,7 @@
       notFoundBack: 'گەڕانەوە بۆ سەرەتا'
     },
     ar: {
+      navAI: 'مساعد الذكاء الاصطناعي', aiSettings: 'إعدادات الذكاء الاصطناعي', aiUnavailable: 'المساعد غير متاح حاليًا.',
       skipLink: 'تخطَّ إلى المحتوى',
       eduStrip: 'للتعليم فقط. استشر طبيباً بيطرياً مرخّصاً.',
       brandTagline: 'دليل ميداني للأبقار والأغنام',
@@ -893,9 +896,10 @@
       : route?.view === 'home' ? 'home'
       : route?.view === 'compare' ? 'compare'
       : route?.view === 'checker' ? 'checker'
+      : route?.view === 'assistant' ? 'assistant'
       : route?.view === 'add' ? 'add'
       : route?.view === 'edit' ? 'add'
-      : route?.view === 'account' ? 'account'
+      : ['account', 'ai-settings'].includes(route?.view) ? 'account'
       : '';
     document.querySelectorAll('.primary-nav a[data-nav]').forEach(link => {
       const active = link.dataset.nav === section;
@@ -1165,7 +1169,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
   }
 
   /* ---------- Routing ---------- */
-  function isAdminView(view) { return ['add', 'edit', 'account'].includes(view); }
+  function isAdminView(view) { return ['add', 'edit', 'account', 'ai-settings'].includes(view); }
 
   function diseasePath(disease, view = 'disease') {
     return `#/${view}/${encodeURIComponent(disease.animal)}/${encodeURIComponent(disease.id)}`;
@@ -1188,6 +1192,8 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     }
     if (segments[0] === 'compare') return { view: 'compare', params };
     if (segments[0] === 'checker') return { view: 'checker', params };
+    if (segments[0] === 'assistant') return { view: 'assistant', params };
+    if (segments[0] === 'ai-settings') return { view: 'ai-settings', params };
     if (segments[0] === 'add') return { view: 'add', params };
     if (segments[0] === 'account') return { view: 'account', params };
     if (segments[0] === 'edit' && segments.length >= 3) {
@@ -1233,6 +1239,11 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
         break;
       case 'compare': renderComparePage(main, route.params); break;
       case 'checker': renderCheckerPage(main, route.params); break;
+      case 'assistant': cleanupView = renderAiRoute(main, false); break;
+      case 'ai-settings':
+        if (!AUTH.user) renderLoginPage(main, '#/ai-settings');
+        else cleanupView = renderAiRoute(main, true);
+        break;
       case 'add': renderAddPage(main); break;
       case 'edit':
         if (route.disease) renderEditPage(main, route.disease);
@@ -1258,6 +1269,33 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
         }
       });
     }
+  }
+
+  function renderAiRoute(main, admin) {
+    const title = t(admin ? 'aiSettings' : 'navAI');
+    document.title = title + ' — VetAtlas';
+    const container = document.createElement('div');
+    container.className = 'container inner-page ai-page';
+    const heading = document.createElement('header');
+    heading.className = 'page-head';
+    const label = document.createElement('h1');
+    label.textContent = title;
+    const status = document.createElement('p');
+    status.setAttribute('data-ai-loading', '');
+    status.setAttribute('role', 'status');
+    status.textContent = t('loading');
+    heading.append(label);
+    container.append(heading, status);
+    main.replaceChildren(container);
+    let cleanup;
+    let disposed = false;
+    const lang = state.lang;
+    import('./ai.js').then(ai => {
+      if (!disposed) cleanup = admin ? ai.admin(container, lang) : ai.assistant(container, lang);
+    }).catch(() => {
+      if (!disposed) status.textContent = t('aiUnavailable');
+    });
+    return () => { disposed = true; cleanup?.(); };
   }
 
   function renderNotFound(main) {
@@ -2748,6 +2786,7 @@ function renderAccountPage(main) {
         </div>
         <div class="add-actions">
           <a class="btn btn--primary" href="#/add">${icon('plus')} ${esc(t('navAdd'))}</a>
+          <a class="btn btn--secondary" href="#/ai-settings">${icon('pulse')} ${esc(t('aiSettings'))}</a>
           <button class="btn btn--ghost" type="button" id="logout">${icon('logout')} ${esc(t('loginSignOut'))}</button>
         </div>
       </div>
@@ -3117,7 +3156,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     try {
       button.disabled = true;
       const id = payload.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      if (!id || ['all', 'disease', 'compare', 'checker', 'add', 'account', 'edit'].includes(id)) throw new Error('Enter a different animal name.');
+      if (!id || ['all', 'disease', 'compare', 'checker', 'assistant', 'ai-settings', 'add', 'account', 'edit'].includes(id)) throw new Error('Enter a different animal name.');
       const animal = { id, en: payload.en, ku: payload.ku, ar: payload.ar };
       if (state.data.animals.some(item => item.id === id)) throw new Error('That animal already exists.');
       await writeCatalogRow({ id: 'animal:' + id, animal: id, data: { ...payload, kind: 'animal' } }, 'insert');
