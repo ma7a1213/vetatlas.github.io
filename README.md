@@ -207,3 +207,5 @@ The entries are practical educational summaries, not a formulary or a diagnostic
 ## Public search directory
 
 Run **node scripts/generate-disease-directory.cjs** when the bundled catalog changes. **diseases.html** is the HTML directory used by the public sitemap.
+
+**indexnow-verification.txt** is the public IndexNow ownership proof for vetatlas.dpdns.org.
