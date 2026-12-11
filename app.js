@@ -792,19 +792,27 @@
     try {
       const { error } = await window.vetSupabase.auth.signOut({ scope: 'local' });
       if (error) throw error;
-      showToast(t('loginSignedOut'));
+      showToast(t('loginSignedOut'), 'success');
       navigateTo('#/');
     } catch (error) {
-      showToast(error?.message || t('loginError'));
+      showToast(error?.message || t('loginError'), 'error');
     }
   }
 
   function compareKey(d) { return `${d.animal}:${d.id}`; }
   function isComparing(d) { return state.compareKeys.includes(compareKey(d)); }
 
-  function showToast(message) {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /** @param {Element | null | undefined} element */
+  function cueUpdate(element) {
+    if (!reducedMotion.matches) element?.classList.add('motion-update');
+  }
+
+  function showToast(message, tone = 'notice') {
     const toast = document.getElementById('toast');
     if (!toast) return;
+    toast.dataset.tone = tone;
     toast.textContent = message;
     toast.classList.add('is-visible');
     clearTimeout(toastTimer);
@@ -901,6 +909,7 @@
     const nav = document.getElementById('primary-nav');
     const button = document.getElementById('menu-toggle');
     if (!nav || !button) return;
+    nav.inert = !open;
     nav.classList.toggle('is-open', open);
     document.body.classList.toggle('menu-open', open);
     button.setAttribute('aria-expanded', String(open));
@@ -1130,7 +1139,7 @@
         ${isFile ? `<p>Open this site through a static web server, such as Vercel, Netlify, or GitHub Pages.</p><pre><code>python -m http.server 8000
 # or, if Python is installed:
 python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.message || '')}</p>`}
-        <label class="btn btn--secondary" for="data-file-input">${icon('book')} ${esc(t('chooseDataFile'))}</label>
+        <button class="btn btn--secondary" id="choose-data-file" type="button">${icon('book')} ${esc(t('chooseDataFile'))}</button>
         <input id="data-file-input" type="file" accept=".json,application/json" hidden>
         <p class="muted" style="margin-top:.8rem;font-size:.8rem">${esc(t('errorChoose'))}</p>
         <button class="btn btn--primary" type="button" id="retry-data">${icon('pulse')} ${esc(t('retry'))}</button>
@@ -1142,6 +1151,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       loadData();
     });
     const picker = document.getElementById('data-file-input');
+    document.getElementById('choose-data-file')?.addEventListener('click', () => picker?.click());
     if (picker) picker.addEventListener('change', async () => {
       const file = picker.files?.[0];
       if (!file) return;
@@ -1149,7 +1159,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
         const text = await file.text();
         installCatalog(JSON.parse(text));
       } catch {
-        showToast(t('invalidData'));
+        showToast(t('invalidData'), 'error');
       }
     });
   }
@@ -1194,6 +1204,8 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     else location.hash = hash;
   }
 
+  let renderedPath;
+
   function renderCurrentRoute({ focus = true, scroll = true } = {}) {
     if (!state.data) return;
     const route = parseRoute();
@@ -1230,13 +1242,17 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       default: renderNotFound(main);
     }
 
+    const path = location.hash.split('?')[0] || '#/';
+    const heading = main.querySelector('h1');
+    if (renderedPath !== undefined && renderedPath !== path) cueUpdate(heading);
+    renderedPath = path;
+
     applyAuthUI();
     renderCompareTray();
     if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
     if (focus) {
       requestAnimationFrame(() => {
-        const heading = main.querySelector('h1');
-        if (heading) {
+        if (heading?.isConnected) {
           heading.setAttribute('tabindex', '-1');
           heading.focus({ preventScroll: true });
         }
@@ -1691,7 +1707,7 @@ function setupListPage(animal) {
   const severity = document.getElementById('filter-severity');
   const clearAll = document.getElementById('clear-filters');
 
-  const update = ({ sync = false } = {}) => {
+  const update = ({ sync = false, feedback = false } = {}) => {
     filters.page = 1;
     if (sync) {
       if (search) search.value = filters.q;
@@ -1702,23 +1718,24 @@ function setupListPage(animal) {
     if (clearSearch) clearSearch.hidden = !filters.q;
     if (clearAll) clearAll.disabled = !hasActiveFilters(filters);
     refreshListResults(animal);
+    if (feedback) cueUpdate(document.getElementById('list-results-heading'));
   };
 
   search?.addEventListener('input', () => {
     filters.q = search.value;
     update();
   });
-  type?.addEventListener('change', () => { filters.type = type.value; update(); });
-  system?.addEventListener('change', () => { filters.system = system.value; update(); });
-  severity?.addEventListener('change', () => { filters.severity = severity.value; update(); });
+  type?.addEventListener('change', () => { filters.type = type.value; update({ feedback: true }); });
+  system?.addEventListener('change', () => { filters.system = system.value; update({ feedback: true }); });
+  severity?.addEventListener('change', () => { filters.severity = severity.value; update({ feedback: true }); });
   clearSearch?.addEventListener('click', () => {
     filters.q = '';
-    update({ sync: true });
+    update({ sync: true, feedback: true });
     search?.focus();
   });
   clearAll?.addEventListener('click', () => {
     resetListFilters(animal);
-    update({ sync: true });
+    update({ sync: true, feedback: true });
     search?.focus();
   });
 
@@ -1728,7 +1745,9 @@ function setupListPage(animal) {
     if (pageButton) {
       filters.page = Number(pageButton.dataset.listPage);
       refreshListResults(animal);
-      document.getElementById('list-results-heading')?.focus();
+      const heading = document.getElementById('list-results-heading');
+      cueUpdate(heading);
+      heading?.focus();
       return;
     }
     const compareButton = event.target.closest('[data-compare-key]');
@@ -1741,20 +1760,20 @@ function setupListPage(animal) {
     if (remove) {
       const key = remove.getAttribute('data-remove-filter');
       filters[key] = key === 'q' ? '' : 'all';
-      update({ sync: true });
+      update({ sync: true, feedback: true });
       return;
     }
     const reset = event.target.closest('[data-reset-list]');
     if (reset) {
       resetListFilters(animal);
-      update({ sync: true });
+      update({ sync: true, feedback: true });
       search?.focus();
     }
   });
   results?.addEventListener('change', event => {
     if (event.target.id === 'list-sort') {
       filters.sort = event.target.value;
-      update();
+      update({ feedback: true });
       document.getElementById('list-sort')?.focus();
     }
   });
@@ -1887,7 +1906,7 @@ function renderClinicalImage(d) {
     <img src="${esc(src)}" alt="${esc(d.imageAlt || localizedName(d))}"${sized ? ` width="${credit.width}" height="${credit.height}"` : ''} loading="lazy" decoding="async">
     ${source ? `<figcaption><a href="${esc(source)}" rel="noreferrer">${esc(t('imageSource'))}</a> · <bdi>${esc(credit.author)}</bdi> · ${license ? `<a href="${esc(license)}" rel="noreferrer"><bdi>${esc(credit.license)}</bdi></a>` : `<bdi>${esc(credit.license)}</bdi>`}${credit.changes ? ` · ${esc(t('imageResized'))}` : ''}</figcaption>` : ''}
   </figure>`;
-  return credit?.graphic ? `<details class="catalog-graphic"><summary>${esc(t('graphicImage'))}</summary>${figure}</details>` : figure;
+  return credit?.graphic ? `<details class="catalog-graphic"><summary>${esc(t('graphicImage'))} ${icon('chevron-down', 'disclosure-chevron')}</summary>${figure}</details>` : figure;
 }
 
 function renderDetailPage(main, d) {
@@ -2193,6 +2212,7 @@ function renderComparePage(main, params) {
     renderCompareTray();
     updateCompareQuery();
     refreshCompareOutput();
+    cueUpdate(output?.querySelector('h2'));
   };
 
   const refreshCompareOutput = () => {
@@ -2246,6 +2266,7 @@ function renderComparePage(main, params) {
       persistCompare();
       updateCompareQuery();
       refreshCompareOutput();
+      cueUpdate(output?.querySelector('h2'));
       renderCompareTray();
       showToast(t('toastCleared'));
     }
@@ -2472,6 +2493,11 @@ function setupCheckerPage() {
     `).join('');
   };
 
+  const updateResults = () => {
+    refreshCheckerResults();
+    cueUpdate(resultBody.querySelector('.match-summary, h3'));
+  };
+
   panel.addEventListener('change', event => {
     const input = event.target.closest('[data-symptom]');
     if (!input) return;
@@ -2479,7 +2505,7 @@ function setupCheckerPage() {
     else state.checker.selected.delete(input.getAttribute('data-symptom'));
     state.checker.showAll = false;
     updateCount();
-    refreshCheckerResults();
+    updateResults();
   });
 
   panel.addEventListener('click', event => {
@@ -2495,8 +2521,9 @@ function setupCheckerPage() {
       pruneCheckerSelection();
       updateCount();
       redrawGroups();
+      cueUpdate(panel.querySelector('.symptom-group legend'));
       state.checker.showAll = false;
-      refreshCheckerResults();
+      updateResults();
       return;
     }
     if (event.target.closest('#checker-clear')) {
@@ -2504,19 +2531,19 @@ function setupCheckerPage() {
       state.checker.showAll = false;
       panel.querySelectorAll('[data-symptom]').forEach(input => { input.checked = false; });
       updateCount();
-      refreshCheckerResults();
+      updateResults();
     }
   });
 
   resultBody.addEventListener('click', event => {
     if (event.target.closest('[data-checker-show-all]')) {
       state.checker.showAll = true;
-      refreshCheckerResults();
+      updateResults();
       return;
     }
     if (event.target.closest('[data-checker-show-less]')) {
       state.checker.showAll = false;
-      refreshCheckerResults();
+      updateResults();
       return;
     }
     if (event.target.closest('[data-checker-clear]')) {
@@ -2524,7 +2551,7 @@ function setupCheckerPage() {
       state.checker.showAll = false;
       panel.querySelectorAll('[data-symptom]').forEach(input => { input.checked = false; });
       updateCount();
-      refreshCheckerResults();
+      updateResults();
     }
   });
 
@@ -2671,6 +2698,7 @@ function renderLoginPage(main, next = '#/add', notice = '') {
     }
     if (box) box.hidden = true;
     if (button) button.disabled = true;
+    button?.setAttribute('aria-busy', 'true');
     const originalLabel = label?.textContent || '';
     if (label) label.textContent = t('loginSaving');
 
@@ -2684,7 +2712,7 @@ function renderLoginPage(main, next = '#/add', notice = '') {
         throw new Error(t('loginInvalid'));
       }
       setAdminUser(data.user);
-      showToast(t('loginWelcome'));
+      showToast(t('loginWelcome'), 'success');
       if (form.isConnected) navigateTo(target);
     } catch (error) {
       showError(error?.message || t('loginError'));
@@ -2692,6 +2720,8 @@ function renderLoginPage(main, next = '#/add', notice = '') {
       if (label) label.textContent = originalLabel;
       passwordField.value = '';
       if (form.isConnected) passwordField.focus();
+    } finally {
+      button?.removeAttribute('aria-busy');
     }
   });
 }
@@ -2731,10 +2761,10 @@ function renderAccountPage(main) {
         button.disabled = true;
         await writeCatalogRow({ id: 'animal:' + animalId, animal: animalId, data: { ...animal, kind: 'animal', deleted: true } }, 'edit');
         if (button.isConnected) renderCurrentRoute({ focus: false, scroll: false });
-        showToast('Animal deleted.');
+        showToast('Animal deleted.', 'success');
       } catch (error) {
         button.disabled = false;
-        showToast(error?.message || 'Animal delete failed');
+        showToast(error?.message || 'Animal delete failed', 'error');
       }
     });
   });
@@ -2916,12 +2946,15 @@ function renderDiseaseForm(main, { mode = 'add', disease = null } = {}) {
               ${icon('stethoscope')}
               <span>${esc(t('addSymptomTags'))} <span class="req" aria-hidden="true">*</span></span>
               <span class="tag-picker__count" id="tag-count"></span>
+              ${icon('chevron-down', 'disclosure-chevron')}
             </summary>
-            <p class="field-hint">${esc(t('addSymptomTagsHint'))}</p>
-            <label class="sr-only" for="add-tag-filter">${esc(t('addTagFilter'))}</label>
-            <input class="input" id="add-tag-filter" type="search" placeholder="${esc(t('addTagFilter'))}">
-            <div class="tag-groups" id="tag-groups">${tagGroups}</div>
-            <p class="field-hint" id="tag-empty" hidden>${esc(t('addNoTags'))}</p>
+            <div class="tag-picker__content">
+              <p class="field-hint">${esc(t('addSymptomTagsHint'))}</p>
+              <label class="sr-only" for="add-tag-filter">${esc(t('addTagFilter'))}</label>
+              <input class="input" id="add-tag-filter" type="search" placeholder="${esc(t('addTagFilter'))}">
+              <div class="tag-groups" id="tag-groups">${tagGroups}</div>
+              <p class="field-hint" id="tag-empty" hidden>${esc(t('addNoTags'))}</p>
+            </div>
           </details>
 
           <div class="field">
@@ -3050,7 +3083,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     try {
       button.disabled = true;
       await writeCatalogRow({ id: disease.id, animal: disease.animal, data: { ...disease, deleted: true } }, 'edit');
-      showToast('Disease deleted.');
+      showToast('Disease deleted.', 'success');
       if (button.isConnected) navigateTo('#/');
     } catch (error) {
       button.disabled = false;
@@ -3096,9 +3129,9 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
       document.getElementById('add-animal').value = id;
       animalPanel.hidden = true;
       animalToggle.setAttribute('aria-expanded', 'false');
-      showToast(t('addAnimalSaved'));
+      showToast(t('addAnimalSaved'), 'success');
     } catch (error) {
-      showToast(error.message);
+      showToast(error.message, 'error');
     } finally {
       button.disabled = false;
     }
@@ -3198,12 +3231,12 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     const file = fileInput.files?.[0];
     if (!file) { resetFileInput(); return; }
     if (!file.size || !allowedTypes.includes(file.type)) {
-      showToast(t('addImageBadType'));
+      showToast(t('addImageBadType'), 'error');
       resetFileInput();
       return;
     }
     if (file.size > maxBytes) {
-      showToast(t('addImageTooLarge'));
+      showToast(t('addImageTooLarge'), 'error');
       resetFileInput();
       return;
     }
@@ -3383,6 +3416,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     const label = submit?.querySelector('span');
     const originalLabel = label?.textContent || '';
     if (submit) submit.disabled = true;
+    submit?.setAttribute('aria-busy', 'true');
     if (label) label.textContent = t(isEdit ? 'editSaving' : 'addSaving');
 
     try {
@@ -3418,7 +3452,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
       await writeCatalogRow({ id, animal, data }, isEdit ? 'edit' : 'insert', disease?.animal);
       const saved = { animal: body.animal, id: diseaseId };
 
-      showToast(t(isEdit ? 'editSuccess' : 'addSuccess'));
+      showToast(t(isEdit ? 'editSuccess' : 'addSuccess'), 'success');
       if (form.isConnected) navigateTo(diseasePath(saved));
     } catch (error) {
       showErrors([t('addError'), error?.message || ''].filter(Boolean));
@@ -3427,6 +3461,8 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
       if (!AUTH.user && form.isConnected) {
         renderLoginPage(document.getElementById('main'), location.hash, t('authExpired'));
       }
+    } finally {
+      submit?.removeAttribute('aria-busy');
     }
   });
 }
@@ -3458,8 +3494,62 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
       link.addEventListener('click', () => setMenu(false));
     });
 
+    /** @type {HTMLElement | undefined} */
+    let pressedControl;
+    let pressedKey;
+    const releaseControl = () => {
+      pressedControl?.removeAttribute('data-key-press');
+      pressedControl = undefined;
+      pressedKey = undefined;
+    };
+    document.addEventListener('keyup', event => {
+      if (event.key === pressedKey) releaseControl();
+    });
+    document.addEventListener('focusout', releaseControl);
+    window.addEventListener('blur', releaseControl);
+
+    // Touch browsers can delay their native active style until a tap finishes.
+    /** @type {Element | undefined} */
+    let touchedControl;
+    let touchPointerId;
+    const releaseTouch = () => {
+      touchedControl?.removeAttribute('data-touch-press');
+      touchedControl = undefined;
+      touchPointerId = undefined;
+    };
+    document.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'touch' || !event.isPrimary || !(event.target instanceof Element)) return;
+      const control = event.target.closest('button, a[href], summary, .check-chip, .symptom-option');
+      if (!control || control.matches(':disabled, [aria-disabled="true"], :has(input:disabled)')) return;
+      releaseTouch();
+      touchedControl = control;
+      touchPointerId = event.pointerId;
+      control.setAttribute('data-touch-press', '');
+    }, { passive: true });
+    const finishTouch = event => {
+      if (event.pointerId === touchPointerId) releaseTouch();
+    };
+    window.addEventListener('pointerup', finishTouch, { passive: true, capture: true });
+    window.addEventListener('pointercancel', finishTouch, { passive: true, capture: true });
+    window.addEventListener('blur', releaseTouch);
+
     document.addEventListener('keydown', event => {
+      const control = event.target;
+      if (control instanceof HTMLElement && !event.repeat && !event.isComposing &&
+          !event.ctrlKey && !event.altKey && !event.metaKey &&
+          !control.matches(':disabled, [aria-disabled="true"]') &&
+          ((event.key === 'Enter' && control.matches('button, a[href], summary')) ||
+            (event.key === ' ' && control.matches('button, summary, input[type="checkbox"], input[type="radio"]')))) {
+        releaseControl();
+        pressedControl = control;
+        pressedKey = event.key;
+        control.setAttribute('data-key-press', '');
+      }
+
       if (event.key === 'Escape') {
+        releaseControl();
+        const nav = document.getElementById('primary-nav');
+        if (nav?.classList.contains('is-open') && nav.contains(document.activeElement)) menuButton?.focus();
         setMenu(false);
         closeHomeResults();
       }
