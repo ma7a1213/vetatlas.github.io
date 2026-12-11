@@ -229,7 +229,7 @@ function contextTurns(question, conversation) {
 
 function addMessage(log, t, item) {
   const article = element('article', 'ai-message ai-message--' + item.role);
-  article.append(element('strong', 'ai-message__label', t(item.role === 'user' ? 'you' : 'chat')));
+  article.setAttribute('aria-label', t(item.role === 'user' ? 'you' : 'chat'));
   const text = element('div', 'ai-message__text', item.text);
   text.dir = 'auto';
   article.append(text);
@@ -285,6 +285,15 @@ async function readChat(response, onFrame) {
   }
 }
 
+const providerModels = {
+  gemini: [['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite'], ['gemini-3.8-flash', 'Gemini 3.8 Flash']],
+  openai: [['gpt-5.4-mini', 'GPT-5.4 mini'], ['gpt-5.4', 'GPT-5.4']],
+  anthropic: [['claude-haiku-4-5', 'Claude Haiku 4.5'], ['claude-sonnet-4-6', 'Claude Sonnet 4.6']],
+  deepseek: [['deepseek-v4-flash', 'DeepSeek Flash'], ['deepseek-v4-pro', 'DeepSeek Pro']],
+  openrouter: [['openrouter/auto', 'Auto Router']]
+};
+const customModel = '__custom_model__';
+
 export function assistant(container, lang) {
   const t = key => translate(lang, key);
   const view = new AbortController();
@@ -321,10 +330,18 @@ export function assistant(container, lang) {
   modeField.hidden = true;
   const provider = makeSelect(providerList);
   provider.value = 'gemini';
-  const model = fieldInput('text');
-  model.value = 'gemini-3.5-flash-lite';
-  model.maxLength = 140;
-  model.dir = 'ltr';
+  const model = makeSelect([]);
+  const modelId = fieldInput('text');
+  modelId.maxLength = 140;
+  modelId.dir = 'ltr';
+  const modelIdField = labelled(t('model'), modelId);
+  const selectedModel = () => (model.value === customModel ? modelId.value.trim() : model.value);
+  function updateModels() {
+    const presets = Object.hasOwn(providerModels, provider.value) ? providerModels[provider.value] : [];
+    model.replaceChildren(...presets.map(([id, name]) => new Option(name, id)), new Option(t('otherModel'), customModel));
+    modelId.value = '';
+  }
+  updateModels();
   const endpoint = fieldInput('url');
   endpoint.maxLength = 300;
   endpoint.dir = 'ltr';
@@ -335,21 +352,32 @@ export function assistant(container, lang) {
   key.maxLength = 4096;
   key.dir = 'ltr';
   const personalFields = element('fieldset', 'ai-settings__fields');
-  personalFields.append(labelled(t('provider'), provider), labelled(t('model'), model), endpointField,
-    labelled(t('personalKey'), key), element('p', 'field-hint', t('personalPrivacy')));
+  const personalGrid = element('div', 'ai-settings__grid');
+  personalGrid.append(labelled(t('provider'), provider), labelled(t('chooseModel'), model), modelIdField, endpointField,
+    labelled(t('personalKey'), key));
+  personalFields.append(personalGrid, element('p', 'field-hint', t('personalPrivacy')));
   personalFields.hidden = true;
-  const pet = makeSelect([['any', t('any')], ['dog', t('dog')], ['cat', t('cat')]]);
-  const message = element('textarea', 'input');
-  message.placeholder = t('placeholder');
-  message.rows = 3;
+  const connection = element('details', 'ai-connection');
+  connection.append(element('summary', '', t('connection')), modeField, personalFields);
+  connection.hidden = true;
+  const message = element('textarea', 'input ai-chat-input');
+  message.setAttribute('aria-label', t('messageInput'));
+  message.placeholder = t('messagePlaceholder');
+  message.dir = 'auto';
+  message.rows = 1;
   message.maxLength = 1800;
   message.required = true;
   const file = fieldInput('file');
   file.accept = 'image/jpeg,image/png,image/webp';
-  const fileField = labelled(t('photo'), file);
-  const hint = element('small', 'field-hint', t('photoHint'));
-  fileField.append(hint);
-  fileField.hidden = true;
+  file.hidden = true;
+  const attach = button('+', 'ghost');
+  attach.classList.add('ai-attach');
+  attach.setAttribute('aria-label', t('photo'));
+  attach.title = t('photoHint');
+  attach.hidden = true;
+  const hint = element('small', 'field-hint ai-photo-status');
+  hint.setAttribute('role', 'status');
+  attach.addEventListener('click', () => file.click());
   const remove = button(t('removePhoto'), 'ghost');
   remove.hidden = true;
   const send = button(t('send'), 'primary');
@@ -359,30 +387,40 @@ export function assistant(container, lang) {
   const clear = button(t('clear'), 'ghost');
   const [rememberLabel, remember] = checkbox(t('remember'));
   remember.checked = keepHistory;
-  const controls = element('div', 'ai-actions');
-  controls.append(send, stop, clear, remove);
+  const composer = element('div', 'ai-composer-row');
+  composer.append(attach, message, send, stop);
+  const photoActions = element('div', 'ai-actions ai-photo-actions');
+  photoActions.append(hint, remove);
+  photoActions.hidden = true;
+  const toolbar = element('div', 'ai-chat-tools');
+  toolbar.append(rememberLabel, clear);
   const gate = element('div', 'ai-verification');
   gate.setAttribute('aria-label', t('human'));
-  form.append(modeField, personalFields, labelled(t('pet'), pet), labelled(t('question'), message), fileField, gate, controls);
-  panel.append(log, status, error, form, rememberLabel, element('p', 'field-hint ai-privacy', t('privacy')));
+  form.append(connection, log, status, error, gate, file, photoActions, composer, toolbar);
+  panel.append(form, element('p', 'field-hint ai-privacy', t('privacy')));
   container.append(panel);
 
   function setControls() {
     const own = usePersonal();
-    const canSend = Boolean(own ? key.value.trim() && model.value.trim() : shared);
+    const canSend = Boolean(own ? key.value.trim() && selectedModel() : shared);
     personalFields.hidden = !own;
     personalFields.disabled = !own || Boolean(request);
     mode.disabled = Boolean(request);
     model.required = own;
+    modelIdField.hidden = model.value !== customModel;
+    modelId.disabled = !own || modelIdField.hidden;
+    modelId.required = !modelId.disabled;
     key.required = own;
     endpointField.hidden = provider.value !== 'custom';
     endpoint.required = own && !endpointField.hidden;
-    fileField.hidden = !(own ? provider.value !== 'deepseek' : sharedImages);
-    send.disabled = !canSend || Boolean(request) || busyPhoto;
-    file.disabled = Boolean(request) || fileField.hidden;
+    attach.hidden = !(own ? provider.value !== 'deepseek' : sharedImages);
+    attach.disabled = Boolean(request);
+    send.hidden = Boolean(request);
+    send.disabled = !canSend || Boolean(request) || busyPhoto || !message.value.trim();
+    file.disabled = attach.disabled || attach.hidden;
     message.disabled = !available();
-    pet.disabled = !available() || Boolean(request);
     stop.hidden = !request;
+    status.classList.toggle('sr-only', Boolean(request) || status.textContent === t('responseReady'));
   }
   function setError(code) { error.textContent = code ? errorText(t, code) : ''; error.hidden = !code; }
   function redraw() {
@@ -397,7 +435,8 @@ export function assistant(container, lang) {
     file.value = '';
     busyPhoto = false;
     remove.hidden = true;
-    hint.textContent = t('photoHint');
+    hint.textContent = '';
+    photoActions.hidden = true;
     setControls();
   }
   mode.addEventListener('change', () => {
@@ -409,7 +448,7 @@ export function assistant(container, lang) {
   });
   provider.addEventListener('change', () => {
     key.value = '';
-    model.value = provider.value === 'gemini' ? 'gemini-3.5-flash-lite' : '';
+    updateModels();
     resetPhoto();
   });
   endpoint.addEventListener('change', () => { key.value = ''; setControls(); });
@@ -424,6 +463,7 @@ export function assistant(container, lang) {
     const sequence = ++photoSequence;
     busyPhoto = true;
     remove.hidden = false;
+    photoActions.hidden = false;
     hint.textContent = t('preparing');
     setControls();
     setError('');
@@ -452,7 +492,6 @@ export function assistant(container, lang) {
     session.remove(historyKey);
     message.value = '';
     resetPhoto();
-    status.classList.remove('ai-waiting');
     setError('');
     status.textContent = t('cleared');
     redraw();
@@ -467,27 +506,39 @@ export function assistant(container, lang) {
     }
   });
 
+  message.addEventListener('input', setControls);
+  message.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      !event.isComposing && !window.matchMedia('(pointer: coarse)').matches) {
+      event.preventDefault();
+      if (!send.disabled) form.requestSubmit(send);
+    }
+  });
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const own = usePersonal();
-    if (request || busyPhoto || (own ? !key.value.trim() || !model.value.trim() : !verify)) return;
+    if (request || busyPhoto || (own ? !key.value.trim() || !selectedModel() : !verify)) return;
     const question = message.value.trim();
     if (!question) {
       setError('bad_request');
       message.focus();
       return;
     }
-    const focusResponse = document.activeElement === send;
+    const sendHadFocus = document.activeElement === send;
+    if (own) connection.open = false;
+    message.value = '';
     const active = new AbortController();
     let completed = false;
     request = active;
     setControls();
+    if (sendHadFocus) message.focus({ preventScroll: true });
     setError('');
     status.textContent = t(own ? 'working' : 'verifying');
     const payload = {
-      action: own ? 'personal' : 'chat', language: lang, animal: pet.value,
+      action: own ? 'personal' : 'chat', language: lang, animal: 'any',
       turns: contextTurns(question, conversation), image: currentPhoto || undefined,
-      ...(own ? { provider: provider.value, model: model.value.trim(), endpoint: endpoint.value.trim(), key: key.value.trim() } : {}),
+      ...(own ? { provider: provider.value, model: selectedModel(), endpoint: endpoint.value.trim(), key: key.value.trim() } : {}),
       challenge: undefined
     };
     const first = { role: 'user', text: question };
@@ -495,12 +546,17 @@ export function assistant(container, lang) {
     log.querySelector('.ai-empty')?.remove();
     addMessage(log, t, first);
     const bubble = addMessage(log, t, answer);
+    const typing = element('span', 'ai-typing');
+    typing.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 3; i++) typing.append(element('span'));
+    bubble.after(typing);
     let frame = 0;
     function paint() {
       frame = 0;
       if (request !== active || view.signal.aborted) return;
       const following = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
       bubble.textContent = answer.text;
+      typing.remove();
       if (following) log.scrollTop = log.scrollHeight;
     }
     log.scrollTop = log.scrollHeight;
@@ -508,7 +564,6 @@ export function assistant(container, lang) {
       if (!own) payload.challenge = await verify.get(active.signal);
       if (active.signal.aborted) return;
       status.textContent = t('working');
-      status.classList.add('ai-waiting');
       const response = await api(payload, active.signal);
       await readChat(response, item => {
         if (typeof item.delta === 'string') {
@@ -523,7 +578,6 @@ export function assistant(container, lang) {
       history = [...history, first, answer].slice(-20);
       conversation = [...conversation, first, answer].slice(-6);
       persistHistory();
-      if (message.value.trim() === question) message.value = '';
       resetPhoto();
       status.textContent = t('responseReady');
       completed = true;
@@ -537,17 +591,12 @@ export function assistant(container, lang) {
       if (frame) cancelAnimationFrame(frame);
       if (request === active) {
         request = undefined;
-        status.classList.remove('ai-waiting');
+        if (!completed && !message.value) message.value = question;
         setControls();
+        const following = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+        const previousScroll = log.scrollTop;
         redraw();
-        if (completed && (document.activeElement === document.body || document.activeElement === send)) {
-          const reply = log.lastElementChild;
-          if (focusResponse && reply instanceof HTMLElement) {
-            reply.tabIndex = -1;
-            reply.focus({ preventScroll: true });
-          }
-          log.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-        }
+        if (!following) log.scrollTop = previousScroll;
       }
     }
   });
@@ -561,9 +610,13 @@ export function assistant(container, lang) {
     if (shared) verify = verifier(gate, config.siteKey, lang);
     sharedImages = shared && config.images === true;
     if (config.personalCustom === true) provider.append(new Option(t('custom'), 'custom'));
-    modeField.hidden = !personal;
+    connection.hidden = !personal;
+    modeField.hidden = !shared;
     mode.options[0].disabled = !shared;
-    if (!shared && personal) mode.value = 'personal';
+    if (!shared && personal) {
+      mode.value = 'personal';
+      connection.open = true;
+    }
     status.textContent = shared ? '' : t(personal ? 'personalOnly' : 'disabled');
     setControls();
   }).catch(() => {

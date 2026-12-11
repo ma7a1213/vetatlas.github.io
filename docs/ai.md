@@ -39,7 +39,7 @@ VetAtlas stays on static hosting. The optional `vetatlas-ai` Supabase Edge Funct
 
 ### Visitor API keys
 
-Open **AI Assistant**, select **Use my own API key**, choose a provider, enter a model ID and paste the key in **Your API key**. Google Gemini preselects `gemini-3.5-flash-lite`. Change the model if your account requires a different one. Custom endpoints are available when listed in `AI_CUSTOM_ENDPOINTS`.
+Open **AI Assistant**, open **Connection settings**, choose your own API key if prompted, and select a provider and model. Paste the key in **Your API key**. **Other model…** accepts a model ID that is outside the presets. Google Gemini preselects `gemini-3.5-flash-lite`. Change the model if your account requires a different one. Custom endpoints are available when listed in `AI_CUSTOM_ENDPOINTS`.
 
 Visitor keys are held in the open page and sent in the request body to the Edge Function. The function forwards the key only to the selected provider. VetAtlas does not store it in browser storage, the database, or application logs. Separate conversations are used when credentials or providers change. Requests in this mode use the visitor's provider account and have per-worker rate and concurrency limits. They do not use or unlock the shared site key.
 

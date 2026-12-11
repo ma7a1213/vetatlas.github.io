@@ -1,4 +1,5 @@
 const en = {
+  connection: "Connection settings", chooseModel: "AI model", otherModel: "Other model…", messageInput: "Message", messagePlaceholder: "Type a message…",
   keyMode: "AI access",
   siteKeyMode: "VetAtlas shared key",
   personalKeyMode: "Use my own API key",
@@ -10,7 +11,6 @@ const en = {
   urgent: 'For breathing trouble, collapse, severe bleeding, suspected poisoning, or inability to urinate, contact an emergency veterinarian immediately.',
   privacy: 'Your question and any attached photo are sent to the configured AI provider. Leave out identifying information.',
   disabled: 'The AI assistant is currently unavailable. You can still browse VetAtlas and use the symptom checker.',
-  pet: 'Animal', any: 'Dogs and cats', dog: 'Dog', cat: 'Cat', question: 'Your question', placeholder: 'What would you like to know?',
   send: 'Send', stop: 'Stop', clear: 'Clear chat', remember: 'Keep text history in this tab', cleared: 'Chat cleared.',
   responseReady: 'Answer ready.', working: 'Preparing an answer…', verifying: 'Checking the request…', photo: 'Attach a pet photo',
   photoHint: 'JPEG, PNG, or WebP up to 8 MB. Photos are resized and excluded from saved history.',
@@ -46,6 +46,7 @@ const en = {
   provider_filtered: 'The provider declined this request.', provider_unavailable: 'The provider is temporarily unavailable.'
 };
 const ar = {
+  connection: "إعدادات الاتصال", chooseModel: "نموذج الذكاء الاصطناعي", otherModel: "نموذج آخر…", messageInput: "الرسالة", messagePlaceholder: "اكتب رسالة…",
   keyMode: "طريقة استخدام الذكاء الاصطناعي",
   siteKeyMode: "مفتاح VetAtlas المشترك",
   personalKeyMode: "استخدام مفتاحي الخاص",
@@ -57,7 +58,6 @@ const ar = {
   urgent: 'عند صعوبة التنفس أو الانهيار أو النزيف الحاد أو الاشتباه في التسمم أو تعذر التبول، اتصل بطبيب بيطري للطوارئ فورًا.',
   privacy: 'يُرسل سؤالك وأي صورة ترفقها إلى مزود الذكاء الاصطناعي المُعدّ. تجنب معلومات التعريف الشخصية.',
   disabled: 'المساعد غير متاح حاليًا. يمكنك تصفح VetAtlas واستخدام مدقق الأعراض.',
-  pet: 'الحيوان', any: 'الكلاب والقطط', dog: 'كلب', cat: 'قط', question: 'سؤالك', placeholder: 'ماذا تريد أن تعرف؟',
   send: 'إرسال', stop: 'إيقاف', clear: 'مسح المحادثة', remember: 'الاحتفاظ بالنص في هذه التبويبة', cleared: 'مُسحت المحادثة.',
   responseReady: 'الإجابة جاهزة.', working: 'جارٍ إعداد الإجابة…', verifying: 'جارٍ التحقق من الطلب…', photo: 'إرفاق صورة للحيوان',
   photoHint: 'JPEG أو PNG أو WebP حتى 8 ميغابايت. تُصغّر الصور ولا تُحفظ في السجل.', photoReady: 'أُرفقت الصورة',
@@ -92,6 +92,7 @@ const ar = {
   provider_unavailable: 'المزود غير متاح مؤقتًا.'
 };
 const ku = {
+  connection: "ڕێکخستنەکانی پەیوەندی", chooseModel: "مۆدێلی ژیری دەستکرد", otherModel: "مۆدێلێکی تر…", messageInput: "پەیام", messagePlaceholder: "پەیامێک بنووسە…",
   keyMode: "شێوازی بەکارهێنانی ژیری دەستکرد",
   siteKeyMode: "کلیلی هاوبەشی VetAtlas",
   personalKeyMode: "کلیلی تایبەتی خۆم بەکاربهێنم",
@@ -103,7 +104,6 @@ const ku = {
   urgent: 'بۆ هەناسەدانی قورس، لەهۆشچوون، خوێنبەربوونی زۆر، گومانی ژەهراویبوون یان نەتوانینی میزکردن، دەستبەجێ پەیوەندی بە پزیشکی ڤێتێرنەری فریاکەوتنەوە بکە.',
   privacy: 'پرسیار و وێنە بۆ دابینکەری هەڵبژێردراو دەنێردرێن. ناو و زانیاری ناسێنەر مەنووسە.',
   disabled: 'یاریدەدەر ئێستا بەردەست نییە. دەتوانیت VetAtlas و پشکنەری نیشانەکان بەکاربهێنیت.',
-  pet: 'ئاژەڵ', any: 'سەگ و پشیلە', dog: 'سەگ', cat: 'پشیلە', question: 'پرسیارەکەت', placeholder: 'دەتەوێت چی بزانیت؟',
   send: 'ناردن', stop: 'وەستاندن', clear: 'سڕینەوەی گفتوگۆ', remember: 'هەڵگرتنی دەق لەم تابەدا', cleared: 'گفتوگۆ سڕایەوە.',
   responseReady: 'وەڵام ئامادەیە.', working: 'وەڵام ئامادە دەکرێت…', verifying: 'داواکارییەکە دەپشکنرێت…', photo: 'هاوپێچکردنی وێنەی ئاژەڵ',
   photoHint: 'JPEG، PNG یان WebP تا ٨ مێگابایت. وێنە بچووک دەکرێتەوە و لە مێژوودا هەڵناگیرێت.',
