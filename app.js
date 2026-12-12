@@ -30,7 +30,7 @@
   /* ---------- Interface translations ---------- */
   const STRINGS = {
     en: {
-      siteTitle: 'VetAtlas Veterinary Disease Guide for Dogs, Cats, Cattle & Sheep',
+      siteTitle: 'VetAtlas — Veterinary Disease Guide',
       navDirectory: 'Disease directory',
       askAI: 'Ask AI',
       navAI: 'AI Assistant', aiSettings: 'AI Settings', aiUnavailable: 'The AI assistant is currently unavailable.',
@@ -48,8 +48,7 @@
       deleteAction: 'Delete',
 
       heroEyebrow: 'A field-ready veterinary reference',
-      heroTitleTop: 'Know the signs.',
-      heroTitleBottom: 'Protect the herd.',
+      heroTitle: 'Veterinary disease guide',
       heroLede: 'A clear, practical disease guide for veterinary students, farmers and field workers — covering cattle and sheep, from first signs to prevention.',
       heroSearchLabel: 'Search the field guide',
       heroSearchPlaceholder: 'Search a disease, sign or symptom…',
@@ -64,7 +63,7 @@
       featuresEyebrow: 'Practical tools', featuresTitle: 'Go beyond a list', featuresLead: 'Search by symptom, compare two conditions side by side, or start with the signs in front of you.',
       compareFeatureTitle: 'Compare diseases', compareFeatureDesc: 'Put two cattle or sheep diseases side by side and see the differences in signs, cause and control.',
       checkerFeatureTitle: 'Symptom checker', checkerFeatureDesc: 'Tick the signs you see to explore possible diseases. Educational only — never a diagnosis.',
-      guideFeatureTitle: 'Built for the field', guideFeatureDesc: 'Fast, keyboard-friendly and fully offline. Works on a phone in the barn without a signal.',
+      guideFeatureDesc: 'Browse an alphabetical list of diseases grouped by animal.',
       ctaEyebrow: 'Start with what you see', ctaTitle: 'Not sure where to begin?',
       ctaBody: 'Use the educational symptom checker to explore possible conditions, then open a full disease entry and confirm with a veterinarian.',
       ctaButton: 'Open the symptom checker',
@@ -231,8 +230,7 @@
       footerTagline: 'زانیاری نەخۆشی ڕوون و کرداری بۆ چاودێری باشتر.',
       retry: 'دووبارە هەوڵبدە', backHome: 'گەڕانەوە بۆ سەرەتا',
       heroEyebrow: 'سەرچاوەیەکی ڤێتەرینەری بۆ مەیدان',
-      heroTitleTop: 'نیشانەکان بناسە.',
-      heroTitleBottom: 'ڕەوەکە بپارێزە.',
+      heroTitle: 'ڕێنمایی نەخۆشییە ئاژەڵییەکان',
       heroLede: 'ڕێنماییەکی ڕوون و کرداری نەخۆشی بۆ خوێندکارانی ڤێتەرینەری، جوتیاران و کارکەرانی مەیدان — بۆ مانگا و مەڕ، لە یەکەمین نیشانەوە تا خۆپارێزی.',
       heroSearchLabel: 'گەڕان لە ڕێنماییەکە',
       heroSearchPlaceholder: 'ناوی نەخۆشی، نیشانە یان ئازارێک بنووسە…',
@@ -247,7 +245,7 @@
       featuresEyebrow: 'ئامرازی کرداری', featuresTitle: 'زیاتر لە لیست', featuresLead: 'بە نیشانە بگەڕێ، دوو نەخۆشی بەراورد بکە، یان لە نیشانەکانی بەرچاوت دەست پێبکە.',
       compareFeatureTitle: 'بەراوردکردنی نەخۆشی', compareFeatureDesc: 'دوو نەخۆشی مانگا یان مەڕ بەراورد بکە و جیاوازی نیشانە، هۆکار و کۆنترۆڵ ببینە.',
       checkerFeatureTitle: 'پشکنینی نیشانە', checkerFeatureDesc: 'ئەو نیشانانەی دەیبینیت هەڵبژێرە بۆ دۆزینەوەی نەخۆشییە گەرمەکان. تەنها بۆ فێربوونە — هەرگیز دەستنیشانکردن نییە.',
-      guideFeatureTitle: 'بۆ مەیدان دروستکراوە', guideFeatureDesc: 'خێرا، بۆ کیبۆرد ئاسان و بە تەواوی ئۆفلاین. لە مۆبایل لە ئەشکەوتەدا بەبێ ئینتەرنێت کار دەکات.',
+      guideFeatureDesc: 'لیستی نەخۆشییەکان بە ڕیزی پیتەکان و بەپێی جۆری ئاژەڵ ببینە.',
       ctaEyebrow: 'لەوەوە دەست پێبکە کە دەیبینیت', ctaTitle: 'نازانیت لە کوێوە دەست پێبکەیت؟',
       ctaBody: 'پشکنینی نیشانە بەکاربهێنە بۆ گەڕان بەدوای حاڵەتەکان، پاشان تۆمارێکی تەواو بکەرەوە و لەگەڵ ڤێتەرینەر دڵنیابەرەوە.',
       ctaButton: 'پشکنینی نیشانە بکەرەوە',
@@ -408,8 +406,7 @@
       footerTagline: 'معلومات مرضية واضحة وعملية لرعاية أفضل للحيوانات.',
       retry: 'إعادة المحاولة', backHome: 'العودة إلى الرئيسية',
       heroEyebrow: 'مرجع بيطري جاهز للميدان',
-      heroTitleTop: 'اعرف العلامات.',
-      heroTitleBottom: 'احمِ القطيع.',
+      heroTitle: 'دليل الأمراض البيطرية',
       heroLede: 'دليل واضح وعملي لأمراض الأبقار والأغنام لطلاب الطب البيطري والمزارعين والعاملين في الميدان — من أول علامة إلى الوقاية.',
       heroSearchLabel: 'ابحث في الدليل',
       heroSearchPlaceholder: 'ابحث عن مرض أو علامة أو عرض…',
@@ -424,7 +421,7 @@
       featuresEyebrow: 'أدوات عملية', featuresTitle: 'أكثر من مجرد قائمة', featuresLead: 'ابحث حسب العلامة، وقارن مرضين جنباً إلى جنب، أو ابدأ من العلامات التي تراها.',
       compareFeatureTitle: 'مقارنة الأمراض', compareFeatureDesc: 'قارن مرضين للأبقار أو الأغنام واعرف الفروق في العلامات والسبب والسيطرة.',
       checkerFeatureTitle: 'فاحص الأعراض', checkerFeatureDesc: 'حدد العلامات التي تراها لاستكشاف أمراض محتملة. للتعليم فقط — وليس تشخيصاً.',
-      guideFeatureTitle: 'مصمم للميدان', guideFeatureDesc: 'سريع وسهل بلوحة المفاتيح ويعمل دون إنترنت بالكامل. مناسب للهاتف داخل الحظيرة.',
+      guideFeatureDesc: 'تصفّح قائمة الأمراض مرتبة أبجديًا ومقسّمة حسب الحيوان.',
       ctaEyebrow: 'ابدأ مما تراه', ctaTitle: 'لست متأكداً من أين تبدأ؟',
       ctaBody: 'استخدم فاحص الأعراض التعليمي لاستكشاف الحالات المحتملة، ثم افتح مدخلاً كاملاً وتأكد مع الطبيب البيطري.',
       ctaButton: 'افتح فاحص الأعراض',
@@ -1468,7 +1465,7 @@ function renderHome(main) {
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">${esc(t('heroEyebrow'))}</p>
-          <h1>${esc(t('heroTitleTop'))}<br><em>${esc(t('heroTitleBottom'))}</em></h1>
+          <h1><bdi lang="en" dir="ltr">VetAtlas</bdi> <em>${esc(t('heroTitle'))}</em></h1>
           <p class="lede">${esc(t('heroLede'))}</p>
           <div class="hero-search">
             <form role="search" id="home-search-form" class="search-control" autocomplete="off">
@@ -1541,10 +1538,11 @@ function renderHome(main) {
             <span><h3>${esc(t('checkerFeatureTitle'))}</h3><p>${esc(t('checkerFeatureDesc'))}</p></span>
             <span class="feature-strip__arrow">${icon('arrow-right')}</span>
           </a>
-          <div class="feature-strip__item">
+          <a class="feature-strip__item" href="diseases.html">
             <span class="feature-strip__icon">${icon('book')}</span>
-            <span><h3>${esc(t('guideFeatureTitle'))}</h3><p>${esc(t('guideFeatureDesc'))}</p></span>
-          </div>
+            <span><h3>${esc(t('navDirectory'))}</h3><p>${esc(t('guideFeatureDesc'))}</p></span>
+            <span class="feature-strip__arrow">${icon('arrow-right')}</span>
+          </a>
         </div>
       </div>
     </section>
