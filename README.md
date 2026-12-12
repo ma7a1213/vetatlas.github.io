@@ -206,6 +206,6 @@ The entries are practical educational summaries, not a formulary or a diagnostic
 
 ## Public search directory
 
-Run **node scripts/generate-disease-directory.cjs** when the bundled catalog changes. **diseases.html** is the HTML directory used by the public sitemap.
+Run `node scripts/generate-disease-directory.cjs` when the bundled catalog changes. It rebuilds the public disease directory, the dog, cat, cattle, and sheep guides, and `sitemap.xml`. The English guides list the bundled catalog and link to the interactive entries. Run the same command with `--check` to verify the generated files.
 
 **indexnow-verification.txt** is the public IndexNow ownership proof for vetatlas.dpdns.org.
