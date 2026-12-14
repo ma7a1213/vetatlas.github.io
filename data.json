@@ -1490,8 +1490,8 @@
                                          "systemic"
                                      ],
                          "severity":  "high",
-                         "zoonotic":  false,
-                         "zoonoticNote":  "Some causes such as Cryptosporidium and Salmonella can affect people. Wear gloves, wash hands and do not allow children to handle scouring calves.",
+                         "zoonotic":  true,
+                         "zoonoticNote":  "Some causes of calf scours can infect people through contact with feces, sick calves or contaminated equipment. Wear gloves, wash hands with soap and running water after handling calves, and keep children away from sick calves and their pens.",
                          "notifiable":  false,
                          "notifiableNote":  "Not usually notifiable, but Salmonella and other pathogens may require local reporting.",
                          "meatSafe":  true,
