@@ -91,7 +91,7 @@
       backToCattle: 'All cattle diseases', backToSheep: 'All sheep diseases',
       quickFacts: 'At a glance', causativeAgent: 'Causative agent', affectedAnimals: 'Affected animals & age group',
       bodySystems: 'Body systems', diseaseType: 'Disease type', severityLabel: 'Severity',
-      zoonoticRisk: 'Zoonotic risk', meatSafety: 'Meat safe to eat after inspection', meatSafetyShort: 'Meat safe', reportingStatus: 'Notifiable / reportable', yes: 'Yes', no: 'No',
+      zoonoticRisk: 'Zoonotic risk', meatSafety: 'Meat safe to eat after inspection', meatSafetyShort: 'Meat safety', meatInspection: 'Depends on inspection', reportingStatus: 'Notifiable / reportable', yes: 'Yes', no: 'No',
       reportable: 'Reportable', notUsuallyReportable: 'Not usually reportable',
       symptomsHeading: 'Symptoms to look for', diagnosisHeading: 'Diagnosis', treatmentHeading: 'Treatment',
       preventionHeading: 'Prevention & vaccination', aliasesLabel: 'Also known as',
@@ -269,7 +269,7 @@
       backToCattle: 'هەموو نەخۆشییەکانی مانگا', backToSheep: 'هەموو نەخۆشییەکانی مەڕ',
       quickFacts: 'بە کورتی', causativeAgent: 'هۆکاری نەخۆشی', affectedAnimals: 'ئاژەڵ و تەمەنی تووشبوو',
       bodySystems: 'سیستەمەکانی لەش', diseaseType: 'جۆری نەخۆشی', severityLabel: 'توندی',
-      zoonoticRisk: 'مەترسی بۆ مرۆڤ', meatSafety: 'سەلامەتی گۆشت بۆ خواردن دوای پشکنین', meatSafetyShort: 'سەلامەتی گۆشت', reportingStatus: 'ڕاپۆرتکردن', yes: 'بەڵێ', no: 'نەخێر',
+      zoonoticRisk: 'مەترسی بۆ مرۆڤ', meatSafety: 'سەلامەتی گۆشت بۆ خواردن دوای پشکنین', meatSafetyShort: 'سەلامەتی گۆشت', meatInspection: 'بە پشکنین بەستراوە', reportingStatus: 'ڕاپۆرتکردن', yes: 'بەڵێ', no: 'نەخێر',
       reportable: 'ڕاپۆرتکراو', notUsuallyReportable: 'زۆرجار ڕاپۆرت ناکرێت',
       symptomsHeading: 'نیشانەکان', diagnosisHeading: 'دەستنیشانکردن', treatmentHeading: 'چارەسەر',
       preventionHeading: 'خۆپارێزی و پێدانی ڤاکسین', aliasesLabel: 'بە ناوەکانی دیکەش ناسراوە',
@@ -445,7 +445,7 @@
       backToCattle: 'كل أمراض الأبقار', backToSheep: 'كل أمراض الأغنام',
       quickFacts: 'نظرة سريعة', causativeAgent: 'العامل المسبب', affectedAnimals: 'الحيوانات والفئة العمرية المصابة',
       bodySystems: 'أجهزة الجسم', diseaseType: 'نوع المرض', severityLabel: 'الخطورة',
-      zoonoticRisk: 'خطر حيواني المنشأ', meatSafety: 'سلامة اللحم للأكل بعد الفحص', meatSafetyShort: 'سلامة اللحم', reportingStatus: 'الإبلاغ / الإشعار', yes: 'نعم', no: 'لا',
+      zoonoticRisk: 'خطر حيواني المنشأ', meatSafety: 'سلامة اللحم للأكل بعد الفحص', meatSafetyShort: 'سلامة اللحم', meatInspection: 'يتوقف على نتيجة الفحص', reportingStatus: 'الإبلاغ / الإشعار', yes: 'نعم', no: 'لا',
       reportable: 'واجب الإبلاغ', notUsuallyReportable: 'لا يُبلَّغ عنه عادةً',
       symptomsHeading: 'الأعراض التي يجب ملاحظتها', diagnosisHeading: 'التشخيص', treatmentHeading: 'العلاج',
       preventionHeading: 'الوقاية والتطعيم', aliasesLabel: 'يُعرف أيضاً بـ',
@@ -746,10 +746,17 @@
     return `<span class="pill pill--type${large ? ' pill--large' : ''}">${esc(tr(typeMeta(d.type)))}</span>`;
   }
 
+  function meatStatus(d) {
+    if (!isCompanion(d.animal) && d.meatSafetyStatus === 'inspection-dependent') return 'inspection';
+    return typeof d.meatSafe === 'boolean' ? (d.meatSafe ? 'yes' : 'no') : '';
+  }
+
   function meatBadge(d, large = false) {
-    if (typeof d.meatSafe !== 'boolean') return '';
+    const status = meatStatus(d);
+    if (!status) return '';
     const size = large ? ' pill--large' : '';
-    return d.meatSafe
+    if (status === 'inspection') return `<span class="pill${size}">${esc(t('meatSafetyShort'))}: ${esc(t('meatInspection'))}</span>`;
+    return status === 'yes'
       ? `<span class="pill${size} pill--safe">${icon('shield')} ${esc(t('meatSafetyShort'))}: ${esc(t('yes'))}</span>`
       : `<span class="pill${size} pill--zoonotic">${icon('alert')} ${esc(t('meatSafetyShort'))}: ${esc(t('no'))}</span>`;
   }
@@ -2132,7 +2139,7 @@ function renderDetailPage(main, d) {
                   ${d.zoonoticNote ? `<p class="muted"${en} style="margin:.45rem 0 0;font-size:.76rem">${esc(d.zoonoticNote)}</p>` : ''}
                 </dd>
               </div>
-              ${typeof d.meatSafe === 'boolean' ? `
+              ${meatStatus(d) ? `
               <div class="quick-fact">
                 <dt>${esc(t('meatSafety'))}</dt>
                 <dd>
@@ -2366,7 +2373,7 @@ function renderCompareColumn(d) {
           <div class="compare-row"><dt>${esc(t('diseaseType'))}</dt><dd>${esc(tr(typeMeta(d.type)))}</dd></div>
           <div class="compare-row"><dt>${esc(t('severityLabel'))}</dt><dd>${severityBadge(d)}</dd></div>
           <div class="compare-row"><dt>${esc(t('zoonoticRisk'))}</dt><dd>${esc(d.zoonotic ? t('yes') : t('no'))}${d.zoonotic && d.zoonoticNote ? ` <span${en}>— ${esc(d.zoonoticNote)}</span>` : ''}</dd></div>
-          <div class="compare-row"><dt>${esc(t('meatSafety'))}</dt><dd>${typeof d.meatSafe === 'boolean' ? `${esc(d.meatSafe ? t('yes') : t('no'))}${d.meatNote ? ` <span${en}>— ${esc(d.meatNote)}</span>` : ''}` : '—'}</dd></div>
+          <div class="compare-row"><dt>${esc(t('meatSafety'))}</dt><dd>${meatStatus(d) ? `${esc(t(meatStatus(d) === 'inspection' ? 'meatInspection' : meatStatus(d)))}${d.meatNote ? ` <span${en}>— ${esc(d.meatNote)}</span>` : ''}` : '—'}</dd></div>
           <div class="compare-row"><dt>${esc(t('reportingStatus'))}</dt><dd>${esc(d.notifiable ? t('reportable') : t('notUsuallyReportable'))}</dd></div>
           <div class="compare-row"><dt>${esc(t('symptomsHeading'))}</dt><dd><ul class="symptom-list"${en}>${(d.symptoms || []).map(symptom => `<li>${esc(symptom)}</li>`).join('')}</ul></dd></div>
           <div class="compare-row"><dt>${esc(t('diagnosisHeading'))}</dt><dd${en}>${esc(d.diagnosis)}</dd></div>
@@ -3055,6 +3062,7 @@ function renderDiseaseForm(main, { mode = 'add', disease = null } = {}) {
               <select class="select" id="add-meat" required>
                 <option value="">${esc(t('addChoose'))}</option>
                 <option value="yes">${esc(t('yes'))}</option>
+                <option value="inspection">${esc(t('meatInspection'))}</option>
                 <option value="no">${esc(t('no'))}</option>
               </select>
             </div>
@@ -3332,7 +3340,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     form.querySelectorAll('input[name="symptomTags"]').forEach(input => { input.checked = tags.has(input.value); });
     setValue('add-zoonotic', disease.zoonotic ? 'yes' : 'no');
     setValue('add-notifiable', disease.notifiable ? 'yes' : 'no');
-    setValue('add-meat', disease.meatSafe ? 'yes' : 'no');
+    setValue('add-meat', meatStatus(disease));
     updateTagCount();
     renderPreview();
   }
@@ -3481,7 +3489,8 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
         ...payload,
         zoonotic: payload.zoonotic === 'yes',
         notifiable: payload.notifiable === 'yes',
-        meatSafe: isCompanion(payload.animal) ? disease?.meatSafe ?? null : payload.meatSafe === 'yes',
+        meatSafe: isCompanion(payload.animal) ? disease?.meatSafe ?? null : payload.meatSafe === 'inspection' ? null : payload.meatSafe === 'yes',
+        meatSafetyStatus: isCompanion(payload.animal) ? disease?.meatSafetyStatus ?? null : payload.meatSafe === 'inspection' ? 'inspection-dependent' : null,
         image: imagePath,
         imageAlt: value('add-image-alt')
       };
