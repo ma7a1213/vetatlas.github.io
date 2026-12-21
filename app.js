@@ -133,6 +133,8 @@
       addServerChecking: 'Checking Supabase…',
       addServerOk: 'Connected to Supabase. Disease changes are shared with all visitors.',
       addServerDown: 'Supabase is unavailable. Editing is disabled.',
+      cloudFallbackNotice: 'Showing the offline catalog. Newer articles and photos are not available until the live catalog connects.',
+      cloudPhotoError: 'This photo could not load.', cloudRetry: 'Try again',
       addSectionBasics: 'Basics',
       addSectionClinical: 'Clinical details',
       addSectionSafety: 'Safety & reporting',
@@ -308,6 +310,8 @@
       addServerChecking: 'پشکنینی Supabase…',
       addServerOk: 'پەیوەندی بە Supabase هەیە. گۆڕانکارییەکان بۆ هەمووان دەردەکەون.',
       addServerDown: 'Supabase بەردەست نییە. دەستکاری ناچالاکە.',
+      cloudFallbackNotice: 'لیستی پاشەکەوت نیشان دەدرێت. پەڕە و وێنە نوێکان دوای پەیوەندی بە لیستی ڕاستەوخۆ دەردەکەون.',
+      cloudPhotoError: 'وێنەکە بار نەبوو.', cloudRetry: 'دووبارە هەوڵ بدە',
       addSectionBasics: 'زانیاری بنەڕەتی',
       addSectionClinical: 'وردەکاری کلینیکی',
       addSectionSafety: 'سەلامەتی و ڕاپۆرتکردن',
@@ -484,6 +488,8 @@
       addServerChecking: 'جارٍ التحقق من Supabase…',
       addServerOk: 'تم الاتصال بـ Supabase. تظهر التغييرات لجميع الزوار.',
       addServerDown: 'Supabase غير متاح. التعديل معطّل.',
+      cloudFallbackNotice: 'يُعرض الدليل غير المتصل. تظهر المقالات والصور الأحدث عند الاتصال بالدليل المباشر.',
+      cloudPhotoError: 'تعذر تحميل الصورة.', cloudRetry: 'أعد المحاولة',
       addSectionBasics: 'الأساسيات',
       addSectionClinical: 'التفاصيل السريرية',
       addSectionSafety: 'السلامة والإبلاغ',
@@ -934,13 +940,30 @@
   }
 
   /* ---------- Data loading ---------- */
-  const SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+  const SDK_URL = 'vendor/supabase-2.120.0.js';
   const SDK_INTEGRITY = 'sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV';
   let catalogBase;
   let cloudReady = false;
   let cloudPending = true;
   let cloudConnection;
   let cloudRows = new Map();
+  const cloudImages = new Map();
+  const cloudPhotoFields = [
+    'name', 'summary', 'aliases', 'type', 'systems', 'severity', 'symptoms', 'symptomTags',
+    'affected', 'causativeAgent', 'diagnosis', 'treatment', 'prevention', 'postMortem',
+    'zoonotic', 'zoonoticNote', 'notifiable', 'notifiableNote', 'meatSafe', 'meatNote', 'prognosis',
+    'meatSafetyStatus', 'imageAlt', 'imageCredit', 'conditionKey', 'differentials',
+    'emergencySigns', 'references', 'deleted', 'kind', 'en', 'ku', 'ar', '_vetatlas_rev'
+  ];
+  const cloudProjection = ['id', 'animal', ...cloudPhotoFields.map((key, i) => 'f' + i + ':data->' + key)].join(',');
+  const cloudPhotoObserver = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        cloudPhotoObserver.unobserve(entry.target);
+        const marker = entry.target.querySelector('[data-vet-cloud-photo]');
+        if (marker) void revealCloudPhoto(marker);
+      }
+    }, { rootMargin: '160px' }) : null;
   let diseaseIndex = new Map();
   let searchIndex = new WeakMap();
   let cleanupView;
@@ -986,25 +1009,114 @@
     } catch { return false; }
   }
 
-  async function loadSupabaseConditions() {
+  async function fetchCloudRows(projection, onlyImages = false) {
     const rows = [];
     const pageSize = 100;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7000);
-    try {
-      let cursor;
-      for (;;) {
-        let query = window.vetSupabase.from('conditions').select('id, animal, data').order('id').limit(pageSize);
+    let cursor;
+    for (;;) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      let result;
+      try {
+        let query = window.vetSupabase.from('conditions').select(projection).order('id').limit(pageSize);
+        if (onlyImages) query = query.not('data->>image', 'is', null).neq('data->>image', '');
         if (cursor !== undefined) query = query.gt('id', cursor);
-        const { data, error } = await query.abortSignal(controller.signal);
-        if (error) throw error;
-        if (!data.length) return rows;
-        rows.push(...data);
-        if (data.length < pageSize) return rows;
-        cursor = data.at(-1).id;
+        result = await query.abortSignal(controller.signal);
+      } finally {
+        clearTimeout(timer);
       }
+      if (result.error) throw result.error;
+      const page = result.data;
+      rows.push(...page);
+      if (page.length < pageSize) return rows;
+      const next = page.at(-1).id;
+      if (next === cursor) throw new Error('Catalog pagination stalled.');
+      cursor = next;
+    }
+  }
+
+  async function loadSupabaseConditions() {
+    const base = await fetchCloudRows(cloudProjection);
+    return base.map(row => {
+      const data = Object.fromEntries(cloudPhotoFields.flatMap((key, i) =>
+        row['f' + i] == null ? [] : [[key, row['f' + i]]]));
+      return { id: row.id, animal: row.animal, data, partial: true };
+    });
+  }
+
+  let cloudPhotoIds;
+  async function fetchCloudCondition(disease, projection) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const { data, error } = await window.vetSupabase.from('conditions').select(projection)
+        .eq('id', disease.id).eq('animal', disease.animal).abortSignal(controller.signal).maybeSingle();
+      if (error || !data) throw error || new Error(t('catalogConflict'));
+      return data;
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  function hasCloudPhotoToLoad(disease) {
+    const row = cloudRows.get(disease.id);
+    return row?.partial && row.animal === disease.animal && (!cloudPhotoIds || cloudPhotoIds.has(disease.id));
+  }
+
+  function initCloudPhotos(root, isDetail = false) {
+    if (!isDetail) cloudPhotoObserver?.disconnect();
+    root.querySelectorAll('[data-vet-cloud-photo]').forEach(node => {
+      if (isDetail || !cloudPhotoObserver) void revealCloudPhoto(node);
+      else cloudPhotoObserver.observe(node.closest('.disease-card') || node);
+    });
+  }
+
+  async function revealCloudPhoto(node) {
+    if (!node.isConnected || node.dataset.loading) return;
+    const key = node.getAttribute('data-vet-cloud-photo');
+    const disease = byKey(key);
+    if (!disease || !hasCloudPhotoToLoad(disease)) {
+      if (node.dataset.photoView === 'detail' && disease && isCompanion(disease.animal)) {
+        node.textContent = t('imageUnavailable');
+      } else node.remove();
+      return;
+    }
+    node.dataset.loading = 'true';
+    if (!cloudImages.has(key)) {
+      const request = fetchCloudCondition(disease, 'image:data->>image').then(row => imageSrc({ image: row.image }));
+      cloudImages.set(key, request);
+      request.catch(() => { if (cloudImages.get(key) === request) cloudImages.delete(key); });
+    }
+    try {
+      const src = await cloudImages.get(key);
+      if (!node.isConnected) return;
+      if (!src) {
+        if (node.dataset.photoView === 'detail' && isCompanion(disease.animal)) {
+          node.textContent = t('imageUnavailable');
+        } else node.remove();
+        return;
+      }
+      if (node.dataset.photoView === 'detail') {
+        node.outerHTML = renderClinicalImage({ ...disease, image: src });
+      } else {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.decoding = 'async';
+        img.src = src;
+        node.append(img);
+        node.hidden = false;
+      }
+    } catch {
+      if (!node.isConnected) return;
+      if (node.dataset.photoView === 'detail') {
+        node.textContent = t('cloudPhotoError');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn--secondary btn--small';
+        retry.textContent = t('cloudRetry');
+        retry.addEventListener('click', () => { delete node.dataset.loading; node.textContent = t('loading'); void revealCloudPhoto(node); });
+        node.append(' ', retry);
+      }
     }
   }
 
@@ -1061,6 +1173,8 @@
       if (error) throw error;
     }
     cloudRows.set(row.id, row);
+    cloudImages.delete(compareKey({ id: row.id, animal: sourceAnimal }));
+    cloudImages.delete(compareKey(row));
     acceptData(mergeCloudCatalog(catalogBase, cloudRows.values()), { render: false });
   }
 
@@ -1094,12 +1208,16 @@
         const rows = await loadSupabaseConditions();
         cloudRows = new Map(rows.map(row => [row.id, row]));
         cloudReady = true;
+        // This optional list avoids requesting photos for known unillustrated entries.
+        void fetchCloudRows('id', true).then(photos => {
+          cloudPhotoIds = new Set(photos.map(row => row.id));
+        }).catch(() => { /* Individual photo requests still work. */ });
       }
     } catch {
       // Bundled browsing remains available while cloud writes are disabled.
     } finally {
       cloudPending = false;
-      if (state.data && (cloudRows.size || state.routeWaiting)) {
+      if (state.data) {
         const focusedId = document.activeElement?.id;
         if (cloudRows.size) acceptData(mergeCloudCatalog(catalogBase, cloudRows.values()), { render: false });
         if (!AUTH.user && document.getElementById('login-form')) return;
@@ -1235,6 +1353,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     const main = document.getElementById('main');
     if (!main) return;
     cleanupView?.();
+    cloudPhotoObserver?.disconnect();
     cleanupView = undefined;
     state.routeWaiting = cloudPending && (route.view === 'notfound' ||
       (['detail', 'edit'].includes(route.view) && !route.disease) || (AUTH.user && isAdminView(route.view)));
@@ -1271,6 +1390,14 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     if (renderedPath !== undefined && renderedPath !== path) cueUpdate(heading);
     renderedPath = path;
 
+    if (!cloudReady && !cloudPending && ['home', 'list'].includes(route.view)) {
+      const notice = document.createElement('p');
+      notice.className = 'container info-callout info-callout--warning';
+      notice.setAttribute('role', 'status');
+      notice.textContent = t('cloudFallbackNotice');
+      main.prepend(notice);
+    }
+    if (route.view === 'detail') initCloudPhotos(main, true);
     applyAuthUI();
     renderCompareTray();
     if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1912,6 +2039,7 @@ function refreshListResults(animal) {
       <button class="btn btn--secondary btn--small" type="button" data-list-page="${page + 1}"${page === pageCount ? ' disabled' : ''}>${esc(t('nextPage'))}</button>
     </div>` : ''}`;
 
+  initCloudPhotos(container);
   refreshCompareButtons();
 }
 
@@ -1922,8 +2050,11 @@ function renderDiseaseCard(d) {
   const primarySystem = diseaseSystems[0] || 'systemic';
   const systems = diseaseSystems.slice(0, 3).map(systemChip).join('');
   const image = imageSrc(d);
+  const photoMarker = hasCloudPhotoToLoad(d) && !d.imageCredit?.graphic
+    ? `<div class="disease-card__media" data-vet-cloud-photo="${esc(compareKey(d))}" hidden></div>`
+    : '';
   return `<li class="disease-card card-focus">
-    ${image && !d.imageCredit?.graphic ? `<div class="disease-card__media"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"></div>` : ''}
+    ${image && !d.imageCredit?.graphic ? `<div class="disease-card__media"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"></div>` : photoMarker}
     <div class="disease-card__top">
       <span class="disease-card__icon">${icon(SYSTEM_ICONS[primarySystem] || 'pulse')}</span>
       <div class="disease-card__badges">
@@ -1954,6 +2085,9 @@ function renderDiseaseCard(d) {
 
 function renderClinicalImage(d) {
   const src = imageSrc(d);
+  if (!src && hasCloudPhotoToLoad(d) && d.image == null) {
+    return `<p class="catalog-image-placeholder" data-vet-cloud-photo="${esc(compareKey(d))}" data-photo-view="detail" role="status">${esc(t('loading'))}</p>`;
+  }
   if (!src) return isCompanion(d.animal) ? `<p class="catalog-image-placeholder">${icon('info')} ${esc(t('imageUnavailable'))}</p>` : '';
   const credit = d.imageCredit;
   const source = referenceLink(credit?.source);
@@ -2843,7 +2977,37 @@ function renderEditPage(main, disease) {
     renderLoginPage(main, diseasePath(disease, 'edit'), t('loginNeeded'));
     return;
   }
-  renderDiseaseForm(main, { mode: 'edit', disease });
+  const snapshot = cloudRows.get(disease.id);
+  if (!snapshot?.partial) {
+    renderDiseaseForm(main, { mode: 'edit', disease: snapshot
+      ? { ...disease, image: snapshot.data.image || '' }
+      : disease });
+    return;
+  }
+  const loading = document.createElement('div');
+  loading.className = 'container page-loading';
+  loading.setAttribute('role', 'status');
+  loading.textContent = t('loading');
+  main.replaceChildren(loading);
+  void fetchCloudCondition(disease, 'id, animal, data').then(full => {
+    if (!loading.isConnected || !AUTH.user) return;
+    if (full.data?.deleted || !full.data?.name ||
+        (full.data?._vetatlas_rev ?? null) !== (snapshot.data?._vetatlas_rev ?? null)) {
+      throw new Error(t('catalogConflict'));
+    }
+    cloudRows.set(full.id, full);
+    acceptData(mergeCloudCatalog(catalogBase, cloudRows.values()), { render: false });
+    renderDiseaseForm(main, { mode: 'edit', disease: byKey(compareKey(disease)) || disease });
+  }).catch(error => {
+    if (!loading.isConnected) return;
+    loading.textContent = error?.message === t('catalogConflict') ? t('catalogConflict') : t('addServerDown');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn--secondary btn--small';
+    retry.textContent = t('cloudRetry');
+    retry.addEventListener('click', () => renderEditPage(main, disease));
+    loading.append(' ', retry);
+  });
 }
 
 function renderDiseaseForm(main, { mode = 'add', disease = null } = {}) {
