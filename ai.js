@@ -287,7 +287,7 @@ async function readChat(response, onFrame) {
 }
 
 const providerModels = {
-  gemini: [['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite'], ['gemini-3.8-flash', 'Gemini 3.8 Flash']],
+  gemini: [['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite'], ['gemini-3.8-flash', 'Gemini 3.8 Flash'], ['gemini-helium', 'Gemini Helium']],
   openai: [['gpt-5.4-mini', 'GPT-5.4 mini'], ['gpt-5.4', 'GPT-5.4']],
   anthropic: [['claude-haiku-4-5', 'Claude Haiku 4.5'], ['claude-sonnet-4-6', 'Claude Sonnet 4.6']],
   deepseek: [['deepseek-v4-flash', 'DeepSeek Flash'], ['deepseek-v4-pro', 'DeepSeek Pro']],
