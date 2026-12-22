@@ -8,3 +8,11 @@ verify_jwt = false
 [functions.vetatlas-personal-key]
 # This function validates the JWT against Supabase Auth before every vault operation.
 verify_jwt = false
+
+[functions.vetatlas-feedback]
+# Each inbox action validates the administrator JWT in the handler.
+verify_jwt = false
+
+[functions.vetatlas-feedback-submit]
+# No account required; only bounded, insert-only submissions are accepted.
+verify_jwt = false

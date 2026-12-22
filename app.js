@@ -33,6 +33,7 @@
       siteTitle: 'VetAtlas — Veterinary Disease Guide',
       navDirectory: 'Disease directory',
       askAI: 'Ask AI',
+      feedbackInbox: 'Disease feedback', feedbackUnavailable: 'Feedback is temporarily unavailable.',
       navAI: 'AI Assistant', aiSettings: 'AI Settings', aiUnavailable: 'The AI assistant is currently unavailable.',
       skipLink: 'Skip to content',
       eduStrip: 'For education only. Consult a licensed veterinarian.',
@@ -220,6 +221,7 @@
       siteTitle: 'VetAtlas — ڕێنمایی نەخۆشییەکانی سەگ، پشیلە، مانگا و مەڕ',
       navDirectory: 'فەرهەنگی نەخۆشییەکان',
       askAI: 'لە AI بپرسە',
+      feedbackInbox: 'ڕاپۆرتەکانی نەخۆشی', feedbackUnavailable: 'بەشی ڕاپۆرت ئێستا بەردەست نییە.',
       navAI: 'یاریدەدەری ژیری دەستکرد', aiSettings: 'ڕێکخستنەکانی ژیری دەستکرد', aiUnavailable: 'یاریدەدەر ئێستا بەردەست نییە.',
       skipLink: 'بازدان بۆ ناوەڕۆک',
       eduStrip: 'تەنها بۆ فێربوون. پرسیار لە ڤێتەرینەرێکی مۆڵەتدار بکە.',
@@ -398,6 +400,7 @@
       siteTitle: 'VetAtlas — دليل أمراض الكلاب والقطط والأبقار والأغنام',
       navDirectory: 'دليل الأمراض',
       askAI: 'اسأل الذكاء الاصطناعي',
+      feedbackInbox: 'بلاغات الأمراض', feedbackUnavailable: 'البلاغات غير متاحة مؤقتًا.',
       navAI: 'مساعد الذكاء الاصطناعي', aiSettings: 'إعدادات الذكاء الاصطناعي', aiUnavailable: 'المساعد غير متاح حاليًا.',
       skipLink: 'تخطَّ إلى المحتوى',
       eduStrip: 'للتعليم فقط. استشر طبيباً بيطرياً مرخّصاً.',
@@ -1300,7 +1303,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
   }
 
   /* ---------- Routing ---------- */
-  function isAdminView(view) { return ['add', 'edit', 'account', 'ai-settings'].includes(view); }
+  function isAdminView(view) { return ['add', 'edit', 'account', 'ai-settings', 'feedback'].includes(view); }
 
   function diseasePath(disease, view = 'disease') {
     return `#/${view}/${encodeURIComponent(disease.animal)}/${encodeURIComponent(disease.id)}`;
@@ -1325,6 +1328,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     if (segments[0] === 'checker') return { view: 'checker', params };
     if (segments[0] === 'assistant') return { view: 'assistant', params };
     if (segments[0] === 'ai-settings') return { view: 'ai-settings', params };
+    if (segments[0] === 'feedback') return { view: 'feedback', params };
     if (segments[0] === 'add') return { view: 'add', params };
     if (segments[0] === 'account') return { view: 'account', params };
     if (segments[0] === 'edit' && segments.length >= 3) {
@@ -1366,8 +1370,12 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       case 'home': renderHome(main); break;
       case 'list': renderListPage(main, route.animal); break;
       case 'detail':
-        if (route.disease) renderDetailPage(main, route.disease);
-        else renderNotFound(main);
+        if (route.disease) {
+          renderDetailPage(main, route.disease);
+          cleanupView = mountFeedback(main.querySelector('[data-disease-feedback]'), 'mountReport', {
+            lang: state.lang, diseaseId: route.disease.id, animal: route.disease.animal
+          });
+        } else renderNotFound(main);
         break;
       case 'compare': renderComparePage(main, route.params); break;
       case 'checker': renderCheckerPage(main, route.params); break;
@@ -1381,7 +1389,11 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
         if (route.disease) renderEditPage(main, route.disease);
         else renderNotFound(main);
         break;
-      case 'account': renderAccountPage(main); break;
+      case 'account':
+        renderAccountPage(main);
+        if (AUTH.user) cleanupView = mountFeedback(main.querySelector('[data-feedback-unread]'), 'mountUnread', { lang: state.lang });
+        break;
+      case 'feedback': cleanupView = renderFeedbackPage(main); break;
       default: renderNotFound(main);
     }
 
@@ -1409,6 +1421,33 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
         }
       });
     }
+  }
+
+  function mountFeedback(host, method, options) {
+    if (!host) return;
+    let cancelled = false;
+    let dispose;
+    Promise.all([import('./feedback.js?v=20261222-guest-feedback'), cloudConnection]).then(([module]) => {
+      if (!cancelled && host.isConnected) dispose = module[method](host, options);
+    }).catch(() => {
+      if (!cancelled && host.isConnected && method !== 'mountUnread') host.textContent = t('feedbackUnavailable');
+    });
+    return () => { cancelled = true; dispose?.(); };
+  }
+
+  function renderFeedbackPage(main) {
+    if (!AUTH.user) return renderLoginPage(main, '#/feedback');
+    document.title = t('feedbackInbox') + ' — VetAtlas';
+    const container = document.createElement('div');
+    container.className = 'container inner-page';
+    const heading = document.createElement('h1');
+    heading.textContent = t('feedbackInbox');
+    const content = document.createElement('div');
+    content.className = 'detail-card';
+    container.append(heading, content);
+    main.replaceChildren(container);
+    const records = state.data.diseases.map(item => [item.animal + '/' + item.id, localizedName(item)]);
+    return mountFeedback(content, 'mountInbox', { lang: state.lang, names: Object.fromEntries(records) });
   }
 
   function renderAiRoute(main, admin, params = null) {
@@ -2233,6 +2272,7 @@ function renderDetailPage(main, d) {
             ${icon('info')} <span>${esc(t('languageContentNote'))}</span>
           </div>` : ''}
 
+          <div data-disease-feedback></div>
           <p class="print-disclaimer" lang="en" dir="ltr">For education only. Consult a licensed veterinarian. — VetAtlas</p>
         </div>
 
@@ -2941,6 +2981,7 @@ function renderAccountPage(main) {
         <div class="add-actions">
           <a class="btn btn--primary" href="#/add">${icon('plus')} ${esc(t('navAdd'))}</a>
           <a class="btn btn--secondary" href="#/ai-settings">${icon('pulse')} ${esc(t('aiSettings'))}</a>
+          <a class="btn btn--secondary" href="#/feedback">${icon('alert')} ${esc(t('feedbackInbox'))} <span data-feedback-unread class="pill" aria-live="polite" hidden></span></a>
           <button class="btn btn--ghost" type="button" id="logout">${icon('logout')} ${esc(t('loginSignOut'))}</button>
         </div>
       </div>
@@ -3341,7 +3382,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     try {
       button.disabled = true;
       const id = payload.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      if (!id || ['all', 'disease', 'compare', 'checker', 'assistant', 'ai-settings', 'add', 'account', 'edit'].includes(id)) throw new Error('Enter a different animal name.');
+      if (!id || ['all', 'disease', 'compare', 'checker', 'assistant', 'ai-settings', 'add', 'account', 'feedback', 'edit'].includes(id)) throw new Error('Enter a different animal name.');
       const animal = { id, en: payload.en, ku: payload.ku, ar: payload.ar };
       if (state.data.animals.some(item => item.id === id)) throw new Error('That animal already exists.');
       await writeCatalogRow({ id: 'animal:' + id, animal: id, data: { ...payload, kind: 'animal' } }, 'insert');
