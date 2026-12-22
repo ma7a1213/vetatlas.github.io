@@ -294,6 +294,28 @@ const providerModels = {
   openrouter: [['openrouter/auto', 'Auto Router']]
 };
 const customModel = '__custom_model__';
+// Keep credentials only in this document's memory across VetAtlas routes.
+// Do not use sessionStorage, localStorage, history, URLs, or the shared key.
+let personalConnection = null;
+let discardVisibleKey;
+function discardPersonalConnection() {
+  personalConnection = null;
+  discardVisibleKey?.();
+}
+window.addEventListener('pagehide', discardPersonalConnection);
+let currentAccount;
+services.vetSupabase?.auth.onAuthStateChange?.((event, session) => {
+  const account = session?.user?.id ?? null;
+  if (event === 'SIGNED_OUT' || (currentAccount !== undefined && currentAccount !== account)) {
+    discardPersonalConnection();
+  }
+  currentAccount = account;
+});
+const personalConnectionCopy = {
+  en: ['Forget API key', 'Your API key stays in this tab while you browse VetAtlas. It clears when you reload, leave the site, or sign out. The selected provider bills your account.'],
+  ku: ['کلیلی API بسڕەوە', 'کلیلەکەت لە هەمان تاب دەمێنێتەوە کاتێک لە VetAtlas دەگەڕێیت. بە نوێکردنەوە، دەرچوون لە سایت یان دەرچوون لە ئەکاونت دەسڕێتەوە. تێچوو لەسەر ئەکاونتی خۆتە.'],
+  ar: ['مسح مفتاح API', 'يبقى مفتاحك في علامة التبويب هذه أثناء تصفّح VetAtlas. يُمسح عند إعادة التحميل أو مغادرة الموقع أو تسجيل الخروج. يحاسبك المزوّد المحدد على حسابك.']
+};
 
 export function assistant(container, lang, topic = null) {
   const t = key => translate(lang, key);
@@ -359,11 +381,13 @@ export function assistant(container, lang, topic = null) {
   key.spellcheck = false;
   key.maxLength = 4096;
   key.dir = 'ltr';
+  const [forgetLabel, personalPrivacy] = personalConnectionCopy[lang] || personalConnectionCopy.en;
+  const forget = button(forgetLabel, 'ghost');
   const personalFields = element('fieldset', 'ai-settings__fields');
   const personalGrid = element('div', 'ai-settings__grid');
   personalGrid.append(labelled(t('provider'), provider), labelled(t('chooseModel'), model), modelIdField, endpointField,
     labelled(t('personalKey'), key));
-  personalFields.append(personalGrid, element('p', 'field-hint', t('personalPrivacy')));
+  personalFields.append(personalGrid, element('p', 'field-hint', personalPrivacy), forget);
   personalFields.hidden = true;
   const connection = element('details', 'ai-connection');
   connection.append(element('summary', '', t('connection')), modeField, personalFields);
@@ -423,6 +447,7 @@ export function assistant(container, lang, topic = null) {
     modelId.disabled = !own || modelIdField.hidden;
     modelId.required = !modelId.disabled;
     key.required = own;
+    forget.disabled = !key.value && !personalConnection;
     endpointField.hidden = provider.value !== 'custom';
     endpoint.required = own && !endpointField.hidden;
     attach.hidden = !(own ? provider.value !== 'deepseek' : sharedImages);
@@ -451,7 +476,24 @@ export function assistant(container, lang, topic = null) {
     photoActions.hidden = true;
     setControls();
   }
+  function savePersonalConnection() {
+    if (!usePersonal()) return;
+    const value = key.value.trim();
+    personalConnection = value ? {
+      provider: provider.value, model: model.value, modelId: modelId.value.trim(),
+      endpoint: endpoint.value.trim(), key: value
+    } : null;
+  }
+  const clearVisibleKey = () => {
+    key.value = '';
+    conversation = [];
+    request?.abort();
+    setControls();
+  };
+  discardVisibleKey = clearVisibleKey;
+  forget.addEventListener('click', discardPersonalConnection);
   mode.addEventListener('change', () => {
+    personalConnection = null;
     key.value = '';
     conversation = [];
     status.textContent = '';
@@ -459,15 +501,23 @@ export function assistant(container, lang, topic = null) {
     resetPhoto();
   });
   provider.addEventListener('change', () => {
+    personalConnection = null;
     key.value = '';
     updateModels();
     resetPhoto();
   });
-  endpoint.addEventListener('change', () => { key.value = ''; setControls(); });
-  personalFields.addEventListener('input', () => {
+  endpoint.addEventListener('change', () => { personalConnection = null; key.value = ''; setControls(); });
+  personalFields.addEventListener('input', event => {
     conversation = [];
+    if (event.target === provider || event.target === endpoint) {
+      personalConnection = null;
+      key.value = '';
+    } else {
+      savePersonalConnection();
+    }
     setControls();
   });
+  model.addEventListener('change', () => { savePersonalConnection(); setControls(); });
   file.addEventListener('change', async () => {
     const selected = file.files?.[0];
     if (!selected) { resetPhoto(); return; }
@@ -629,6 +679,20 @@ export function assistant(container, lang, topic = null) {
       mode.value = 'personal';
       connection.open = true;
     }
+    if (personal && personalConnection && Array.from(provider.options).some(option => option.value === personalConnection.provider)) {
+      const previous = personalConnection;
+      mode.value = 'personal';
+      provider.value = previous.provider;
+      updateModels();
+      if (Array.from(model.options).some(option => option.value === previous.model)) {
+        model.value = previous.model;
+        modelId.value = previous.modelId;
+        endpoint.value = previous.endpoint;
+        key.value = previous.key;
+      } else {
+        personalConnection = null;
+      }
+    }
     status.textContent = shared ? '' : t(personal ? 'personalOnly' : 'disabled');
     setControls();
   }).catch(() => {
@@ -636,6 +700,7 @@ export function assistant(container, lang, topic = null) {
   });
   return () => {
     key.value = '';
+    if (discardVisibleKey === clearVisibleKey) discardVisibleKey = undefined;
     view.abort();
     request?.abort();
     verify?.remove();
