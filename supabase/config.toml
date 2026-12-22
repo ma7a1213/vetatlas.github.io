@@ -4,3 +4,7 @@ project_id = "vetatlas"
 [functions.vetatlas-ai]
 # Public status and Turnstile chat share this route with separately verified administrator actions.
 verify_jwt = false
+
+[functions.vetatlas-personal-key]
+# This function validates the JWT against Supabase Auth before every vault operation.
+verify_jwt = false

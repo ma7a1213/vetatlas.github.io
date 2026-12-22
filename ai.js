@@ -81,20 +81,22 @@ function preparePage(container, t, type) {
   container.querySelector('[data-ai-loading]')?.remove();
 }
 
-async function api(body, signal, admin = false) {
+async function api(body, signal, admin = false, vaultAccount = null) {
   const config = services.SUPABASE_CONFIG;
   if (!config?.url || !config.anonKey) throw new Error('setup');
   const url = new URL(config.url);
   if (url.protocol !== 'https:' || url.href !== url.origin + '/') throw new Error('setup');
   const headers = { apikey: config.anonKey };
-  if (admin) {
-    const session = await services.vetSupabase?.auth.getSession();
-    const access = session?.data?.session?.access_token;
+  if (admin || vaultAccount) {
+    const result = await services.vetSupabase?.auth.getSession();
+    const session = result?.data?.session;
+    if (vaultAccount && session?.user?.id !== vaultAccount) throw new Error('sign_in');
+    const access = session?.access_token;
     if (!access) throw new Error('sign_in');
     headers.Authorization = 'Bearer ' + access;
   }
   if (body) headers['Content-Type'] = 'application/json';
-  const response = await fetch(url.origin + '/functions/v1/vetatlas-ai', {
+  const response = await fetch(url.origin + (vaultAccount ? '/functions/v1/vetatlas-personal-key' : '/functions/v1/vetatlas-ai'), {
     method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store', credentials: 'omit', redirect: 'error',
     signal: AbortSignal.any([signal, AbortSignal.timeout(35000)])
@@ -304,17 +306,53 @@ function discardPersonalConnection() {
 }
 window.addEventListener('pagehide', discardPersonalConnection);
 let currentAccount;
-services.vetSupabase?.auth.onAuthStateChange?.((event, session) => {
-  const account = session?.user?.id ?? null;
-  if (event === 'SIGNED_OUT' || (currentAccount !== undefined && currentAccount !== account)) {
+let refreshVisibleAccount;
+services.vetSupabase?.auth.onAuthStateChange?.((event, authSession) => {
+  const account = authSession?.user?.id ?? null;
+  const changed = currentAccount !== account || event === 'SIGNED_OUT';
+  if (event === 'SIGNED_OUT' || (currentAccount !== undefined && changed)) {
+    history = [];
+    session.remove(historyKey);
     discardPersonalConnection();
   }
   currentAccount = account;
+  // Do not call Supabase Auth methods synchronously from its event callback.
+  if (changed) setTimeout(() => refreshVisibleAccount?.(), 0);
 });
 const personalConnectionCopy = {
   en: ['Forget API key', 'Your API key stays in this tab while you browse VetAtlas. It clears when you reload, leave the site, or sign out. The selected provider bills your account.'],
   ku: ['کلیلی API بسڕەوە', 'کلیلەکەت لە هەمان تاب دەمێنێتەوە کاتێک لە VetAtlas دەگەڕێیت. بە نوێکردنەوە، دەرچوون لە سایت یان دەرچوون لە ئەکاونت دەسڕێتەوە. تێچوو لەسەر ئەکاونتی خۆتە.'],
   ar: ['مسح مفتاح API', 'يبقى مفتاحك في علامة التبويب هذه أثناء تصفّح VetAtlas. يُمسح عند إعادة التحميل أو مغادرة الموقع أو تسجيل الخروج. يحاسبك المزوّد المحدد على حسابك.']
+};
+
+const vaultCopy = {
+  en: {
+    account: 'AI account (existing users)', email: 'Account email', password: 'Account password',
+    signIn: 'Sign in to save your key', signOut: 'Sign out of AI account',
+    signError: 'Sign-in failed. Check the email and password for your existing account.',
+    choice: 'My saved Gemini key', save: 'Save Gemini key to my account', forget: 'Remove saved key',
+    saved: 'Your saved key is private to this account.', missing: 'No Gemini key is saved to this account yet.',
+    hint: 'Paste your own Gemini API key here, not in the chat. It is saved encrypted and never shown back to the browser.',
+    unavailable: 'Account key storage is unavailable. You can still use your key in this tab.'
+  },
+  ku: {
+    account: 'هەژماری AI (بەکارهێنەرانی ئێستا)', email: 'ئیمەیڵی هەژمار', password: 'تێپەڕەوشەی هەژمار',
+    signIn: 'بچۆ ژوورەوە بۆ خەزنکردنی کلیلەکەت', signOut: 'لە هەژماری AI بچۆ دەرەوە',
+    signError: 'چوونەژوورەوە سەرکەوتوو نەبوو. ئیمەیڵ و تێپەڕەوشەی هەژمارەکەت بپشکنە.',
+    choice: 'کلیلی Gemini خەزنکراوی من', save: 'کلیلی Gemini لە هەژمارەکەم خەزن بکە', forget: 'کلیلی خەزنکراو بسڕەوە',
+    saved: 'کلیلە خەزنکراوەکەت تەنها بۆ ئەم هەژمارەیە.', missing: 'هێشتا کلیلی Gemini لە ئەم هەژمارەیە خەزن نەکراوە.',
+    hint: 'کلیلی Gemini ـی خۆت لێرە دابنێ، نە لە چات. بە شێوەی کۆدکراو خەزن دەکرێت و ناگەڕێتەوە بۆ وێبگەڕ.',
+    unavailable: 'خەزنی کلیلی هەژمار بەردەست نییە. هێشتا دەتوانیت لەم تابە کلیلی خۆت بەکاربهێنیت.'
+  },
+  ar: {
+    account: 'حساب المساعد (للمستخدمين الحاليين)', email: 'البريد الإلكتروني للحساب', password: 'كلمة مرور الحساب',
+    signIn: 'سجّل الدخول لحفظ مفتاحك', signOut: 'تسجيل الخروج من حساب المساعد',
+    signError: 'تعذّر تسجيل الدخول. تحقّق من بريد حسابك الحالي وكلمة مروره.',
+    choice: 'مفتاح Gemini المحفوظ لحسابي', save: 'احفظ مفتاح Gemini في حسابي', forget: 'احذف المفتاح المحفوظ',
+    saved: 'مفتاحك المحفوظ خاص بهذا الحساب.', missing: 'لا يوجد مفتاح Gemini محفوظ لهذا الحساب بعد.',
+    hint: 'الصق مفتاح Gemini الخاص بك هنا، لا في المحادثة. يُحفظ مشفّراً ولا يعاد إلى المتصفح.',
+    unavailable: 'تخزين مفاتيح الحساب غير متاح. لا يزال بإمكانك استخدام مفتاحك في علامة التبويب هذه.'
+  }
 };
 
 export function assistant(container, lang, topic = null) {
@@ -329,8 +367,15 @@ export function assistant(container, lang, topic = null) {
   let sharedImages = false;
   let personal = false;
   let conversation = [];
+  const copy = vaultCopy[lang] || vaultCopy.en;
+  let vaultAccount = null;
+  let vaultReady = false;
+  let vaultSaved = false;
+  let vaultBusy = false;
+  let vaultSequence = 0;
   const usePersonal = () => personal && mode.value === 'personal';
-  const available = () => shared || personal;
+  const useVault = () => vaultReady && mode.value === 'vault';
+  const available = () => shared || personal || vaultReady;
   preparePage(container, t, 'chat');
 
   const general = element('aside', 'info-callout ai-disclaimer');
@@ -355,7 +400,8 @@ export function assistant(container, lang, topic = null) {
   error.hidden = true;
   const form = element('form', 'ai-compose');
   form.autocomplete = 'off';
-  const mode = makeSelect([['shared', t('siteKeyMode')], ['personal', t('personalKeyMode')]]);
+  const mode = makeSelect([['shared', t('siteKeyMode')], ['personal', t('personalKeyMode')], ['vault', copy.choice]]);
+  mode.options[2].disabled = true;
   const modeField = labelled(t('keyMode'), mode);
   modeField.hidden = true;
   const provider = makeSelect(providerList);
@@ -389,8 +435,47 @@ export function assistant(container, lang, topic = null) {
     labelled(t('personalKey'), key));
   personalFields.append(personalGrid, element('p', 'field-hint', personalPrivacy), forget);
   personalFields.hidden = true;
+  const vaultFields = element('fieldset', 'ai-settings__fields');
+  const vaultGrid = element('div', 'ai-settings__grid');
+  const vaultModel = makeSelect(providerModels.gemini);
+  vaultModel.value = 'gemini-helium';
+  const vaultKey = fieldInput('password');
+  vaultKey.autocomplete = 'off';
+  vaultKey.spellcheck = false;
+  vaultKey.maxLength = 4096;
+  vaultKey.dir = 'ltr';
+  const vaultSave = button(copy.save, 'primary');
+  const vaultForget = button(copy.forget, 'ghost');
+  const vaultNote = element('p', 'field-hint');
+  vaultNote.setAttribute('role', 'status');
+  const vaultActions = element('div', 'ai-actions');
+  vaultActions.append(vaultSave, vaultForget);
+  vaultGrid.append(labelled(t('model'), vaultModel), labelled(t('personalKey'), vaultKey));
+  vaultFields.append(vaultGrid, element('p', 'field-hint', copy.hint), vaultNote, vaultActions);
+  vaultFields.hidden = true;
+
+  const account = element('details', 'ai-connection');
+  const accountForm = element('form', 'ai-settings__fields');
+  const accountGrid = element('div', 'ai-settings__grid');
+  const accountEmail = fieldInput('email');
+  accountEmail.autocomplete = 'username';
+  accountEmail.required = true;
+  const accountPassword = fieldInput('password');
+  accountPassword.autocomplete = 'current-password';
+  accountPassword.required = true;
+  const accountSubmit = button(copy.signIn, 'primary');
+  accountSubmit.type = 'submit';
+  const accountSignout = button(copy.signOut, 'ghost');
+  accountSignout.hidden = true;
+  const accountResult = element('p', 'field-hint');
+  accountResult.setAttribute('role', 'status');
+  accountGrid.append(labelled(copy.email, accountEmail), labelled(copy.password, accountPassword));
+  accountForm.append(accountGrid, accountSubmit);
+  account.append(element('summary', '', copy.account), accountForm, accountSignout, accountResult);
+  account.hidden = !services.vetSupabase?.auth.signInWithPassword;
+
   const connection = element('details', 'ai-connection');
-  connection.append(element('summary', '', t('connection')), modeField, personalFields);
+  connection.append(element('summary', '', t('connection')), modeField, personalFields, vaultFields);
   connection.hidden = true;
   const message = element('textarea', 'input ai-chat-input');
   message.setAttribute('aria-label', t('messageInput'));
@@ -433,12 +518,22 @@ export function assistant(container, lang, topic = null) {
   const gate = element('div', 'ai-verification');
   gate.setAttribute('aria-label', t('human'));
   form.append(connection, log, status, error, gate, file, photoActions, composer, toolbar);
-  panel.append(form, element('p', 'field-hint ai-privacy', t('privacy')));
+  panel.append(account, form, element('p', 'field-hint ai-privacy', t('privacy')));
   container.append(panel);
 
   function setControls() {
     const own = usePersonal();
-    const canSend = Boolean(own ? key.value.trim() && selectedModel() : shared);
+    const accountKey = useVault();
+    const canSend = Boolean(accountKey ? vaultSaved : own ? key.value.trim() && selectedModel() : shared);
+    mode.options[0].disabled = !shared;
+    mode.options[1].disabled = !personal;
+    mode.options[2].disabled = !vaultReady;
+    modeField.hidden = [shared, personal, vaultReady].filter(Boolean).length < 2;
+    connection.hidden = !(personal || vaultReady);
+    vaultFields.hidden = !accountKey;
+    vaultFields.disabled = !accountKey || Boolean(request) || vaultBusy;
+    vaultSave.disabled = !vaultKey.value.trim();
+    vaultForget.disabled = !vaultSaved;
     personalFields.hidden = !own;
     personalFields.disabled = !own || Boolean(request);
     mode.disabled = Boolean(request);
@@ -450,7 +545,7 @@ export function assistant(container, lang, topic = null) {
     forget.disabled = !key.value && !personalConnection;
     endpointField.hidden = provider.value !== 'custom';
     endpoint.required = own && !endpointField.hidden;
-    attach.hidden = !(own ? provider.value !== 'deepseek' : sharedImages);
+    attach.hidden = !(accountKey || (own ? provider.value !== 'deepseek' : sharedImages));
     attach.disabled = Boolean(request);
     send.hidden = Boolean(request);
     send.disabled = !canSend || Boolean(request) || busyPhoto || !message.value.trim();
@@ -486,13 +581,114 @@ export function assistant(container, lang, topic = null) {
   }
   const clearVisibleKey = () => {
     key.value = '';
+    vaultKey.value = '';
+    accountPassword.value = '';
     conversation = [];
     request?.abort();
+    redraw();
     setControls();
   };
   discardVisibleKey = clearVisibleKey;
   forget.addEventListener('click', discardPersonalConnection);
+  function fallbackMode() {
+    if (!available()) return;
+    if (mode.value === 'vault' && vaultReady || mode.value === 'personal' && personal || mode.value === 'shared' && shared) return;
+    mode.value = personal ? 'personal' : shared ? 'shared' : 'vault';
+  }
+  function showVault(data) {
+    vaultSaved = data?.saved === true;
+    if (Array.from(vaultModel.options).some(option => option.value === data?.model)) vaultModel.value = data.model;
+    vaultNote.textContent = vaultSaved ? copy.saved : copy.missing;
+  }
+  async function refreshAccount() {
+    const sequence = ++vaultSequence;
+    const id = currentAccount;
+    vaultAccount = id || null;
+    vaultReady = false;
+    vaultSaved = false;
+    vaultBusy = false;
+    vaultKey.value = '';
+    accountForm.hidden = Boolean(id);
+    accountSignout.hidden = !id;
+    accountResult.textContent = '';
+    fallbackMode();
+    setControls();
+    if (!id) return;
+    try {
+      const response = await api({ action: 'status' }, view.signal, false, id);
+      const data = await response.json();
+      if (view.signal.aborted || sequence !== vaultSequence || currentAccount !== id) return;
+      vaultReady = true;
+      showVault(data);
+      if (vaultSaved || !personal) mode.value = 'vault';
+      if (mode.value === 'vault' && !vaultSaved) connection.open = true;
+      if (useVault() || status.textContent === t('disabled')) status.textContent = '';
+    } catch {
+      if (!view.signal.aborted && sequence === vaultSequence && currentAccount === id) accountResult.textContent = copy.unavailable;
+    } finally {
+      if (!view.signal.aborted && sequence === vaultSequence) {
+        fallbackMode();
+        setControls();
+      }
+    }
+  }
+  refreshVisibleAccount = refreshAccount;
+  accountForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (accountSubmit.disabled) return;
+    accountSubmit.disabled = true;
+    accountResult.textContent = '';
+    try {
+      const attempt = services.vetSupabase.auth.signInWithPassword({
+        email: accountEmail.value.trim(), password: accountPassword.value
+      });
+      accountPassword.value = '';
+      if ((await attempt).error) throw new Error('sign_in');
+    } catch {
+      if (!view.signal.aborted) accountResult.textContent = copy.signError;
+    } finally {
+      accountPassword.value = '';
+      accountSubmit.disabled = false;
+    }
+  });
+  accountSignout.addEventListener('click', async () => {
+    accountSignout.disabled = true;
+    vaultKey.value = '';
+    try {
+      if ((await services.vetSupabase.auth.signOut({ scope: 'local' })).error) throw new Error('sign_in');
+    } catch {
+      if (!view.signal.aborted) accountResult.textContent = t('generalError');
+    } finally { accountSignout.disabled = false; }
+  });
+  async function mutateVault(action) {
+    const id = vaultAccount;
+    const sequence = vaultSequence;
+    const value = action === 'save' ? vaultKey.value.trim() : '';
+    if (!id || !useVault() || vaultBusy || request || (action === 'save' && !value)) return;
+    vaultBusy = true;
+    vaultKey.value = '';
+    setError('');
+    setControls();
+    try {
+      const payload = action === 'save' ? { action, model: vaultModel.value, key: value } : { action };
+      const response = await api(payload, view.signal, false, id);
+      payload.key = undefined;
+      const data = await response.json();
+      if (!view.signal.aborted && sequence === vaultSequence && currentAccount === id) {
+        conversation = [];
+        showVault(data);
+      }
+    } catch (cause) {
+      if (!view.signal.aborted && sequence === vaultSequence && currentAccount === id) setError(cause?.message);
+    } finally {
+      if (!view.signal.aborted && sequence === vaultSequence) { vaultBusy = false; setControls(); }
+    }
+  }
+  vaultKey.addEventListener('input', setControls);
+  vaultSave.addEventListener('click', () => mutateVault('save'));
+  vaultForget.addEventListener('click', () => mutateVault('forget'));
   mode.addEventListener('change', () => {
+    vaultKey.value = '';
     personalConnection = null;
     key.value = '';
     conversation = [];
@@ -580,7 +776,9 @@ export function assistant(container, lang, topic = null) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const own = usePersonal();
-    if (request || busyPhoto || (own ? !key.value.trim() || !selectedModel() : !verify)) return;
+    const accountKey = useVault();
+    const accountID = accountKey ? vaultAccount : null;
+    if (request || busyPhoto || (accountKey ? !vaultSaved || !accountID : own ? !key.value.trim() || !selectedModel() : !verify)) return;
     const question = message.value.trim();
     if (!question) {
       setError('bad_request');
@@ -588,7 +786,7 @@ export function assistant(container, lang, topic = null) {
       return;
     }
     const sendHadFocus = document.activeElement === send;
-    if (own) connection.open = false;
+    if (own || accountKey) connection.open = false;
     message.value = '';
     const active = new AbortController();
     let completed = false;
@@ -596,7 +794,7 @@ export function assistant(container, lang, topic = null) {
     setControls();
     if (sendHadFocus) message.focus({ preventScroll: true });
     setError('');
-    status.textContent = t(own ? 'working' : 'verifying');
+    status.textContent = t(own || accountKey ? 'working' : 'verifying');
     const payload = {
       action: own ? 'personal' : 'chat', language: lang, animal: topic?.animal || 'any', disease: topic?.id,
       turns: contextTurns(question, conversation), image: currentPhoto || undefined,
@@ -623,10 +821,10 @@ export function assistant(container, lang, topic = null) {
     }
     log.scrollTop = log.scrollHeight;
     try {
-      if (!own) payload.challenge = await verify.get(active.signal);
+      if (!own && !accountKey) payload.challenge = await verify.get(active.signal);
       if (active.signal.aborted) return;
       status.textContent = t('working');
-      const response = await api(payload, active.signal);
+      const response = await api(payload, active.signal, false, accountID);
       await readChat(response, item => {
         if (typeof item.delta === 'string') {
           answer.text += item.delta;
@@ -672,14 +870,9 @@ export function assistant(container, lang, topic = null) {
     if (shared) verify = verifier(gate, config.siteKey, lang);
     sharedImages = shared && config.images === true;
     if (config.personalCustom === true) provider.append(new Option(t('custom'), 'custom'));
-    connection.hidden = !personal;
-    modeField.hidden = !shared;
-    mode.options[0].disabled = !shared;
-    if (!shared && personal) {
-      mode.value = 'personal';
-      connection.open = true;
-    }
-    if (personal && personalConnection && Array.from(provider.options).some(option => option.value === personalConnection.provider)) {
+    fallbackMode();
+    if (!shared && personal && mode.value === 'personal') connection.open = true;
+    if (personal && personalConnection && mode.value !== 'vault' && Array.from(provider.options).some(option => option.value === personalConnection.provider)) {
       const previous = personalConnection;
       mode.value = 'personal';
       provider.value = previous.provider;
@@ -693,13 +886,17 @@ export function assistant(container, lang, topic = null) {
         personalConnection = null;
       }
     }
-    status.textContent = shared ? '' : t(personal ? 'personalOnly' : 'disabled');
+    status.textContent = shared || useVault() ? '' : t(personal ? 'personalOnly' : 'disabled');
     setControls();
   }).catch(() => {
-    if (!view.signal.aborted) status.textContent = t('disabled');
+    if (!view.signal.aborted && !available()) status.textContent = t('disabled');
   });
+  refreshAccount();
   return () => {
     key.value = '';
+    vaultKey.value = '';
+    accountPassword.value = '';
+    if (refreshVisibleAccount === refreshAccount) refreshVisibleAccount = undefined;
     if (discardVisibleKey === clearVisibleKey) discardVisibleKey = undefined;
     view.abort();
     request?.abort();

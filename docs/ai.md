@@ -44,3 +44,23 @@ Open **AI Assistant**, open **Connection settings**, choose your own API key if 
 Visitor keys are held in the open page and sent in the request body to the Edge Function. The function forwards the key only to the selected provider. VetAtlas does not store it in browser storage, the database, or application logs. Separate conversations are used when credentials or providers change. Requests in this mode use the visitor's provider account and have per-worker rate and concurrency limits. They do not use or unlock the shared site key.
 
 On the production VetAtlas Supabase project, visitor-key mode is enabled by default for `https://vetatlas.dpdns.org`. Set `AI_PERSONAL_KEYS=false` to disable this route, or set `AI_PERSONAL_KEYS=true` and `AI_ALLOWED_ORIGINS` explicitly in staging. Visitor keys work independently of the shared-key migration. For site-wide Gemini access, an administrator saves a key in **Account → AI Settings → Google Gemini → Save a new key** after the shared backend is configured.
+
+### Private Gemini key saved to an account
+
+In **AI Assistant → Connection settings**, sign in to an existing VetAtlas account
+if needed. Choose **Saved account key**, select a Gemini model, then enter and save
+a key directly in VetAtlas. Select **Remove saved key** to delete it. The provider
+bills that account's key. The key is not sent back to the browser, cannot be used
+by other accounts, and is not the shared assistant credential. Signed-out
+visitors can still use their own key in the current tab only. This feature does
+not enable public registration or change the administrator login or permissions.
+
+Infrastructure: apply the personal-key vault migration and deploy
+`vetatlas-personal-key` before publishing the browser files. The Edge Function
+checks each bearer token with Supabase Auth before invoking the service-role-only
+Vault bridge. Public and ordinary authenticated database roles have no direct
+access to the storage or bridge. Run `node --test tests/vetatlas-personal-key.test.mjs`
+for account separation, credential redaction, and the emergency path. For a UI
+rollback, revert the corresponding browser changes while retaining users' saved
+credentials; do not delete the database schema or Vault entries as part of a
+frontend rollback.

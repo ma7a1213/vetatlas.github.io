@@ -1435,7 +1435,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       id: disease.id, animal: disease.animal, name: localizedName(disease),
       species: tr(animalMeta(disease.animal)), href: diseasePath(disease)
     } : null;
-    import('./ai.js').then(ai => {
+    import('./ai.js?v=20261222-personal-key').then(ai => {
       if (!disposed) cleanup = admin ? ai.admin(container, lang) : ai.assistant(container, lang, topic);
     }).catch(() => {
       if (!disposed) status.textContent = t('aiUnavailable');
