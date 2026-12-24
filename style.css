@@ -340,7 +340,7 @@ ul, ol { padding-inline-start: 1.25rem; }
   padding: 0 1.1rem 0 .05rem;
   cursor: pointer;
   max-width: 100px;
-  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-image:none;
   background-position: calc(100% - 8px) 52%, calc(100% - 3px) 52%;
   background-size: 5px 5px;
   background-repeat: no-repeat;
@@ -557,7 +557,7 @@ ul, ol { padding-inline-start: 1.25rem; }
 .select {
   appearance: none;
   padding-inline-end: 2.4rem;
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+  background-image:none;
   background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
@@ -668,7 +668,7 @@ ul, ol { padding-inline-start: 1.25rem; }
   width: 670px;
   height: 670px;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--green-200) 55%, transparent), transparent 68%);
+  background: transparent;
 }
 .home-hero::after {
   content: "";
@@ -679,7 +679,7 @@ ul, ol { padding-inline-start: 1.25rem; }
   width: 450px;
   height: 450px;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--gold-soft) 75%, transparent), transparent 64%);
+  background: transparent;
   opacity: .7;
 }
 .hero-grid {
@@ -851,12 +851,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   inset-block-end: -2px;
   inset-inline: 0;
   height: 36%;
-  background:
-    radial-gradient(ellipse at 8% 100%, var(--lime) 0 12%, transparent 12.5%),
-    radial-gradient(ellipse at 22% 100%, #4d906f 0 20%, transparent 20.5%),
-    radial-gradient(ellipse at 45% 100%, #2e7257 0 16%, transparent 16.5%),
-    radial-gradient(ellipse at 70% 100%, #5a9b78 0 24%, transparent 24.5%),
-    radial-gradient(ellipse at 92% 100%, #1b543f 0 14%, transparent 14.5%);
+  background: transparent;
   opacity: .8;
 }
 .hero-art__cow {
@@ -1245,7 +1240,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   border-radius: 8px;
   background: var(--surface);
   padding-inline: .55rem 1.8rem;
-  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-image:none;
   background-position: calc(100% - 12px) 52%, calc(100% - 7px) 52%;
   background-size: 5px 5px;
   background-repeat: no-repeat;
@@ -2523,14 +2518,9 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
 }
 [dir="rtl"] .hero-copy h1 { letter-spacing:0;line-height:1.35; }
 .hero-copy .lede { font-size:clamp(1rem,2vw,1.45rem);margin-block-end:1.5rem;line-height:1.45;max-width:100%; }
-.hero-art { display:block;position:absolute;z-index:-1;inset-block:0;inset-inline-end:0;width:50%;border-radius:0;overflow:hidden;background:
-  linear-gradient(to right,var(--hero-bg) 0%,transparent 55%),
-  url('images/redesign/hero-light.webp') center right/cover no-repeat,var(--hero-image-bg); }
+.hero-art { display:block;position:absolute;z-index:-1;inset-block:0;inset-inline-end:0;width:50%;border-radius:0;overflow:hidden;background:var(--hero-bg); }
 [dir="rtl"] .hero-art { transform:scaleX(-1); }
-[data-theme="dark"] .hero-art { background:
-  linear-gradient(to right,var(--hero-bg) 0%,transparent 60%),
-  linear-gradient(#06171b4d,#042f3590),
-  url('images/redesign/hero.webp') center right/cover no-repeat,var(--hero-image-bg);
+[data-theme="dark"] .hero-art { background:var(--hero-bg);
   background-blend-mode:normal,multiply,normal; }
 .hero-search { max-width:715px;z-index:20; }
 .hero-search .input { min-height:62px;padding-inline:3.1rem 7rem;border-radius:12px;background:var(--surface-raised);box-shadow:var(--shadow-sm);font-size:1.05rem; }
@@ -2777,8 +2767,8 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
 [dir="rtl"] .hero-art { border-radius:0 20px 20px 0; }
 .home-hero .hero-copy h1 { font-size:clamp(1.85rem,4.2vw,3rem); }
 .atlas-list-hero { position:relative;isolation:isolate;overflow:hidden;max-width:none;min-height:150px;padding:clamp(1.05rem,3vw,1.65rem);border:1px solid var(--border);border-radius:16px;background:var(--surface-tinted);margin-block-end:.8rem; }
-.atlas-list-hero__image { position:absolute;z-index:-1;inset:0 0 0 55%;opacity:.8;background-position:center 28%;background-repeat:no-repeat;background-size:cover;mask-image:linear-gradient(to right,transparent 0%,black 48%); }
-[dir="rtl"] .atlas-list-hero__image { inset:0 55% 0 0;mask-image:linear-gradient(to left,transparent 0%,black 48%); }
+.atlas-list-hero__image { position:absolute;z-index:-1;inset:0 0 0 55%;opacity:.8;background-position:center 28%;background-repeat:no-repeat;background-size:cover;mask-image:none; }
+[dir="rtl"] .atlas-list-hero__image { inset:0 55% 0 0;mask-image:none; }
 .atlas-list-hero[data-species="dog"] .atlas-list-hero__image { background-image:url('images/redesign/dog.webp'); }
 .atlas-list-hero[data-species="cat"] .atlas-list-hero__image { background-image:url('images/redesign/cat.webp'); }
 .atlas-list-hero[data-species="cattle"] .atlas-list-hero__image { background-image:url('images/redesign/cattle.webp'); }
@@ -2915,4 +2905,246 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
   .animal-card[data-species="poultry"]:last-child .animal-card__photo { grid-column:1; grid-row:1; aspect-ratio:1.45; height:100%; }
   .atlas-species-switch { gap:.22rem;padding:.25rem; }
   .atlas-species-tab { padding-inline:.15rem; }
+}
+
+/* Field Journal — editorial, shadcn-inspired token and component system.
+   Solid paper surfaces, high contrast, no decorative gradients, no extra fonts or dependencies. */
+:root {
+  --bg:#faf7ef; --bg-soft:#f0ebdf; --surface:#fffdf8; --surface-raised:#fffdf8; --surface-tinted:#f2eee3;
+  --ink:#19271d; --ink-soft:#354337; --muted:#566254; --line:#d5d5c7; --line-strong:#9fae99;
+  --green-950:#152c1a; --green-900:#244127; --green-850:#29482c; --green-800:#2f5032;
+  --green-700:#31552e; --green-600:#4b7045; --green-500:#608451; --green-200:#cbd6bd; --green-100:#e3e9d9; --green-50:#edf1e6;
+  --lime:#d1dfbb; --action:#264b28; --action-text:#fff; --action-hover:#1b3920; --hero-bg:var(--bg); --tile-photo-bg:var(--bg-soft);
+  --shadow-sm:0 1px 2px #19271d0b; --shadow-md:0 4px 12px #19271d14; --shadow-lg:0 12px 28px #19271d20;
+  --font-display:Georgia,"Iowan Old Style","Palatino Linotype","Noto Naskh Arabic",serif;
+  --radius-xs:4px; --radius-sm:7px; --radius:9px; --radius-lg:12px; --radius-xl:14px;
+  --container:1440px; --header-height:72px;
+  --background:var(--bg); --foreground:var(--ink); --card:var(--surface); --card-foreground:var(--ink);
+  --popover:var(--surface-raised); --popover-foreground:var(--ink); --primary:var(--action); --primary-foreground:var(--action-text);
+  --secondary:var(--surface-tinted); --secondary-foreground:var(--ink); --muted-foreground:var(--muted);
+  --accent:var(--green-50); --accent-foreground:var(--green-700); --border:var(--line); --input:var(--line-strong); --ring:var(--green-700);
+}
+[data-theme="dark"] {
+  --bg:#121a14; --bg-soft:#1c271e; --surface:#1b281e; --surface-raised:#233226; --surface-tinted:#263629;
+  --ink:#f1f0df; --ink-soft:#d5daca; --muted:#b1bcaa; --line:#3c4c3e; --line-strong:#637966;
+  --green-950:#142a19; --green-900:#2d5233; --green-850:#3b5e40; --green-800:#c1d6b4;
+  --green-700:#b7d5a5; --green-600:#aacd95; --green-500:#97bc84; --green-200:#3d5a3f; --green-100:#344937; --green-50:#293c2c;
+  --lime:#d4e6b9; --action:#c1d7ab; --action-text:#192b1c; --action-hover:#d6e7c7; --tile-photo-bg:#29352c;
+  --shadow-sm:0 1px 2px #0003; --shadow-md:0 4px 12px #0003; --shadow-lg:0 12px 28px #0006;
+}
+@media screen {
+  body { background:var(--bg);font-size:15px;line-height:1.55; }
+  h1,h2 { font-family:var(--font-display);font-weight:700;letter-spacing:-.035em; }
+  h3,h4 { letter-spacing:-.012em; }
+  html[dir="rtl"] :is(h1,h2,h3,h4) { letter-spacing:normal; line-height:1.4; }
+  .site-header { background:var(--bg);border-bottom:1px solid var(--line-strong);box-shadow:none;backdrop-filter:none; }
+  .edu-strip { background:var(--bg-soft);border-bottom:1px solid var(--line); }
+  .header-bar { min-height:var(--header-height);gap:.65rem; }
+  .brand { gap:.45rem;min-width:0; }
+  .brand__mark { color:var(--green-700);width:42px;height:42px;border:1px solid var(--line);border-radius:6px; }
+  .brand__name { font-family:var(--font-display);font-size:clamp(1.5rem,2.6vw,2.25rem);letter-spacing:-.065em;line-height:1; }
+  .brand__tagline { display:block;color:var(--muted);font-family:var(--font-display);font-size:.68rem;font-style:italic;letter-spacing:0;line-height:1.1;margin-top:.22rem; }
+  .header-tools { gap:.35rem; }
+  .language-picker,.theme-toggle,.menu-toggle { box-shadow:none;border-color:var(--line);border-radius:7px; }
+  .btn { box-shadow:none; border-radius:7px; }
+  .btn--primary { background:var(--primary);color:var(--primary-foreground); }
+  .btn--secondary,.btn--ghost { border-color:var(--border); }
+  .input,.select,.textarea { background-color:var(--surface);border-color:var(--line-strong);box-shadow:none; }
+  .select { appearance:auto;background-image:none!important;padding-inline-end:.6rem; }
+  .site-footer { background:var(--bg-soft);color:var(--ink);border-top:1px solid var(--line-strong);margin-top:1.75rem; }
+  [data-theme="dark"] .site-footer { background:var(--bg-soft); }
+  .site-footer .brand__name,.site-footer .brand__mark,.site-footer a,.site-footer p { color:var(--ink); }
+  .site-footer .footer-disclaimer { background:var(--surface);border:1px solid var(--line); }
+  .site-footer .footer-disclaimer h2 { color:var(--ink); }
+  .home-banner::before,.home-banner::after,.home-hero::before,.home-hero::after,.hero-art__grass { display:none!important; }
+  .journal-home { padding-top:0; }
+  .journal-cover { display:grid;grid-template-areas:"intro species" "search search";grid-template-columns:minmax(265px,0.95fr) minmax(0,2.5fr);gap:0; align-items:stretch; margin-top:0;border-bottom:1px solid var(--line); }
+  .journal-intro { grid-area:intro;min-width:0;padding:clamp(1.4rem,3.4vw,3.2rem) clamp(1rem,2.8vw,2.6rem) 1.8rem 0; align-self:center; }
+  html[dir="rtl"] .journal-intro { padding:clamp(1.4rem,3.4vw,3.2rem) 0 1.8rem clamp(1rem,2.8vw,2.6rem); }
+  .journal-intro .eyebrow { font-size:.8rem;letter-spacing:.18em;margin-bottom:1rem;color:var(--green-700); }
+  .journal-intro h1 { font-size:clamp(2.25rem,3.6vw,4.35rem);line-height:1.03;margin:0 0 1rem;overflow-wrap:normal; }
+  .journal-deck { font-family:var(--font-display);font-size:clamp(1.05rem,1.45vw,1.35rem);font-style:italic;line-height:1.4;color:var(--ink-soft);margin-bottom:1rem; }
+  html[dir="rtl"] .journal-deck { font-style:normal; }
+  .journal-promise { font-size:.74rem;line-height:1.45;letter-spacing:.08em;font-weight:700;text-transform:uppercase;border-inline-start:2px solid var(--green-600);padding-inline-start:.75rem;margin:0;color:var(--ink-soft);max-width:29ch; }
+  html[dir="rtl"] .journal-promise {letter-spacing:0;}
+  .journal-species { grid-area:species;min-width:0;padding:0; }
+  .journal-species-heading { display:none; }
+  .journal-species-grid { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;min-height:clamp(265px,28vw,425px); }
+  .journal-species-grid .animal-card { position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;min-height:100%;padding:0;border:0;border-radius:0;background:#243d27;color:white;overflow:hidden;box-shadow:none; text-decoration:none;outline-offset:-3px;isolation:isolate; }
+  .journal-species-grid .animal-card__photo { position:absolute;inset:0;display:block;width:100%;height:100%;aspect-ratio:auto;z-index:-1;background-size:cover;background-position:center; }
+  .journal-species-grid .animal-card__copy { padding:1.1rem .8rem .3rem;width:100%;align-self:stretch;background:#18351fdf;min-height:85px; }
+  .journal-species-grid .animal-card h3 { font:700 clamp(1.15rem,2.1vw,2.1rem)/1.13 var(--font-display);color:#fff;letter-spacing:-.035em;margin:0; }
+  .journal-species-grid .animal-card p { font-size:.78rem;color:#f4f4e7;line-height:1.4;margin:.35rem 0 .15rem;opacity:1; }
+  .journal-species-grid .animal-card__cta { display:none; }
+  .journal-species-grid .animal-card:hover,.journal-species-grid .animal-card:focus-visible { outline:3px solid var(--green-600);outline-offset:-3px; }
+  .journal-species-grid .animal-card:hover .animal-card__copy { background:#234d2b; }
+  .journal-search { grid-area:search;min-width:0;padding:1rem 0 .8rem;position:relative;z-index:12; }
+  .journal-search .hero-search { width:min(100%,850px);max-width:none;margin-inline:auto; }
+  .journal-search .hero-search .input { min-height:58px;border-radius:8px;padding-inline:3rem 8.5rem;box-shadow:0 1px 2px #19271d0b; }
+  .journal-search .hero-search__submit { width:auto;min-width:80px;padding-inline:1.2rem;height:44px;min-height:44px;font-weight:700; }
+  .journal-search .clear-search { inset-inline-end:6rem; }
+  .journal-quick { display:flex;justify-content:center;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.5rem 0 0; }
+  .journal-quick .quick-tag { min-height:32px; }
+  .journal-tools-section { padding:1rem 0 1.4rem;border-bottom:1px solid var(--line-strong); }
+  .journal-tools-section>h2 { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+  .journal-tools { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0; }
+  .journal-tools .feature-strip__item { display:flex;min-width:0;box-shadow:none;border:0;border-radius:0;background:transparent;padding:.8rem .9rem;gap:.65rem; }
+  .journal-tools .feature-strip__item+.feature-strip__item { border-inline-start:1px solid var(--line); }
+  .journal-tools .feature-strip__icon { background:transparent;color:var(--green-700);width:38px;height:38px;border-radius:0; }
+  .journal-tools .feature-strip__icon .icon { width:1.9rem;height:1.9rem; }
+  .journal-tools .feature-strip__item h3 { font-family:var(--font-display);font-size:1.13rem; }
+  .journal-tools .feature-strip__item p { font-size:.8rem;color:var(--muted); }
+  .journal-tools .feature-strip__arrow { flex:none; }
+  .journal-reading { padding:1.4rem 0 1rem; }
+  .journal-reading-head { display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:1rem; }
+  .journal-reading-head h2 { font-size:clamp(1.8rem,3vw,2.85rem);line-height:1.15;margin:0; }
+  .journal-reading-head p { font:italic 1rem/1.4 var(--font-display);color:var(--muted);margin:.25rem 0 0; }
+  .journal-reading-head a,.journal-species-heading a { display:inline-flex;gap:.35rem;align-items:center;flex-shrink:0;font-weight:700;font-size:.85rem;text-decoration:none; }
+  .journal-article-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:18px; }
+  .journal-article { display:grid;grid-template-rows:125px 1fr auto;min-width:0;text-decoration:none;border-bottom:1px solid var(--line);color:var(--ink);padding-bottom:.75rem;gap:.5rem; }
+  .journal-article__image { border-radius:5px;background-color:var(--tile-photo-bg);background-size:cover;background-position:center;display:block; }
+  .journal-article[data-species="dog"] .journal-article__image {background-image:url('images/journal/dog.webp')}
+  .journal-article[data-species="cat"] .journal-article__image {background-image:url('images/journal/cat.webp')}
+  .journal-article[data-species="cattle"] .journal-article__image {background-image:url('images/journal/cattle.webp')}
+  .journal-article[data-species="sheep"] .journal-article__image {background-image:url('images/journal/sheep.webp')}
+  .journal-article[data-species="poultry"] .journal-article__image {background-image:url('images/journal/poultry.webp')}
+  .journal-article__species { display:inline-flex;padding:.1rem .35rem;font-size:.69rem;font-weight:700;line-height:1.3;text-transform:uppercase;background:var(--green-100);color:var(--ink);border-radius:3px; }
+  .journal-article h3 { margin:.3rem 0;font:700 1.18rem/1.2 var(--font-display);color:var(--ink);overflow-wrap:anywhere; }
+  .journal-article p { color:var(--ink-soft);line-height:1.4;margin:0;font-size:.84rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden; }
+  .journal-article:hover h3 { text-decoration:underline; }
+  .journal-article__arrow { justify-self:end;color:var(--green-700); }
+  .journal-photo-note { margin-top:.7rem;font-size:.72rem;color:var(--muted); }
+  .journal-index .hero-stats { margin:0;border-radius:0;background:transparent;border-width:1px 0; }
+  /* Editorial inner pages: article typography, clean chapter rules, shadcn form fields. */
+  .inner-page { max-width:1360px; }
+  .atlas-list-hero { background:var(--surface);border:0;border-bottom:1px solid var(--line-strong);border-radius:0;min-height:180px;padding:1.3rem 0; }
+  .atlas-list-hero__image,html[dir="rtl"] .atlas-list-hero__image { mask-image:none;opacity:1;inset:0 0 0 auto;width:27%;border-radius:7px; }
+  html[dir="rtl"] .atlas-list-hero__image { inset:0 auto 0 0; }
+  .atlas-list-hero>h1,.atlas-list-hero>p { max-width:70%; }
+  .atlas-list-hero h1 {font-family:var(--font-display);font-size:clamp(2rem,4vw,3.65rem)}
+  .atlas-species-switch { border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0;padding:0; }
+  .atlas-species-tab { border-radius:5px 5px 0 0; }
+  .filter-panel,.atlas-list-filters { background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:none; }
+  .disease-grid .disease-card { background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:none; }
+  .disease-card h3 { font-family:var(--font-display);font-weight:700;font-size:1.24rem; }
+  .detail-hero--atlas { padding:1rem 0 1.15rem;background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line-strong);box-shadow:none; }
+  .detail-hero--atlas h1 { font-family:var(--font-display);font-weight:700;font-size:clamp(2rem,4vw,3.6rem); }
+  .detail-layout { gap:clamp(1.1rem,3vw,2.5rem); }
+  .detail-main .detail-card { background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:1rem 0; }
+  .detail-main .detail-card h2,.detail-card h2 { font-family:var(--font-display);font-size:clamp(1.28rem,2.1vw,1.7rem); }
+  .detail-card__head .detail-card__icon { background:transparent;border:none;color:var(--green-700); }
+  .detail-main .detail-card__lead { font-size:1rem;line-height:1.72; }
+  .detail-aside .quick-facts,.detail-aside .detail-card { border-radius:8px;box-shadow:none; }
+  .detail-figure { border-radius:7px; }
+  .detail-references a { text-decoration:underline; }
+  .directory-grid section { background:var(--surface);border:1px solid var(--line);border-radius:7px;box-shadow:none; }
+  .directory-grid h2 { font-family:var(--font-display); }
+  :focus-visible { outline:2px solid var(--ring);outline-offset:3px; }
+}
+@media screen and (min-width:1100px) {
+  #main,.site-footer { margin-inline-start:0; }
+  .mobile-dock { display:none!important; }
+  .compare-tray { inset-inline-start:0; }
+  body { padding-bottom:0; }
+  .desktop-nav { display:flex!important;margin-inline-start:auto;align-items:center;gap:.45rem; }
+  .desktop-nav a { white-space:nowrap;min-height:42px;display:flex;align-items:center;font-weight:600; }
+  .desktop-account { display:inline-flex; }
+  .header-tools { margin-inline-start:0; }
+  .journal-species-grid { gap:0; }
+  .journal-species-grid .animal-card { clip-path:polygon(13px 0,100% 0,calc(100% - 13px) 100%,0 100%);margin-inline-start:-9px; }
+  html[dir="rtl"] .journal-species-grid .animal-card {clip-path:polygon(0 0,calc(100% - 13px) 0,100% 100%,13px 100%);}
+  .journal-species-grid .animal-card:first-child { margin-inline-start:0; }
+  .journal-species-grid .animal-card__copy { padding-inline:1.1rem .65rem; }
+}
+@media screen and (min-width:1050px) and (max-width:1099px) {
+  #main,.site-footer { margin-inline-start:0; }
+  .mobile-dock { display:none!important; }
+  .compare-tray { inset-inline-start:0; }
+}
+@media screen and (max-width:1099px) {
+  .journal-cover { grid-template-columns:1fr;grid-template-areas:"intro" "search" "species"; }
+  .journal-intro { padding:1.45rem 0 .55rem;max-width:650px; }
+  html[dir="rtl"] .journal-intro { padding:1.45rem 0 .55rem; }
+  .journal-intro h1 { max-width:18ch; font-size:clamp(2.15rem,6vw,3.6rem); }
+  .journal-promise { display:none; }
+  .journal-search { padding:.5rem 0 .7rem; }
+  .journal-species-heading {display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin:.3rem 0 .6rem}
+  .journal-species-heading h2 { margin:0;font-size:1.35rem; }
+  .journal-species-grid { min-height:225px;padding-bottom:1rem;gap:5px; }
+  .journal-species-grid .animal-card { min-height:225px;border-radius:6px; }
+  .journal-species-grid .animal-card__copy { min-height:62px;padding:.55rem .35rem; }
+  .journal-species-grid .animal-card h3 {font-size:1.25rem;text-align:center}
+  .journal-species-grid .animal-card p {font-size:.72rem;text-align:center}
+  .journal-tools { grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem; }
+  .journal-tools .feature-strip__item,.journal-tools .feature-strip__item+.feature-strip__item { border:1px solid var(--line);border-radius:7px;padding:.7rem; }
+  .journal-tools-section>h2 {position:static;width:auto;height:auto;clip-path:none;margin:0 0 .65rem;font-size:1.35rem}
+  .journal-article-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media screen and (max-width:760px) {
+  .journal-cover,.journal-tools-section,.journal-reading,.journal-index { width:calc(100% - 28px); }
+  .header-bar { min-height:64px;gap:.35rem; }
+  .brand__mark {width:33px;height:33px}
+  .brand__name {font-size:1.55rem}
+  .brand__tagline {font-size:.58rem;max-width:105px}
+  .header-tools {gap:.25rem}
+  .header-tools .language-picker { max-width:90px; }
+  .journal-intro h1 {font-size:clamp(2.05rem,8vw,2.85rem);max-width:16ch;line-height:1.04;margin-bottom:.65rem;}
+  .journal-deck {font-size:1.05rem;margin-bottom:.2rem;}
+  .journal-search .hero-search .input { min-height:53px;font-size:.88rem;padding-inline:2.45rem 6.5rem; }
+  .journal-search .hero-search__submit { height:39px;min-height:39px;min-width:65px;padding-inline:.65rem;font-size:.85rem; }
+  .journal-search .clear-search { inset-inline-end:4.7rem; }
+  .journal-search .search-control>.icon { inset-inline-start:.75rem;width:1.1rem;height:1.1rem; }
+  .journal-quick { display:none; }
+  .journal-species-grid { grid-template-columns:repeat(5,minmax(0,1fr));min-height:0;gap:4px; }
+  .journal-species-grid .animal-card,.journal-species-grid .animal-card[data-species="poultry"]:last-child {display:flex;grid-column:auto;min-height:clamp(104px,30vw,185px); }
+  .journal-species-grid .animal-card[data-species="poultry"]:last-child .animal-card__photo {height:100%;aspect-ratio:auto;}
+  .journal-species-grid .animal-card__copy { min-height:30px;padding:.4rem .1rem; }
+  .journal-species-grid .animal-card h3 {font-size:clamp(.71rem,3vw,1rem);line-height:1.12;letter-spacing:0;overflow-wrap:anywhere;}
+  .journal-species-grid .animal-card p {display:none;}
+  .journal-tools {grid-template-columns:1fr;gap:.3rem}
+  .journal-tools .feature-strip__item,.journal-tools .feature-strip__item+.feature-strip__item {gap:.5rem;padding:.4rem .55rem;min-height:54px}
+  .journal-tools .feature-strip__item h3 {font-size:1rem;margin:0 0 .1rem}
+  .journal-tools .feature-strip__item p {font-size:.72rem}
+  .journal-tools .feature-strip__icon {height:32px;width:32px}
+  .journal-tools .feature-strip__icon .icon {height:1.5rem;width:1.5rem}
+  .journal-reading-head {gap:.45rem;align-items:center;margin-bottom:.6rem}
+  .journal-reading-head h2 {font-size:1.65rem}
+  .journal-reading-head p {font-size:.8rem;}
+  .journal-reading-head a,.journal-species-heading a {font-size:.73rem;max-width:100px;white-space:normal;}
+  .journal-article-grid {grid-template-columns:1fr;gap:0}
+  .journal-article {grid-template-columns:96px minmax(0,1fr) 20px;grid-template-rows:1fr;gap:.75rem;padding:.6rem 0;align-items:center}
+  .journal-article__image {width:100%;height:72px;}
+  .journal-article h3 {font-size:1.05rem;margin:.16rem 0;}
+  .journal-article p {font-size:.78rem;-webkit-line-clamp:2}
+  .journal-article__species {font-size:.6rem}
+  .journal-article__arrow {justify-self:center}
+  .atlas-list-hero { min-height:130px; }
+  .atlas-list-hero__image,html[dir="rtl"] .atlas-list-hero__image {width:25%;opacity:.9;}
+  .atlas-list-hero h1,.atlas-list-hero>p {max-width:72%;}
+  .detail-main .detail-card__lead {font-size:.95rem;line-height:1.6;}
+  .detail-hero--atlas h1 {font-size:clamp(1.9rem,7.2vw,2.5rem);}
+  .mobile-dock { background:var(--surface);border-color:var(--line);box-shadow:none; }
+}
+@media screen and (max-width:370px) {
+  .brand__tagline {display:none}
+  .header-tools .language-picker {max-width:70px}
+  .journal-species-grid .animal-card h3 {font-size:.7rem}
+}
+@media print {
+  .journal-home {display:block;}
+}
+
+@media screen{.language-picker select,.results-bar__sort select{appearance:auto;background-image:none!important;padding-inline:.25rem}.quick-tag:hover{background:var(--surface-tinted)} }
+
+@media screen{.journal-species-grid .animal-card[data-species="dog"] .animal-card__photo,.atlas-list-hero[data-species="dog"] .atlas-list-hero__image{background-image:url("images/journal/dog.webp");background-position:center 30%;} }
+@media screen{.journal-species-grid .animal-card[data-species="cat"] .animal-card__photo,.atlas-list-hero[data-species="cat"] .atlas-list-hero__image{background-image:url("images/journal/cat.webp");background-position:center 30%;} }
+@media screen{.journal-species-grid .animal-card[data-species="cattle"] .animal-card__photo,.atlas-list-hero[data-species="cattle"] .atlas-list-hero__image{background-image:url("images/journal/cattle.webp");background-position:center 30%;} }
+@media screen{.journal-species-grid .animal-card[data-species="sheep"] .animal-card__photo,.atlas-list-hero[data-species="sheep"] .atlas-list-hero__image{background-image:url("images/journal/sheep.webp");background-position:center 30%;} }
+@media screen{.journal-species-grid .animal-card[data-species="poultry"] .animal-card__photo,.atlas-list-hero[data-species="poultry"] .atlas-list-hero__image{background-image:url("images/journal/poultry.webp");background-position:center 30%;} }
+@media screen{.site-footer .footer-disclaimer .disclaimer-english,.site-footer .brand__name span{color:var(--green-700)} .site-footer .footer-disclaimer__icon{color:var(--green-700);background:var(--green-50);} .journal-article__image{background-position:center 38%;} }
+@media screen{
+  .checker-layout,.checker-panel,.checker-toolbar,.checker-results-wrap,.symptom-group {min-width:0;max-width:100%}
+  .checker-toolbar .segmented {max-width:100%;flex-wrap:wrap;height:auto;min-width:0}
+  .checker-toolbar .segmented button {min-width:0;white-space:normal}
+  .checker-toolbar .checker-actions {flex-wrap:wrap}
 }

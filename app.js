@@ -608,7 +608,7 @@
   /* ---------- Tiny helpers ---------- */
   const COMPANION_STRINGS = {
     en: {
-      navDog: 'Dogs', navCat: 'Cats', navPoultry: 'Poultry', poultryListTitle: 'Poultry diseases', poultryListIntro: 'Browse the poultry disease library for chickens and other domestic birds.', noPublishedTitle: 'No published disease entries yet', noPublishedBody: 'Verified articles will appear here as the library grows.', brandTagline: 'Veterinary disease reference',
+      navDog: 'Dogs', navCat: 'Cats', navPoultry: 'Poultry', poultryListTitle: 'Poultry diseases', poultryListIntro: 'Browse the poultry disease library for chickens and other domestic birds.', noPublishedTitle: 'No published disease entries yet', noPublishedBody: 'Verified articles will appear here as the library grows.', brandTagline: 'Veterinary Disease Encyclopedia',
       mobileBrowse: 'Browse', mobileChecker: 'Checker', mobileCompare: 'Compare', mobileAI: 'AI', mobileNavigation: 'Mobile navigation',
       detailOverview: 'Overview', detailReport: 'Report an issue', detailReadMore: 'Read full clinical guidance',
       studyTitle: 'Disease study guide', studyPrint: 'Print disease / PDF', studyDescription: 'Print the complete published disease information for studying, including clinical signs, diagnosis, differential diagnoses where recorded, treatment, prevention, safety notes and references. Separate from the clinical case sheet.', studyPrintHint: 'Choose a printer or save as PDF in your browser. Closed clinical sections are included automatically.', studyPrintError: 'Printing is unavailable in this browser.', studyDifferentialMissing: 'No separate differential list is recorded. See the diagnosis section for available diagnostic guidance.',
@@ -625,7 +625,7 @@
       comparePromptBody: 'Choose two diseases to compare. You can select diseases from different species.'
     },
     ku: {
-      navDog: 'سەگ', navCat: 'پشیلە', navPoultry: 'باڵندەی ماڵی', poultryListTitle: 'نەخۆشییەکانی باڵندەی ماڵی', poultryListIntro: 'کتێبخانەی نەخۆشییەکانی مریشک و باڵندە ماڵییەکانی دیکە ببینە.', noPublishedTitle: 'هێشتا هیچ نەخۆشییەک بڵاو نەکراوەتەوە', noPublishedBody: 'بابەتە پشتڕاستکراوەکان لێرە دەردەکەون بە فراوانبوونی کتێبخانەکە.', brandTagline: 'سەرچاوەی نەخۆشییە ئاژەڵییەکان',
+      navDog: 'سەگ', navCat: 'پشیلە', navPoultry: 'باڵندەی ماڵی', poultryListTitle: 'نەخۆشییەکانی باڵندەی ماڵی', poultryListIntro: 'کتێبخانەی نەخۆشییەکانی مریشک و باڵندە ماڵییەکانی دیکە ببینە.', noPublishedTitle: 'هێشتا هیچ نەخۆشییەک بڵاو نەکراوەتەوە', noPublishedBody: 'بابەتە پشتڕاستکراوەکان لێرە دەردەکەون بە فراوانبوونی کتێبخانەکە.', brandTagline: 'ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان',
       mobileBrowse: 'نەخۆشیەکان', mobileChecker: 'پشکنین', mobileCompare: 'بەراورد', mobileAI: 'AI', mobileNavigation: 'گەشتکردنی مۆبایل',
       detailOverview: 'پوختە', detailReport: 'ڕەخنە بنێرە', detailReadMore: 'ڕێنمایی کلینیکیی تەواو بخوێنەوە',
       studyTitle: 'بەڵگەی نەخۆشی بۆ خوێندن', studyPrint: 'چاپی نەخۆشی / PDF', studyDescription: 'هەموو زانیارییە بڵاوکراوەکانی نەخۆشی بۆ خوێندن چاپ بکە؛ نیشانە کلینیکییەکان، دەستنیشانکردن، دەستنیشانە جیاکەرەوەکان ئەگەر تۆمار کرابن، چارەسەر، پێشگیری، سەلامەتی و سەرچاوەکان. جیا لە فۆڕمی کەیسە.', studyPrintHint: 'لە وێبگەڕەکەت چاپکەر هەڵبژێرە یان وەک PDF پاشەکەوتی بکە. بەشە داخراوە کلینیکییەکانیش چاپ دەکرێن.', studyPrintError: 'چاپکردن لەم وێبگەڕەدا بەردەست نییە.', studyDifferentialMissing: 'لیستی جیاوازیی دەستنیشانکردن بە جیا تۆمار نەکراوە؛ زانیاریی بەردەست لە بەشی دەستنیشانکردن ببینە.',
@@ -641,7 +641,7 @@
       previousPage: 'پێشوو', nextPage: 'دواتر', pageCount: 'پەڕەی {page} لە {total}'
     },
     ar: {
-      navDog: 'الكلاب', navCat: 'القطط', navPoultry: 'الدواجن', poultryListTitle: 'أمراض الدواجن', poultryListIntro: 'تصفح مكتبة أمراض الدجاج والطيور المنزلية الأخرى.', noPublishedTitle: 'لا توجد مقالات أمراض منشورة بعد', noPublishedBody: 'ستظهر المقالات الموثقة هنا مع توسع المكتبة.', brandTagline: 'مرجع الأمراض البيطرية',
+      navDog: 'الكلاب', navCat: 'القطط', navPoultry: 'الدواجن', poultryListTitle: 'أمراض الدواجن', poultryListIntro: 'تصفح مكتبة أمراض الدجاج والطيور المنزلية الأخرى.', noPublishedTitle: 'لا توجد مقالات أمراض منشورة بعد', noPublishedBody: 'ستظهر المقالات الموثقة هنا مع توسع المكتبة.', brandTagline: 'موسوعة الأمراض البيطرية',
       mobileBrowse: 'الأمراض', mobileChecker: 'الأعراض', mobileCompare: 'مقارنة', mobileAI: 'AI', mobileNavigation: 'التنقل على الهاتف',
       detailOverview: 'نظرة عامة', detailReport: 'الإبلاغ عن مشكلة', detailReadMore: 'اقرأ الإرشادات السريرية الكاملة',
       studyTitle: 'دليل المرض للدراسة', studyPrint: 'طباعة المرض / PDF', studyDescription: 'اطبع جميع معلومات المرض المنشورة للدراسة، بما فيها العلامات السريرية والتشخيص والتشخيصات التفريقية المسجلة والعلاج والوقاية والسلامة والمراجع. منفصل عن استمارة الحالة السريرية.', studyPrintHint: 'اختر طابعة أو احفظ بصيغة PDF في متصفحك. تُدرج الأقسام السريرية المطوية تلقائيًا.', studyPrintError: 'الطباعة غير متاحة في هذا المتصفح.', studyDifferentialMissing: 'لم تُسجَّل قائمة تفريقية منفصلة. راجع قسم التشخيص للإرشادات المتوفرة.',
@@ -1878,12 +1878,38 @@ function renderHome(main) {
     </a>`;
   }).join('');
 
+  const copy = {
+    en: { title:'The Veterinary Disease Encyclopedia', intro:'A field journal for the health of companion, farm and poultry animals.', promise:'Clear, practical, evidence-informed veterinary knowledge.', species:'Browse by species', search:'Search', tools:'Clinical study tools', featured:'Common diseases', featuredIntro:'Essential conditions for veterinary study and practice.', all:'View all articles', directory:'Explore the disease encyclopedia', photo:'AI-generated species illustrations, not clinical photographs' },
+    ku: { title:'ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان', intro:'گۆڤارێکی زانستی بۆ تەندروستی ئاژەڵە ماڵییەکان، کێڵگە و باڵندەکان.', promise:'زانیاریی ڤێتەرنەری ڕوون و کرداری، پشتبەستوو بە بەڵگە.', species:'گەڕان بەپێی جۆری ئاژەڵ', search:'گەڕان', tools:'ئامرازەکانی خوێندنی کلینیکی', featured:'نەخۆشییە باوەکان', featuredIntro:'نەخۆشییە گرنگەکان بۆ خوێندن و کاری ڤێتەرنەری.', all:'هەموو بابەتەکان', directory:'ئینسایکڵۆپیدیا ببینە', photo:'وێنەی جۆری ئاژەڵ دروستکراو بە AI، نەک وێنەی کلینیکی' },
+    ar: { title:'موسوعة الأمراض البيطرية', intro:'مجلة ميدانية لصحة الحيوانات الأليفة وحيوانات المزرعة والدواجن.', promise:'معرفة بيطرية واضحة وعملية مبنية على الأدلة.', species:'تصفح حسب نوع الحيوان', search:'بحث', tools:'أدوات الدراسة السريرية', featured:'أمراض شائعة', featuredIntro:'حالات أساسية للدراسة والممارسة البيطرية.', all:'عرض كل المقالات', directory:'استكشف موسوعة الأمراض', photo:'صور توضيحية للأنواع مولدة بالذكاء الاصطناعي وليست صوراً سريرية' }
+  };
+  const j = copy[state.lang] || copy.en;
+  // The editorial reading list points only to existing, published catalog records.
+  // Order is intentional, not a numerical or geographic prevalence ranking.
+  const featuredIds = [
+    ['dog','dog-atopic-dermatitis'], ['cat','cat-periodontal-disease'],
+    ['cattle','mastitis'], ['sheep','foot-rot'], ['poultry','newcastle-disease-in-chickens']
+  ];
+  const featured = featuredIds.map(([animal,id]) => state.data.diseases.find(d => d.animal === animal && d.id === id)).filter(Boolean);
+  const featuredCards = featured.map(d => `<a class="journal-article" href="${diseasePath(d)}" data-species="${esc(d.animal)}">
+    <span class="journal-article__image" aria-hidden="true"></span>
+    <span class="journal-article__body"><span class="journal-article__species">${esc(tr(animalMeta(d.animal)))}</span>
+    <h3>${esc(localizedName(d))}</h3><p>${esc(localizedSummary(d))}</p></span>
+    <span class="journal-article__arrow" aria-hidden="true">${icon('arrow-right')}</span></a>`).join('');
   main.innerHTML = `
-    <section class="home-hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <h1>${esc(t('heroTitle'))}</h1>
-          <p class="lede">${esc(t('heroLede'))}</p>
+    <div class="journal-home">
+      <section class="journal-cover container" aria-labelledby="journal-title">
+        <div class="journal-intro">
+          <p class="eyebrow">VETATLAS</p>
+          <h1 id="journal-title">${esc(j.title)}</h1>
+          <p class="journal-deck">${esc(j.intro)}</p>
+          <p class="journal-promise">${esc(j.promise)}</p>
+        </div>
+        <section class="home-species journal-species" aria-label="${esc(j.species)}">
+          <div class="journal-species-heading"><h2>${esc(j.species)}</h2><a href="diseases.html">${esc(j.all)} ${icon('arrow-right')}</a></div>
+          <div class="animal-grid journal-species-grid">${animalCards}</div>
+        </section>
+        <div class="journal-search">
           <div class="hero-search">
             <form role="search" id="home-search-form" class="search-control" autocomplete="off">
               <label class="sr-only" for="home-search">${esc(t('heroSearchLabel'))}</label>
@@ -1891,37 +1917,22 @@ function renderHome(main) {
               <input class="input" id="home-search" type="search" placeholder="${esc(t('heroSearchPlaceholder'))}"
                 aria-controls="home-search-results" autocomplete="off" spellcheck="false">
               <button class="clear-search" id="home-search-clear" type="button" hidden aria-label="${esc(t('clear'))}">${icon('x')}</button>
-              <button class="btn btn--primary hero-search__submit" type="submit" aria-label="${esc(t('heroSearchLabel'))}">${icon('search')}</button>
+              <button class="btn btn--primary hero-search__submit" type="submit" aria-label="${esc(t('heroSearchLabel'))}">${esc(j.search)}</button>
             </form>
             <div class="home-search-results" id="home-search-results" aria-live="polite" hidden></div>
           </div>
-          <div class="hero-quick">
+          <div class="hero-quick journal-quick">
             <span>${esc(t('heroQuickLabel'))}</span>
             <button class="quick-tag" type="button" data-quick-search="${esc(t('heroQuickMastitis'))}">${esc(t('heroQuickMastitis'))}</button>
             <button class="quick-tag" type="button" data-quick-search="${esc(t('heroQuickFever'))}">${esc(t('heroQuickFever'))}</button>
             <button class="quick-tag" type="button" data-quick-search="${esc(t('heroQuickBloat'))}">${esc(t('heroQuickBloat'))}</button>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true"></div>
-      </div>
-    </section>
-
-    <section class="section home-species">
-      <div class="container">
-        <div class="section-heading">
-          <h2>${esc(t('browseTitle'))}</h2>
-          <a class="home-directory" href="diseases.html">${esc(t('navDirectory'))} ${icon('arrow-right')}</a>
-        </div>
-        <div class="animal-grid">
-          ${animalCards}
-        </div>
-      </div>
-    </section>
-
-    <section class="section home-tools">
-      <div class="container">
-        <h2 class="sr-only">${esc(t('homeTools'))}</h2>
-        <div class="feature-strip">
+      </section>
+      <section class="container journal-tools-section"  aria-labelledby="journal-tools-title">
+        <h2 id="journal-tools-title">${esc(j.tools)}</h2>
+        <div class="feature-strip journal-tools">
+          <a class="feature-strip__item" href="diseases.html"><span class="feature-strip__icon">${icon('book')}</span><span><h3>${esc(t('navDirectory'))}</h3><p>${esc(j.directory)}</p></span><span class="feature-strip__arrow">${icon('arrow-right')}</span></a>
           <a class="feature-strip__item" href="#/compare">
             <span class="feature-strip__icon">${icon('compare')}</span>
             <span><h3>${esc(t('compareFeatureTitle'))}</h3><p>${esc(t('compareFeatureDesc'))}</p></span>
@@ -1938,26 +1949,22 @@ function renderHome(main) {
             <span class="feature-strip__arrow">${icon('arrow-right')}</span>
           </a>
         </div>
+
+      </section>
+      ${featured.length ? `<section class="container journal-reading" aria-labelledby="journal-reading-title">
+        <div class="journal-reading-head"><div><h2 id="journal-reading-title">${esc(j.featured)}</h2><p>${esc(j.featuredIntro)}</p></div><a href="diseases.html">${esc(j.all)} ${icon('arrow-right')}</a></div>
+        <div class="journal-article-grid">${featuredCards}</div>
+        <p class="journal-photo-note">${esc(j.photo)}</p>
+      </section>` : ''}
+      <section class="container journal-index">
         <div class="hero-stats">
           <div class="hero-stat">${icon('book')}<strong>${formatNumber(total)}</strong><span>${esc(t('statDiseases'))}</span></div>
           <div class="hero-stat">${icon('stethoscope')}<strong>${formatNumber(state.data.animals.length)}</strong><span>${esc(t('statSpecies'))}</span></div>
           <div class="hero-stat">${icon('globe')}<strong>${formatNumber(3)}</strong><span>${esc(t('statLanguages'))} <small>(English / کوردی / العربية)</small></span></div>
         </div>
-      </div>
-    </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="home-banner">
-          <div>
-            <p class="eyebrow" style="color:var(--lime)">${esc(t('ctaEyebrow'))}</p>
-            <h2>${esc(t('ctaTitle'))}</h2>
-            <p>${esc(t('ctaBody'))}</p>
-          </div>
-          <a class="btn btn--light" href="#/checker">${icon('stethoscope')} ${esc(t('ctaButton'))}</a>
-        </div>
-      </div>
-    </section>`;
+      </section>
+    </div>`;
 
   setupHomeSearch();
 }
