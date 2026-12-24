@@ -107,3 +107,15 @@ test('photo queue limits concurrent requests and prioritizes the detail view', a
   assert.deepEqual(await Promise.all(pending), [0, 1, 2, 3, 4, 5]);
   assert.equal(max, 3);
 });
+
+test('transient cloud metadata page gets exactly one retry, same query, fresh abort signal', async () => {
+  const t=setup([{status:503,error:{message:'Unavailable'}},{data:[{id:'x',animal:'poultry',f0:{en:'Verified fixture'}}]}]);
+  assert.equal((await t.loadSupabaseConditions()).length,1);
+  assert.equal(t.requests.length,2);assert.equal(t.requests[0].select,t.requests[1].select);assert.notEqual(t.requests[0].signal,t.requests[1].signal);
+});
+test('auth denial is not retried and repeated transient failure stops',async()=>{
+  const denied=setup([{status:403,error:{message:'Forbidden'}}]);await assert.rejects(denied.loadSupabaseConditions(),e=>e.message==='Forbidden');assert.equal(denied.requests.length,1);
+  const unavailable=setup([{status:503,error:{message:'Unavailable'}},{status:503,error:{message:'Unavailable'}}]);await assert.rejects(unavailable.loadSupabaseConditions(),e=>e.message==='Unavailable');assert.equal(unavailable.requests.length,2);
+  const absent=setup([{status:503,error:{message:'Unavailable'}}]);await assert.rejects(absent.fetchCloudRows('id',true));assert.equal(absent.requests.length,1);
+});
+test('network abort error gets one retry', async()=>{const t=setup([{status:0,error:{name:'AbortError',message:'AbortError: The operation was aborted'}},{data:[]}]);assert.equal((await t.loadSupabaseConditions()).length,0);assert.equal(t.requests.length,2)});

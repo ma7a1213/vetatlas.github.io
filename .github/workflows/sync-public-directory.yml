@@ -1,0 +1,87 @@
+name: Synchronize public disease directory
+on:
+  schedule:
+    # UTC: after each regular Iraq-time publishing round; one evening retry.
+    - cron: '37 4,6,8,10,12,14,16,18,20 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: vetatlas-public-directory
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+      - name: Verify generator
+        run: node --test tests/vetatlas-static-seo.test.cjs
+      - name: Fetch public catalog and regenerate crawlable files
+        run: |
+          set -euo pipefail
+          node scripts/generate-disease-directory.cjs --fetch-public --save-snapshot "$RUNNER_TEMP/vetatlas-public-snapshot.json"
+          node scripts/generate-disease-directory.cjs --snapshot "$RUNNER_TEMP/vetatlas-public-snapshot.json" --check
+          rm -f "$RUNNER_TEMP/vetatlas-public-snapshot.json"
+      - name: Commit only public generated files
+        id: sync
+        run: |
+          set -euo pipefail
+          git add -- diseases.html dog-diseases.html cat-diseases.html cattle-diseases.html sheep-diseases.html poultry-diseases.html sitemap.xml disease/
+          if ! git diff --cached --quiet --diff-filter=D; then
+            echo 'Generated deletions require manual review' >&2
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --cached --name-only | while IFS= read -r path; do
+            [[ "$path" =~ ^(diseases\.html|(dog|cat|cattle|sheep|poultry)-diseases\.html|sitemap\.xml|disease/(dog|cat|cattle|sheep|poultry)/[a-z0-9]+(-[a-z0-9]+)*/index\.html)$ ]]
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync public VetAtlas disease overviews and sitemap'
+          # No force: concurrent human releases must never be overwritten.
+          git push origin HEAD:refs/heads/main
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      - name: Request existing GitHub Pages branch build if needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.sync.outputs.changed }}
+        run: |
+          set -euo pipefail
+          # GITHUB_TOKEN pushes do not automatically start GitHub Pages.
+          # Request the existing branch build; do not change Pages settings.
+          if [[ "$CHANGED" != true ]]; then
+            # Check the full deployed commit, not only sitemap bytes: a clinical
+            # overview may have changed without a new URL appearing.
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '.status + ":" + .commit' || true)
+            if [[ "$latest" == "built:$(git rev-parse HEAD)" ]]; then
+              echo 'No catalog changes and the latest Pages build matches main.'
+              exit 0
+            fi
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          # Do not call the workflow successful merely because the build request
+          # was accepted. Confirm the deployed commit; never force a stale release.
+          expected=$(git rev-parse HEAD)
+          for attempt in {1..12}; do
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '.status + ":" + .commit' || true)
+            if [[ "$latest" == "built:$expected" ]]; then
+              echo "GitHub Pages built the synchronized catalog."
+              exit 0
+            fi
+            if [[ "$latest" == "errored:$expected" ]]; then
+              echo 'GitHub Pages reported a failed build.' >&2
+              exit 1
+            fi
+            sleep 15
+          done
+          echo 'Pages build could not be verified in the allotted interval.' >&2
+          exit 1

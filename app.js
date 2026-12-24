@@ -1326,18 +1326,29 @@
     const pageSize = 300;
     let cursor;
     for (;;) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
       let result;
-      try {
-        let query = window.vetSupabase.from('conditions').select(projection).order('id').limit(pageSize);
-        if (onlyImages) query = query.not('data->>image', 'is', null).neq('data->>image', '');
-        if (cursor !== undefined) query = query.gt('id', cursor);
-        result = await query.abortSignal(controller.signal);
-      } finally {
-        clearTimeout(timer);
+      // One bounded retry for transient network/timeouts or server failures. Do not
+      // retry forbidden, unauthorized or other deterministic API errors.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        let failure;
+        try {
+          let query = window.vetSupabase.from('conditions').select(projection).order('id').limit(pageSize);
+          if (onlyImages) query = query.not('data->>image', 'is', null).neq('data->>image', '');
+          if (cursor !== undefined) query = query.gt('id', cursor);
+          result = await query.abortSignal(controller.signal);
+          failure = result.error;
+        } catch (error) { failure = error; }
+        finally { clearTimeout(timer); }
+        if (!failure) break;
+        const status = Number(result?.status || failure?.status || 0);
+        const transient = status >= 500 && status <= 599 || (!status &&
+          (controller.signal.aborted || failure.name === 'AbortError' ||
+           failure instanceof TypeError || /^(?:AbortError|TypeError):/.test(failure.message || '')));
+        if (attempt || onlyImages || !transient) throw failure;
+        result = undefined;
       }
-      if (result.error) throw result.error;
       const page = result.data;
       rows.push(...page);
       if (page.length < pageSize) return rows;
@@ -1375,7 +1386,25 @@
     return row?.partial && row.animal === disease.animal && (!cloudPhotoIds || cloudPhotoIds.has(disease.id));
   }
 
+  // Never leave a broken clinical photo (or an unmatched credit caption) visible.
+  // The public article stays useful and explicitly indicates the unavailable photo.
+  function showUnavailableClinicalPhoto(img) {
+    if (!(img instanceof HTMLImageElement)) return;
+    const card = img.closest('.disease-card__media');
+    if (card) { card.remove(); return; }
+    const figure = img.closest('.detail-figure');
+    if (!figure) return;
+    const placeholder = document.createElement('p');
+    placeholder.className = 'catalog-image-placeholder';
+    placeholder.textContent = t('imageUnavailable');
+    (figure.closest('.catalog-graphic') || figure).replaceWith(placeholder);
+  }
+  document.addEventListener('error', event => showUnavailableClinicalPhoto(event.target), true);
+
   function initCloudPhotos(root, isDetail = false) {
+    root.querySelectorAll('.detail-figure img, .disease-card__media img').forEach(img => {
+      if (img.complete && img.naturalWidth === 0) showUnavailableClinicalPhoto(img);
+    });
     if (!isDetail) cloudPhotoObserver?.disconnect();
     root.querySelectorAll('[data-vet-cloud-photo]').forEach(node => {
       if (isDetail || !cloudPhotoObserver) void revealCloudPhoto(node);
@@ -1388,7 +1417,7 @@
     const key = node.getAttribute('data-vet-cloud-photo');
     const disease = byKey(key);
     if (!disease || !hasCloudPhotoToLoad(disease)) {
-      if (node.dataset.photoView === 'detail' && disease && isCompanion(disease.animal)) {
+      if (node.dataset.photoView === 'detail' && disease) {
         node.textContent = t('imageUnavailable');
       } else node.remove();
       return;
@@ -1398,7 +1427,7 @@
       const src = await requestCloudPhoto(key, disease, node.dataset.photoView === 'detail');
       if (!node.isConnected) return;
       if (!src) {
-        if (node.dataset.photoView === 'detail' && isCompanion(disease.animal)) {
+        if (node.dataset.photoView === 'detail') {
           node.textContent = t('imageUnavailable');
         } else node.remove();
         return;
@@ -1409,9 +1438,10 @@
         const img = document.createElement('img');
         img.alt = '';
         img.decoding = 'async';
-        img.src = src;
         node.append(img);
+        img.src = src;
         node.hidden = false;
+        if (img.complete && img.naturalWidth === 0) showUnavailableClinicalPhoto(img);
       }
     } catch {
       if (!node.isConnected) return;
@@ -1748,7 +1778,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     if (renderedPath !== undefined && renderedPath !== path) cueUpdate(heading);
     renderedPath = path;
 
-    if (!cloudReady && (!cloudPending || previewRows.length) && ['home', 'list', 'detail'].includes(route.view)) {
+    if (!cloudReady && ['home', 'list', 'detail'].includes(route.view)) {
       const notice = document.createElement('p');
       notice.className = 'container info-callout info-callout--warning';
       notice.setAttribute('role', 'status');
@@ -1762,7 +1792,13 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
         ku:'لیستی گشتیی پاشەکەوتکراو نیشان دەدرێت. نوێکاری و وێنە نوێیەکان بەردەست نین تا پەیوەندی بگەڕێتەوە.',
         ar:'تُعرض نسخة محفوظة من الدليل العام. التحديثات والصور الأحدث غير متاحة إلى أن يعود الاتصال.'
       };
-      notice.textContent = previewRows.length ? (cloudPending ? cachedMessages : cachedOffline)[state.lang] || cachedOffline.en : t('cloudFallbackNotice');
+      const pending = {
+        en:'Checking the live catalog. More articles and photos may appear when it connects.',
+        ku:'لیستی ڕاستەوخۆ پشکنین دەکرێت. دوای پەیوەندی بابەت و وێنەی زیاتر دەردەکەون.',
+        ar:'يجري التحقق من الدليل المباشر. قد تظهر مقالات وصور إضافية بعد الاتصال.'
+      };
+      notice.textContent = previewRows.length ? (cloudPending ? cachedMessages : cachedOffline)[state.lang] || cachedOffline.en :
+        cloudPending ? (pending[state.lang] || pending.en) : t('cloudFallbackNotice');
       if (route.view === "home" && main.querySelector(".journal-cover")) main.querySelector(".journal-cover").after(notice);
       else main.prepend(notice);
     }
@@ -2662,7 +2698,7 @@ function renderClinicalImage(d) {
   if (!src && hasCloudPhotoToLoad(d) && d.image == null) {
     return `<p class="catalog-image-placeholder" data-vet-cloud-photo="${esc(compareKey(d))}" data-photo-view="detail" role="status">${esc(t('loading'))}</p>`;
   }
-  if (!src) return isCompanion(d.animal) ? `<p class="catalog-image-placeholder">${icon('info')} ${esc(t('imageUnavailable'))}</p>` : '';
+  if (!src) return `<p class="catalog-image-placeholder">${icon('info')} ${esc(t('imageUnavailable'))}</p>`;
   const credit = d.imageCredit;
   const source = referenceLink(credit?.source);
   const license = referenceLink(credit?.licenseUrl);

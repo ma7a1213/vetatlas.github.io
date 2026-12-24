@@ -1,7 +1,7 @@
 /* VetAtlas public offline shell. No authenticated API, private pages or writes are cached.
    Bump RELEASE for each change to shell/precache files. */
 'use strict';
-const RELEASE = '2026-12-24-modernization-3';
+const RELEASE = '2026-12-24-qa2-1';
 const PREFIX = 'vetatlas-public-';
 const SHELL = PREFIX + 'shell-' + RELEASE;
 const PAGES = PREFIX + 'pages-' + RELEASE;

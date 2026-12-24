@@ -29,6 +29,8 @@ test('individual published pages and directory URLs are real paths, self canonic
  assert.match(html,/https:\/\/example.org\/source\?q=1&amp;foo=2/);
  assert.match(pages.get('poultry-diseases.html'),/href="\/disease\/poultry\/example-new-record\/"/);
  assert.match(pages.get('diseases.html'),/href="\/disease\/poultry\/example-new-record\/"/);
+ for(const id of ['dog','cat','cattle','sheep','poultry']) assert.match(pages.get('diseases.html'),new RegExp('href="#'+id+'"'));
+ assert.match(pages.get('diseases.html'),/across 5 animal species/);
  const sitemap=pages.get('sitemap.xml');
  assert.equal((sitemap.match(/<loc>/g)||[]).length,selected.length+7);
  assert.doesNotMatch(sitemap,/#/);
