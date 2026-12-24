@@ -1,0 +1,11 @@
+{
+  "name": "vetatlas-static",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VetAtlas static veterinary disease guide; build-time tooling only.",
+  "scripts": {
+    "build": "node scripts/build-modern-assets.cjs",
+    "test": "node --test tests/*.test.mjs tests/*.test.cjs"
+  },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

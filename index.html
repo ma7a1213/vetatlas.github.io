@@ -5,9 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="VetAtlas is a free veterinary disease guide for dogs, cats, cattle, sheep, and poultry. Browse signs and prevention, check symptoms, and compare conditions.">
   <meta name="theme-color" content="#0d3b2e">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https://*.supabase.co">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/images/app/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="/pwa.css">
+  <script defer src="/pwa.js"></script>
   <link rel="canonical" href="https://vetatlas.dpdns.org/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VetAtlas">
@@ -16,10 +22,13 @@
   <meta property="og:url" content="https://vetatlas.dpdns.org/">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VetAtlas","alternateName":"VetAtlas Veterinary Disease Guide","url":"https://vetatlas.dpdns.org/"}</script>
   <title>VetAtlas — Veterinary Disease Guide</title>
-  <link rel="stylesheet" href="style.css?v=20261224-field-journal">
+  <link rel="stylesheet" href="style.min.css?v=20261224-modernization">
+  <link rel="preload" href="data.compact.json" as="fetch" crossorigin="anonymous">
+  <link rel="stylesheet" href="search.css?v=20261224">
   <link rel="stylesheet" href="case-sheet.css?v=20261224-case">
   <script defer src="supabase-config.js"></script>
-  <script src="app.js?v=20261224-field-journal" defer></script>
+  <script src="search-engine.js?v=20261224" defer></script>
+  <script src="app.min.js?v=20261224-modernization" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skipLink">Skip to content</a>
@@ -82,7 +91,7 @@
       </div>
     </div>
     <div class="container header-bar">
-      <a class="brand" href="#/" aria-label="VetAtlas home">
+      <a class="brand" href="#/">
         <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
         <span class="brand__text">
           <span class="brand__name">Vet<span>Atlas</span></span>
@@ -135,12 +144,41 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="container inner-page page-head" role="region" aria-labelledby="guide-title">
-      <h1 id="guide-title">VetAtlas Veterinary Disease Guide</h1>
-      <p>VetAtlas is a free veterinary disease guide for dogs, cats, cattle, sheep, and poultry. Browse signs and prevention, check symptoms, and compare conditions.</p>
-      <a class="btn btn--primary" href="diseases.html" data-i18n="navDirectory">Browse the disease directory</a>
-      <noscript><p>The interactive tools require JavaScript. The disease directory can be browsed without JavaScript.</p></noscript>
-    </section>
+    <div class="journal-home journal-shell">
+      <section class="journal-cover container" aria-labelledby="journal-title">
+        <div class="journal-intro">
+          <p class="eyebrow">VETATLAS</p>
+          <h1 id="journal-title">The Veterinary Disease Encyclopedia</h1>
+          <p class="journal-deck">A field journal for the health of companion, farm and poultry animals.</p>
+          <p class="journal-promise">Clear, practical, evidence-informed veterinary knowledge.</p>
+        </div>
+        <section class="home-species journal-species" aria-label="Browse by species">
+          <div class="journal-species-heading"><h2>Browse by species</h2><a href="diseases.html">View all articles</a></div>
+          <div class="animal-grid journal-species-grid">
+            <a class="animal-card" data-species="dog" href="dog-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Dogs</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+            <a class="animal-card" data-species="cat" href="cat-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Cats</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+            <a class="animal-card" data-species="cattle" href="cattle-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Cattle</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+            <a class="animal-card" data-species="sheep" href="sheep-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Sheep</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+            <a class="animal-card" data-species="poultry" href="poultry-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Poultry</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+          </div>
+        </section>
+        <div class="journal-search">
+          <div class="hero-search">
+            <p class="journal-loading" role="status"><span class="journal-loading__dot" aria-hidden="true"></span><span data-i18n="loading">Loading disease guide…</span></p>
+          </div>
+        </div>
+      </section>
+      <section class="container journal-tools-section journal-shell-tools" aria-label="Clinical study tools">
+        <h2>Clinical study tools</h2>
+        <div class="feature-strip journal-tools">
+          <a class="feature-strip__item" href="diseases.html"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span><span><h3>Disease directory</h3><p>Explore the disease encyclopedia</p></span></a>
+          <a class="feature-strip__item" href="#/compare"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-compare"></use></svg></span><span><h3>Compare diseases</h3><p>Compare signs, causes and care for two conditions.</p></span></a>
+          <a class="feature-strip__item" href="#/checker"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-stethoscope"></use></svg></span><span><h3>Symptom checker</h3><p>Explore possible conditions. Educational only.</p></span></a>
+          <a class="feature-strip__item" href="#/assistant"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span><span><h3>AI Assistant</h3><p>Learn from the guide.</p></span></a>
+        </div>
+      </section>
+      <noscript><p class="container">Interactive search and tools require JavaScript. <a href="diseases.html">Browse the disease directory</a> without JavaScript.</p></noscript>
+    </div>
   </main>
 
   <nav class="mobile-dock" aria-label="Mobile navigation">

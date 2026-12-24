@@ -1,5 +1,5 @@
 
-import { translate } from './ai-locales.js';
+import { translate } from './ai-locales.js?v=20261224-modern-ai';
 
 /**
  * @typedef {{
@@ -18,6 +18,7 @@ const services = /** @type {Window & {
 const errorText = (t, code) => t(({ settings: 'settingsInvalid', endpoint: 'endpointInvalid', cancelled: 'interrupted' })[code] || code) || t('generalError');
 const historyKey = 'vetatlas.ai.tab-history.v1';
 const preferenceKey = 'vetatlas.ai.keep-tab-history.v1';
+const historyOwnerKey = 'vetatlas.ai.tab-history-owner.v1';
 const session = {
   get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { sessionStorage.setItem(key, value); return true; } catch { return false; } },
@@ -25,16 +26,72 @@ const session = {
 };
 let keepHistory = session.get(preferenceKey) === 'yes';
 let history = [];
-if (keepHistory) {
+let historyOwner;
+let refreshVisibleHistory;
+function clearRememberedHistory() {
+  session.remove(historyKey);
+  session.remove(historyOwnerKey);
+}
+// Wait for the initial authentication state before revealing stored history.
+// Legacy unpartitioned tab history is discarded once rather than shown to another user.
+function establishHistoryOwner(account, restore) {
+  historyOwner = account ? 'account:' + account : 'visitor';
+  if (!keepHistory || !restore || session.get(historyOwnerKey) !== historyOwner) {
+    if (restore && keepHistory && session.get(historyOwnerKey) !== historyOwner) {
+      keepHistory = false;
+      session.remove(preferenceKey);
+    }
+    clearRememberedHistory();
+    return;
+  }
   try {
     const saved = JSON.parse(session.get(historyKey) || '[]');
     if (Array.isArray(saved)) history = saved.slice(-20).filter(item =>
-      ['user', 'assistant'].includes(item?.role) && typeof item.text === 'string' && item.text.length <= 24000);
-  } catch { /* invalid local history */ }
+      ['user', 'assistant'].includes(item?.role) && typeof item.text === 'string' && item.text.length <= 24000).map(item => ({
+      role: item.role, text: item.text, sources: normalizedSources(item.sources)
+    }));
+  } catch { clearRememberedHistory(); }
+}
+if (!keepHistory) clearRememberedHistory();
+function normalizedSources(sources) {
+  if (!Array.isArray(sources)) return [];
+  return sources.filter(source => ['dog', 'cat', 'cattle', 'sheep', 'poultry'].includes(source?.animal) &&
+    typeof source.id === 'string' && /^[a-z0-9-]{1,100}$/.test(source.id) &&
+    typeof source.name === 'string' && source.name.trim() && source.name.length <= 240)
+    .slice(0, 3).map(({ animal, id, name }) => ({ animal, id, name }));
 }
 function persistHistory() {
-  if (keepHistory) session.set(historyKey, JSON.stringify(history.map(({ role, text }) => ({ role, text }))));
+  if (!keepHistory || historyOwner === undefined) return;
+  if (session.set(historyKey, JSON.stringify(history.map(({ role, text, sources }) => ({
+    role, text, sources: normalizedSources(sources)
+  }))))) session.set(historyOwnerKey, historyOwner);
 }
+function errorCode(cause, signal) {
+  if (signal?.aborted) return 'cancelled';
+  if (cause?.name === 'TimeoutError' || cause?.name === 'AbortError') return 'timeout';
+  if (cause instanceof TypeError) return 'networkError';
+  return cause?.message;
+}
+// Older Safari/embedded browsers may not expose AbortSignal.any or timeout.
+function deadlineSignal(signal, milliseconds) {
+  if (typeof AbortSignal.any === 'function' && typeof AbortSignal.timeout === 'function') {
+    return AbortSignal.any([signal, AbortSignal.timeout(milliseconds)]);
+  }
+  const controller = new AbortController();
+  let timer;
+  const cleanup = () => { clearTimeout(timer); signal.removeEventListener('abort', abort); };
+  const abort = () => { cleanup(); controller.abort(signal.reason); };
+  if (signal.aborted) abort();
+  else {
+    signal.addEventListener('abort', abort, { once: true });
+    timer = setTimeout(() => {
+      cleanup();
+      controller.abort(new DOMException('Request deadline exceeded', 'TimeoutError'));
+    }, milliseconds);
+  }
+  return controller.signal;
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -99,7 +156,7 @@ async function api(body, signal, admin = false, vaultAccount = null) {
   const response = await fetch(url.origin + (vaultAccount ? '/functions/v1/vetatlas-personal-key' : '/functions/v1/vetatlas-ai'), {
     method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store', credentials: 'omit', redirect: 'error',
-    signal: AbortSignal.any([signal, AbortSignal.timeout(35000)])
+    signal: deadlineSignal(signal, 35000)
   });
   if (!response.ok) {
     let data;
@@ -235,28 +292,34 @@ function addMessage(log, t, item) {
   const text = element('div', 'ai-message__text', item.text);
   text.dir = 'auto';
   article.append(text);
-  if (item.sources?.length) {
-    const refs = element('ul', 'ai-references');
-    refs.setAttribute('aria-label', t('references'));
-    for (const source of item.sources) {
-      if (!['dog', 'cat', 'cattle', 'sheep'].includes(source?.animal) || !/^[a-z0-9-]{1,100}$/.test(source.id || '')) continue;
-      const link = element('a', '', typeof source.name === 'string' ? source.name : '');
-      link.dir = 'auto';
-      link.href = '#/disease/' + source.animal + '/' + source.id;
-      const li = element('li');
-      li.append(link);
-      refs.append(li);
-    }
-    article.append(refs);
-  }
+  appendReferences(article, t, item.sources);
   log.append(article);
   return text;
+}
+function appendReferences(article, t, sources) {
+  const approved = normalizedSources(sources);
+  if (!approved.length) return;
+  const refs = element('ul', 'ai-references');
+  refs.setAttribute('aria-label', t('references'));
+  for (const source of approved) {
+    const link = element('a', '', source.name);
+    link.dir = 'auto';
+    link.href = '#/disease/' + source.animal + '/' + source.id;
+    const li = element('li');
+    li.append(link);
+    refs.append(li);
+  }
+  article.append(refs);
 }
 
 async function readChat(response, onFrame) {
   if (!response.headers.get('Content-Type')?.includes('x-ndjson')) {
-    const data = await response.json();
-    const message = data.emergency || data.guidance;
+    let data;
+    try { data = await response.json(); } catch (cause) {
+      if (cause?.name === 'AbortError' || cause?.name === 'TimeoutError' || cause instanceof TypeError) throw cause;
+      throw new Error('provider_response');
+    }
+    const message = data?.emergency || data?.guidance;
     if (typeof message !== 'string') throw new Error('provider_response');
     onFrame({ delta: message, sources: data.sources });
     return;
@@ -273,7 +336,9 @@ async function readChat(response, onFrame) {
       pending += decoder.decode(chunk.value, { stream: true });
       let newline;
       while ((newline = pending.indexOf('\n')) >= 0) {
-        const frame = JSON.parse(pending.slice(0, newline));
+        let frame;
+        try { frame = JSON.parse(pending.slice(0, newline)); } catch { throw new Error('provider_response'); }
+        if (!frame || typeof frame !== 'object' || Array.isArray(frame)) throw new Error('provider_response');
         pending = pending.slice(newline + 1);
         if (frame.error) throw new Error(frame.error);
         if (frame.done) { done = true; break; }
@@ -300,11 +365,11 @@ const customModel = '__custom_model__';
 // Do not use sessionStorage, localStorage, history, URLs, or the shared key.
 let personalConnection = null;
 let discardVisibleKey;
-function discardPersonalConnection() {
+function discardPersonalConnection(clearDraft = false) {
   personalConnection = null;
-  discardVisibleKey?.();
+  discardVisibleKey?.(clearDraft === true);
 }
-window.addEventListener('pagehide', discardPersonalConnection);
+window.addEventListener('pagehide', () => discardPersonalConnection());
 let currentAccount;
 let refreshVisibleAccount;
 services.vetSupabase?.auth.onAuthStateChange?.((event, authSession) => {
@@ -312,13 +377,20 @@ services.vetSupabase?.auth.onAuthStateChange?.((event, authSession) => {
   const changed = currentAccount !== account || event === 'SIGNED_OUT';
   if (event === 'SIGNED_OUT' || (currentAccount !== undefined && changed)) {
     history = [];
-    session.remove(historyKey);
-    discardPersonalConnection();
+    keepHistory = false;
+    session.remove(preferenceKey);
+    clearRememberedHistory();
+    discardPersonalConnection(true);
+  }
+  if (currentAccount === undefined || changed) {
+    establishHistoryOwner(account, currentAccount === undefined && event !== 'SIGNED_OUT');
+    refreshVisibleHistory?.();
   }
   currentAccount = account;
   // Do not call Supabase Auth methods synchronously from its event callback.
   if (changed) setTimeout(() => refreshVisibleAccount?.(), 0);
 });
+if (!services.vetSupabase?.auth.onAuthStateChange) establishHistoryOwner(null, true);
 const personalConnectionCopy = {
   en: ['Forget API key', 'Your API key stays in this tab while you browse VetAtlas. It clears when you reload, leave the site, or sign out. The selected provider bills your account.'],
   ku: ['کلیلی API بسڕەوە', 'کلیلەکەت لە هەمان تاب دەمێنێتەوە کاتێک لە VetAtlas دەگەڕێیت. بە نوێکردنەوە، دەرچوون لە سایت یان دەرچوون لە ئەکاونت دەسڕێتەوە. تێچوو لەسەر ئەکاونتی خۆتە.'],
@@ -360,6 +432,9 @@ export function assistant(container, lang, topic = null) {
   const view = new AbortController();
   let request;
   let verify;
+  let configLoading = false;
+  let configFailed = false;
+  let retryPending = false;
   let currentPhoto = '';
   let photoSequence = 0;
   let busyPhoto = false;
@@ -506,6 +581,12 @@ export function assistant(container, lang, topic = null) {
   const stop = button(t('stop'));
   stop.hidden = true;
   const clear = button(t('clear'), 'ghost');
+  const retry = button(t('retry'), 'secondary');
+  retry.hidden = true;
+  const retryHint = element('p', 'field-hint', t('retryHint'));
+  retryHint.hidden = true;
+  const retryConfig = button(t('retryConnection'), 'secondary');
+  retryConfig.hidden = true;
   const [rememberLabel, remember] = checkbox(t('remember'));
   remember.checked = keepHistory;
   const composer = element('div', 'ai-composer-row');
@@ -514,10 +595,10 @@ export function assistant(container, lang, topic = null) {
   photoActions.append(hint, remove);
   photoActions.hidden = true;
   const toolbar = element('div', 'ai-chat-tools');
-  toolbar.append(rememberLabel, clear);
+  toolbar.append(rememberLabel, clear, retry);
   const gate = element('div', 'ai-verification');
   gate.setAttribute('aria-label', t('human'));
-  form.append(connection, log, status, error, gate, file, photoActions, composer, toolbar);
+  form.append(connection, log, status, error, retryConfig, gate, file, photoActions, composer, toolbar, retryHint);
   panel.append(account, form, element('p', 'field-hint ai-privacy', t('privacy')));
   container.append(panel);
 
@@ -548,11 +629,17 @@ export function assistant(container, lang, topic = null) {
     attach.hidden = !(accountKey || (own ? provider.value !== 'deepseek' : sharedImages));
     attach.disabled = Boolean(request);
     send.hidden = Boolean(request);
-    send.disabled = !canSend || Boolean(request) || busyPhoto || !message.value.trim();
+    send.disabled = !canSend || Boolean(request) || busyPhoto || !message.value.trim() || navigator.onLine === false;
     file.disabled = attach.disabled || attach.hidden;
     message.disabled = !available();
     stop.hidden = !request;
-    status.classList.toggle('sr-only', Boolean(request) || status.textContent === t('responseReady'));
+    retry.hidden = !retryPending || Boolean(request);
+    retry.disabled = send.disabled;
+    retryHint.hidden = retry.hidden;
+    retryConfig.hidden = !configFailed;
+    retryConfig.disabled = configLoading || navigator.onLine === false;
+    // Keep working, offline and interrupted feedback visible as well as announced.
+    status.classList.toggle('sr-only', status.textContent === t('responseReady'));
   }
   function setError(code) { error.textContent = code ? errorText(t, code) : ''; error.hidden = !code; }
   function redraw() {
@@ -579,17 +666,33 @@ export function assistant(container, lang, topic = null) {
       endpoint: endpoint.value.trim(), key: value
     } : null;
   }
-  const clearVisibleKey = () => {
+  const clearVisibleKey = (clearDraft = false) => {
     key.value = '';
     vaultKey.value = '';
     accountPassword.value = '';
     conversation = [];
-    request?.abort();
+    const active = request;
+    request = undefined;
+    active?.abort();
+    retryPending = false;
+    if (clearDraft) {
+      message.value = '';
+      remember.checked = keepHistory;
+      vaultAccount = null;
+      vaultReady = false;
+      vaultSaved = false;
+      vaultSequence++;
+      vaultBusy = false;
+      fallbackMode();
+      resetPhoto();
+      setError('');
+      status.textContent = '';
+    }
     redraw();
     setControls();
   };
   discardVisibleKey = clearVisibleKey;
-  forget.addEventListener('click', discardPersonalConnection);
+  forget.addEventListener('click', () => discardPersonalConnection());
   function fallbackMode() {
     if (!available()) return;
     if (mode.value === 'vault' && vaultReady || mode.value === 'personal' && personal || mode.value === 'shared' && shared) return;
@@ -679,7 +782,7 @@ export function assistant(container, lang, topic = null) {
         showVault(data);
       }
     } catch (cause) {
-      if (!view.signal.aborted && sequence === vaultSequence && currentAccount === id) setError(cause?.message);
+      if (!view.signal.aborted && sequence === vaultSequence && currentAccount === id) setError(errorCode(cause, view.signal));
     } finally {
       if (!view.signal.aborted && sequence === vaultSequence) { vaultBusy = false; setControls(); }
     }
@@ -692,19 +795,23 @@ export function assistant(container, lang, topic = null) {
     personalConnection = null;
     key.value = '';
     conversation = [];
+    retryPending = false;
     status.textContent = '';
     setError('');
     resetPhoto();
   });
   provider.addEventListener('change', () => {
+    conversation = [];
+    retryPending = false;
     personalConnection = null;
     key.value = '';
     updateModels();
     resetPhoto();
   });
-  endpoint.addEventListener('change', () => { personalConnection = null; key.value = ''; setControls(); });
+  endpoint.addEventListener('change', () => { conversation = []; retryPending = false; personalConnection = null; key.value = ''; setControls(); });
   personalFields.addEventListener('input', event => {
     conversation = [];
+    retryPending = false;
     if (event.target === provider || event.target === endpoint) {
       personalConnection = null;
       key.value = '';
@@ -713,7 +820,7 @@ export function assistant(container, lang, topic = null) {
     }
     setControls();
   });
-  model.addEventListener('change', () => { savePersonalConnection(); setControls(); });
+  model.addEventListener('change', () => { conversation = []; retryPending = false; savePersonalConnection(); setControls(); });
   file.addEventListener('change', async () => {
     const selected = file.files?.[0];
     if (!selected) { resetPhoto(); return; }
@@ -741,13 +848,25 @@ export function assistant(container, lang, topic = null) {
   });
   remove.addEventListener('click', resetPhoto);
   stop.addEventListener('click', () => request?.abort());
+  retry.addEventListener('click', () => {
+    if (!send.disabled) form.requestSubmit(send);
+  });
+  window.addEventListener('offline', () => {
+    if (!request) status.textContent = t('offline');
+    setControls();
+  }, { signal: view.signal });
+  window.addEventListener('online', () => {
+    if (status.textContent === t('offline')) status.textContent = t('online');
+    setControls();
+  }, { signal: view.signal });
   clear.addEventListener('click', () => {
     const active = request;
     request = undefined;
     active?.abort();
     history = [];
     conversation = [];
-    session.remove(historyKey);
+    retryPending = false;
+    clearRememberedHistory();
     message.value = '';
     resetPhoto();
     setError('');
@@ -760,11 +879,11 @@ export function assistant(container, lang, topic = null) {
     if (keepHistory) persistHistory();
     else {
       session.remove(preferenceKey);
-      session.remove(historyKey);
+      clearRememberedHistory();
     }
   });
 
-  message.addEventListener('input', setControls);
+  message.addEventListener('input', () => { retryPending = false; setControls(); });
   message.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey &&
       !event.isComposing && !window.matchMedia('(pointer: coarse)').matches) {
@@ -778,6 +897,7 @@ export function assistant(container, lang, topic = null) {
     const own = usePersonal();
     const accountKey = useVault();
     const accountID = accountKey ? vaultAccount : null;
+    if (navigator.onLine === false) { status.textContent = t('offline'); return; }
     if (request || busyPhoto || (accountKey ? !vaultSaved || !accountID : own ? !key.value.trim() || !selectedModel() : !verify)) return;
     const question = message.value.trim();
     if (!question) {
@@ -791,10 +911,11 @@ export function assistant(container, lang, topic = null) {
     const active = new AbortController();
     let completed = false;
     request = active;
+    retryPending = false;
+    status.textContent = t(own || accountKey ? 'working' : 'verifying');
     setControls();
     if (sendHadFocus) message.focus({ preventScroll: true });
     setError('');
-    status.textContent = t(own || accountKey ? 'working' : 'verifying');
     const payload = {
       action: own ? 'personal' : 'chat', language: lang, animal: topic?.animal || 'any', disease: topic?.id,
       turns: contextTurns(question, conversation), image: currentPhoto || undefined,
@@ -831,7 +952,7 @@ export function assistant(container, lang, topic = null) {
           if (answer.text.length > 24000) throw new Error('provider_response');
           if (!frame) frame = requestAnimationFrame(paint);
         }
-        if (Array.isArray(item.sources)) answer.sources = item.sources.slice(0, 3);
+        if (Array.isArray(item.sources)) answer.sources = normalizedSources(item.sources);
       });
       if (request !== active || active.signal.aborted || view.signal.aborted) return;
       if (!answer.text.trim()) throw new Error('provider_response');
@@ -844,59 +965,98 @@ export function assistant(container, lang, topic = null) {
     } catch (cause) {
       if (request === active && !view.signal.aborted) {
         if (active.signal.aborted) status.textContent = t('interrupted');
-        else { setError(cause?.message); status.textContent = ''; }
+        else {
+          const code = errorCode(cause, active.signal);
+          setError(code);
+          status.textContent = '';
+        }
       }
     } finally {
       payload.key = undefined;
       if (frame) cancelAnimationFrame(frame);
       if (request === active) {
         request = undefined;
-        if (!completed && !message.value) message.value = question;
+        if (!completed && !message.value) {
+          message.value = question;
+          retryPending = true;
+        }
         setControls();
         const following = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
         const previousScroll = log.scrollTop;
-        redraw();
-        if (!following) log.scrollTop = previousScroll;
+        if (completed && bubble.parentElement?.isConnected && log.children.length >= history.length) {
+          // Streaming already painted the latest bubble: finalize that node and
+          // keep older DOM nodes (including focus and links) instead of rebuilding the log.
+          bubble.textContent = answer.text;
+          typing.remove();
+          appendReferences(bubble.parentElement, t, answer.sources);
+          while (log.children.length > history.length) log.firstElementChild.remove();
+          if (following) log.scrollTop = log.scrollHeight;
+          else log.scrollTop = previousScroll;
+        } else {
+          // Never retain or forward an incomplete clinical answer. Rebuild only
+          // if abort/failure or asynchronous history initialization replaced the bubble.
+          redraw();
+          if (!following) log.scrollTop = previousScroll;
+        }
       }
     }
   });
 
+  const refreshHistory = () => { remember.checked = keepHistory; if (!request) redraw(); };
+  refreshVisibleHistory = refreshHistory;
   redraw();
   setControls();
-  api(null, view.signal).then(response => response.json()).then(config => {
-    if (view.signal.aborted) return;
-    shared = config.enabled === true && typeof config.siteKey === 'string' && !!config.siteKey;
-    personal = config.personal === true;
-    if (shared) verify = verifier(gate, config.siteKey, lang);
-    sharedImages = shared && config.images === true;
-    if (config.personalCustom === true) provider.append(new Option(t('custom'), 'custom'));
-    fallbackMode();
-    if (!shared && personal && mode.value === 'personal') connection.open = true;
-    if (personal && personalConnection && mode.value !== 'vault' && Array.from(provider.options).some(option => option.value === personalConnection.provider)) {
-      const previous = personalConnection;
-      mode.value = 'personal';
-      provider.value = previous.provider;
-      updateModels();
-      if (Array.from(model.options).some(option => option.value === previous.model)) {
-        model.value = previous.model;
-        modelId.value = previous.modelId;
-        endpoint.value = previous.endpoint;
-        key.value = previous.key;
-      } else {
-        personalConnection = null;
-      }
-    }
-    status.textContent = shared || useVault() ? '' : t(personal ? 'personalOnly' : 'disabled');
+  async function loadConfig() {
+    if (configLoading || view.signal.aborted) return;
+    configLoading = true;
+    configFailed = false;
+    if (!available()) status.textContent = navigator.onLine === false ? t('offline') : t('loading');
     setControls();
-  }).catch(() => {
-    if (!view.signal.aborted && !available()) status.textContent = t('disabled');
-  });
+    try {
+      const response = await api(null, view.signal);
+      const config = await response.json();
+      if (view.signal.aborted) return;
+      shared = config.enabled === true && typeof config.siteKey === 'string' && !!config.siteKey;
+      personal = config.personal === true;
+      if (shared) verify = verifier(gate, config.siteKey, lang);
+      sharedImages = shared && config.images === true;
+      if (config.personalCustom === true && !Array.from(provider.options).some(option => option.value === 'custom')) provider.append(new Option(t('custom'), 'custom'));
+      fallbackMode();
+      if (!shared && personal && mode.value === 'personal') connection.open = true;
+      if (personal && personalConnection && mode.value !== 'vault' && Array.from(provider.options).some(option => option.value === personalConnection.provider)) {
+        const previous = personalConnection;
+        mode.value = 'personal';
+        provider.value = previous.provider;
+        updateModels();
+        if (Array.from(model.options).some(option => option.value === previous.model)) {
+          model.value = previous.model;
+          modelId.value = previous.modelId;
+          endpoint.value = previous.endpoint;
+          key.value = previous.key;
+        } else {
+          personalConnection = null;
+        }
+      }
+      status.textContent = shared || useVault() ? '' : t(personal ? 'personalOnly' : 'disabled');
+    } catch {
+      if (!view.signal.aborted) {
+        configFailed = true;
+        if (!available()) status.textContent = navigator.onLine === false ? t('offline') : t('connectionError');
+      }
+    } finally {
+      configLoading = false;
+      if (!view.signal.aborted) setControls();
+    }
+  }
+  retryConfig.addEventListener('click', () => { void loadConfig(); });
+  void loadConfig();
   refreshAccount();
   return () => {
     key.value = '';
     vaultKey.value = '';
     accountPassword.value = '';
     if (refreshVisibleAccount === refreshAccount) refreshVisibleAccount = undefined;
+    if (refreshVisibleHistory === refreshHistory) refreshVisibleHistory = undefined;
     if (discardVisibleKey === clearVisibleKey) discardVisibleKey = undefined;
     view.abort();
     request?.abort();
@@ -967,11 +1127,13 @@ export function admin(container, lang) {
   inputs.append(enabledLabel, imagesLabel, streamingLabel, grid, keyStatus, labelled(t('editorial'), instructions),
     element('p', 'field-hint', t('budgetNote')), actions);
   form.append(inputs);
+  const initialRetry = button(t('retryConnection'), 'secondary');
+  initialRetry.hidden = true;
   const meter = element('section', 'detail-card ai-meter');
   meter.hidden = true;
   const metrics = element('dl', 'ai-settings__grid');
   meter.append(element('h2', '', t('usage')), metrics);
-  container.append(status, error, form, meter);
+  container.append(status, error, initialRetry, form, meter);
 
   let saved;
   let busy = false;
@@ -990,6 +1152,7 @@ export function admin(container, lang) {
     test.disabled = busy || dirty || !saved?.keySaved;
     test.title = dirty ? t('needsSave') : '';
     refresh.disabled = busy;
+    initialRetry.disabled = busy;
     inputs.disabled = busy;
   }
   form.addEventListener('input', () => { dirty = true; fields(); });
@@ -1014,6 +1177,7 @@ export function admin(container, lang) {
     }
     fields();
     form.hidden = false;
+    initialRetry.hidden = true;
     if (status.parentElement !== inputs) actions.after(status, error);
     meter.hidden = false;
     metrics.replaceChildren();
@@ -1050,8 +1214,9 @@ export function admin(container, lang) {
     } catch (cause) {
       if (!view.signal.aborted) {
         status.textContent = '';
-        error.textContent = errorText(t, cause?.message);
+        error.textContent = errorText(t, errorCode(cause, view.signal));
         error.hidden = false;
+        if (!saved) initialRetry.hidden = false;
         if (payload.action === 'test') {
           try {
             const response = await api({ action: 'settings' }, view.signal, true);
@@ -1082,6 +1247,9 @@ export function admin(container, lang) {
   });
   test.addEventListener('click', () => { void run({ action: 'test' }); });
   refresh.addEventListener('click', () => { void run({ action: 'settings' }); });
+  initialRetry.addEventListener('click', () => { void run({ action: 'settings' }); });
   void run({ action: 'settings' });
   return () => view.abort();
 }
+
+export { normalizedSources, errorCode, deadlineSignal, readChat, contextTurns };
