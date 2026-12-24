@@ -615,7 +615,7 @@
       caseSheet: 'Case Sheet', caseSheetUnavailable: 'Case Sheet could not load. Try reloading.',
       heroTitle: 'Find reliable veterinary information', heroLede: 'Explore diseases by animal or symptom.', browseTitle: 'Explore by species', homeTools: 'Explore our tools', homeAIDesc: 'Ask about veterinary conditions and learn from the guide.', statDiseases: 'diseases', statSpecies: 'species', homeDiseaseCount: '{count} diseases',
       companionList: '{animal} disease library', dogList: 'Dog disease library', catList: 'Cat disease library', companionIntro: 'Browse by condition, body system or severity.',
-      differentials: 'Other possible diagnoses', prognosis: 'Prognosis', emergencySigns: 'When to seek emergency veterinary care',
+      differentials: 'Differential Diagnosis', differentialHint: 'One alternative diagnosis per line. Include only evidence-supported conditions for this animal species; do not enter guesses. Add the supporting source in Veterinary references.', prognosis: 'Prognosis', emergencySigns: 'When to seek emergency veterinary care',
       references: 'Veterinary references', imageArticleReference: 'Image article', referencesEmpty: 'No verified veterinary references are listed yet.',
       addReferencesHint: 'One source per line: title | HTTPS URL or DOI. Put image credits in the photo attribution, not here.',
       addReferenceInvalid: 'Line {line}: use an HTTPS URL or a DOI, optionally preceded by a title and |.', imageSource: 'Image source', imageUnavailable: 'Verified image unavailable',
@@ -632,7 +632,7 @@
       caseSheet: 'Case Sheet / فۆڕمی کەیس', caseSheetUnavailable: 'فۆڕمی کەیس بار نەبوو. پەڕەکە نوێ بکەوە.',
       heroTitle: 'زانیاریی پزیشکیی ئاژەڵی متمانەپێکراو بدۆزەوە', heroLede: 'بەپێی جۆری ئاژەڵ یان نیشانە، نەخۆشییەکان بگەڕێ.', browseTitle: 'گەڕان بەپێی جۆری ئاژەڵ', homeTools: 'ئامرازەکان', homeAIDesc: 'دەربارەی نەخۆشییە ئاژەڵییەکان پرسیار بکە و فێر بە.', statDiseases: 'نەخۆشی', statSpecies: 'جۆری ئاژەڵ', homeDiseaseCount: '{count} نەخۆشی',
       companionList: 'کتێبخانەی نەخۆشییەکانی {animal}', companionIntro: 'بەپێی نەخۆشی، سیستەمی لەش یان توندی بگەڕێ.',
-      differentials: 'دەستنیشانکردنە گونجاوەکانی دیکە', prognosis: 'پێشبینی ئەنجامی نەخۆشی',
+      differentials: 'دەستنیشانکردنی جیاکەرەوە (Differential Diagnosis)', differentialHint: 'لە هەر هێڵێکدا یەک دەستنیشانی جیاواز بنووسە. تەنها نەخۆشیی پشتڕاستکراوەی گونجاو بۆ ئەم جۆرە ئاژەڵە و سەرچاوەکەی لە بەشی سەرچاوەکان بنووسە.', prognosis: 'پێشبینی ئەنجامی نەخۆشی',
       emergencySigns: 'کەی پێویستە بە پەلە پزیشکی ئاژەڵ ببینیت', references: 'سەرچاوە پزیشکییەکان', imageArticleReference: 'توێژینەوەی وێنە', referencesEmpty: 'هێشتا هیچ سەرچاوەیەکی پزیشکی پشتڕاستکراوە لێرە تۆمار نەکراوە.',
       addReferencesHint: 'هەر سەرچاوەیەک لە هێڵێک بنووسە: ناونیشان | بەستەری HTTPS یان DOI. زانیاریی خاوەندارێتی وێنە لە بەشی وێنە بنووسە.',
       addReferenceInvalid: 'هێڵی {line}: بەستەری HTTPS یان DOI بنووسە؛ دەتوانیت ناونیشان و | لە پێشیدا زیاد بکەیت.',
@@ -648,7 +648,7 @@
       caseSheet: 'استمارة الحالة', caseSheetUnavailable: 'تعذر تحميل الاستمارة. أعد تحميل الصفحة.',
       heroTitle: 'اعثر على معلومات بيطرية موثوقة', heroLede: 'استكشف الأمراض حسب الحيوان أو الأعراض.', browseTitle: 'استكشف حسب نوع الحيوان', homeTools: 'استكشف أدواتنا', homeAIDesc: 'اطرح أسئلة عن الأمراض البيطرية وتعلم من الدليل.', statDiseases: 'مرض', statSpecies: 'أنواع', homeDiseaseCount: '{count} مرض',
       companionList: 'مكتبة أمراض {animal}', companionIntro: 'تصفّح حسب المرض أو الجهاز أو درجة الشدة.',
-      differentials: 'التشخيصات المحتملة الأخرى', prognosis: 'مآل المرض', emergencySigns: 'متى تحتاج إلى رعاية بيطرية طارئة',
+      differentials: 'التشخيص التفريقي', differentialHint: 'اكتب تشخيصًا بديلًا واحدًا في كل سطر. أدرج فقط الحالات المدعومة بالأدلة لهذا النوع الحيواني، وأضف المرجع الداعم في قسم المراجع البيطرية.', prognosis: 'مآل المرض', emergencySigns: 'متى تحتاج إلى رعاية بيطرية طارئة',
       references: 'مراجع بيطرية', imageArticleReference: 'المقال المصاحب للصورة', referencesEmpty: 'لم تُدرج مراجع بيطرية موثّقة بعد.',
       addReferencesHint: 'كل مصدر في سطر: العنوان | رابط HTTPS أو DOI. ضع نسبة الصور إلى أصحابها في قسم الصورة.',
       addReferenceInvalid: 'السطر {line}: استخدم رابط HTTPS أو DOI، ويمكن إضافة عنوان متبوعًا بالرمز | قبله.', imageSource: 'مصدر الصورة', imageUnavailable: 'لا تتوفر صورة موثوقة',
@@ -2472,7 +2472,14 @@ function renderDetailPage(main, d) {
             </div>
             <p class="detail-card__lead"${en}>${esc(d.diagnosis)}</p>
             ${d.diagnosisFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'diagnosisFooter'))}</em></p>` : ''}
-            ${differentials.length ? `<h3 class="catalog-subheading">${esc(t('differentials'))}</h3><ul class="symptom-list"${en}>${differentials.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : `<div class="study-print-label"><h3 class="catalog-subheading">${esc(t('differentials'))}</h3><p>${esc(t('studyDifferentialMissing'))}</p></div>`}
+          </section>
+
+          <section class="detail-card" aria-labelledby="differentials-title">
+            <div class="detail-card__head">
+              <span class="detail-card__icon">${icon('compare')}</span>
+              <h2 id="differentials-title">${esc(t('differentials'))}</h2>
+            </div>
+            ${differentials.length ? `<ul class="symptom-list">${differentials.map(item => `<li dir="auto">${esc(item)}</li>`).join('')}</ul>` : `<p class="muted detail-card__lead">${esc(t('studyDifferentialMissing'))}</p>`}
           </section>
 
           ${d.postMortem ? `
@@ -2612,7 +2619,7 @@ function renderDetailPage(main, d) {
 function setupAtlasDetailDisclosures(main) {
   const small = window.matchMedia('(max-width: 760px)').matches;
   // Native details preserve headings and every original clinical text node.
-  const ids = ['symptoms-title', 'diagnosis-title', 'postmortem-title', 'treatment-title', 'prevention-title'];
+  const ids = ['symptoms-title', 'diagnosis-title', 'differentials-title', 'postmortem-title', 'treatment-title', 'prevention-title'];
   for (const id of ids) {
     const section = main.querySelector(`[aria-labelledby="${id}"]`);
     const head = section?.querySelector('.detail-card__head');
@@ -3552,6 +3559,11 @@ function renderDiseaseForm(main, { mode = 'add', disease = null } = {}) {
             <textarea class="input" id="add-diagnosis" rows="4" required dir="ltr" lang="en"></textarea>
           </div>
           <div class="field">
+            <label for="add-differentials">${esc(t('differentials'))}</label>
+            <textarea class="input" id="add-differentials" rows="5" maxlength="12000" dir="auto" aria-describedby="add-differentials-hint"></textarea>
+            <p class="field-hint" id="add-differentials-hint">${esc(t('differentialHint'))}</p>
+          </div>
+          <div class="field">
             <label for="add-postmortem">${esc(t('addPostMortem'))} <span class="req" aria-hidden="true">*</span></label>
             <textarea class="input" id="add-postmortem" rows="4" required dir="ltr" lang="en"></textarea>
           </div>
@@ -3870,6 +3882,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     for (const [id, field] of Object.entries(REFERENCE_FIELD_MAP)) setValue(id, normalizedReferences[field] || disease[field] || '');
     setValue('add-references', normalizedReferences.references.map(ref => ref.title + ' | ' + ref.url).join('\n'));
     setValue('add-symptoms', (disease.symptoms || []).join('\n'));
+    setValue('add-differentials', (Array.isArray(disease.differentials) ? disease.differentials : []).join('\n'));
     setValue('add-image-alt', disease.imageAlt || '');
     const systems = new Set(disease.systems || []);
     form.querySelectorAll('input[name="systems"]').forEach(input => { input.checked = systems.has(input.value); });
@@ -3926,6 +3939,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     symptoms: value('add-symptoms').split('\n').map(item => item.trim()).filter(Boolean),
     symptomTags: checked('symptomTags'),
     diagnosis: value('add-diagnosis'),
+    differentials: [...new Set(value('add-differentials').split('\n').map(item => item.trim()).filter(Boolean))],
     postMortem: value('add-postmortem'),
     treatment: value('add-treatment'),
     prevention: value('add-prevention'),
