@@ -2903,3 +2903,16 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
 .differential-link:focus-visible { outline:2px solid var(--primary);outline-offset:3px;border-radius:.15rem; }
 @media (max-width:760px) { .differential-link { min-height:44px; } }
 @media print { .differential-link .icon {display:none!important;} .differential-link {display:inline;min-height:0;text-decoration:underline;color:#155c61!important;} }
+
+/* Fifth category: responsive card, hero and browse tabs. */
+.animal-card[data-species="poultry"] .animal-card__photo,
+.atlas-list-hero[data-species="poultry"] .atlas-list-hero__image { background-image:url('images/redesign/poultry.webp'); }
+.atlas-species-switch { grid-template-columns:repeat(5,minmax(0,1fr)); }
+@media (min-width:1050px) { .animal-grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+@media (min-width:761px) and (max-width:1049px) { .animal-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:760px) {
+  .animal-card[data-species="poultry"]:last-child { grid-column:1/-1; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto; min-height:105px; }
+  .animal-card[data-species="poultry"]:last-child .animal-card__photo { grid-column:1; grid-row:1; aspect-ratio:1.45; height:100%; }
+  .atlas-species-switch { gap:.22rem;padding:.25rem; }
+  .atlas-species-tab { padding-inline:.15rem; }
+}

@@ -9,7 +9,8 @@ const species = [
   { id: 'dog', label: 'Dogs', title: 'Dog Disease Guide', description: 'Explore the VetAtlas dog disease guide, from skin and digestive conditions to immune-mediated and metabolic disorders.' },
   { id: 'cat', label: 'Cats', title: 'Cat Disease Guide', description: 'Explore the VetAtlas cat disease guide for feline urinary, dental, endocrine, and other conditions.' },
   { id: 'cattle', label: 'Cattle', title: 'Cattle Disease Guide', description: 'Explore the VetAtlas cattle disease guide for digestive, respiratory, udder, and other conditions in cattle.' },
-  { id: 'sheep', label: 'Sheep', title: 'Sheep Disease Guide', description: 'Explore the VetAtlas sheep disease guide, with entries on parasitic, bacterial, viral, and other conditions in sheep.' }
+  { id: 'sheep', label: 'Sheep', title: 'Sheep Disease Guide', description: 'Explore the VetAtlas sheep disease guide, with entries on parasitic, bacterial, viral, and other conditions in sheep.' },
+  { id: 'poultry', label: 'Poultry', title: 'Poultry Disease Guide', description: 'Browse the VetAtlas veterinary disease library for chickens and other domestic birds.' }
 ];
 const escape = value => String(value).replace(/[&<>"']/g, symbol =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[symbol]);
@@ -52,7 +53,7 @@ function page(path, title, description, content) {
     `  <meta name="description" content="${escape(description)}">`,
     `  <link rel="canonical" href="${site}/${path}">`,
     '  <link rel="icon" href="favicon.png" type="image/png">',
-    '  <link rel="stylesheet" href="style.css">',
+    '  <link rel="stylesheet" href="style.css?v=20261224-poultry">',
     '</head>', '<body>', '  <main class="container inner-page">',
     ...content, '  </main>', '</body>', '</html>', ''
   ].join('\n');
@@ -60,13 +61,13 @@ function page(path, title, description, content) {
 
 const directory = page(
   directoryPath,
-  'Veterinary Disease Directory for Dogs, Cats, Cattle & Sheep',
-  'Browse the free VetAtlas veterinary disease directory for dogs, cats, cattle, and sheep.',
+  'Veterinary Disease Directory for Dogs, Cats, Cattle, Sheep & Poultry',
+  'Browse the free VetAtlas veterinary disease directory for dogs, cats, cattle, sheep, and poultry.',
   [
     '    <header class="page-head">',
     '      <p><a href="./">VetAtlas home</a></p>',
     '      <h1>Veterinary Disease Directory</h1>',
-    '      <p>Browse the VetAtlas reference for dogs, cats, cattle, and sheep. For education only. Consult a licensed veterinarian.</p>',
+    '      <p>Browse the VetAtlas reference for dogs, cats, cattle, sheep, and poultry. For education only. Consult a licensed veterinarian.</p>',
     '      <nav class="directory-animals" aria-label="Animal disease guides">',
     ...species.map(({ id, label }) => `        <a class="btn btn--secondary btn--small" href="${guidePath(id)}">${label}</a>`),
     '      </nav>',
@@ -116,7 +117,7 @@ function guide({ id, label, title, description }) {
     '      </div>',
     '    </header>',
     '    <div class="directory-grid">',
-    ...sections,
+    ...(sections.length ? sections : ['      <p class="muted">No bundled disease entries yet. Open the interactive library for the latest published articles.</p>']),
     '    </div>'
   ]);
 }

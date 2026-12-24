@@ -214,7 +214,7 @@
       errorChoose: 'Choose data.json below to load the guide directly:',
       chooseDataFile: 'Choose data.json',
       notFoundTitle: 'That page is not in the field guide',
-      notFoundBody: 'The link may be old or mistyped. Return home or browse the cattle and sheep sections.',
+      notFoundBody: 'The link may be old or mistyped. Return home or browse the disease library.',
       notFoundBack: 'Return home'
     },
     ku: {
@@ -608,7 +608,7 @@
   /* ---------- Tiny helpers ---------- */
   const COMPANION_STRINGS = {
     en: {
-      navDog: 'Dogs', navCat: 'Cats', brandTagline: 'Veterinary disease reference',
+      navDog: 'Dogs', navCat: 'Cats', navPoultry: 'Poultry', poultryListTitle: 'Poultry diseases', poultryListIntro: 'Browse the poultry disease library for chickens and other domestic birds.', noPublishedTitle: 'No published disease entries yet', noPublishedBody: 'Verified articles will appear here as the library grows.', brandTagline: 'Veterinary disease reference',
       mobileBrowse: 'Browse', mobileChecker: 'Checker', mobileCompare: 'Compare', mobileAI: 'AI', mobileNavigation: 'Mobile navigation',
       detailOverview: 'Overview', detailReport: 'Report an issue', detailReadMore: 'Read full clinical guidance',
       studyTitle: 'Disease study guide', studyPrint: 'Print disease / PDF', studyDescription: 'Print the complete published disease information for studying, including clinical signs, diagnosis, differential diagnoses where recorded, treatment, prevention, safety notes and references. Separate from the clinical case sheet.', studyPrintHint: 'Choose a printer or save as PDF in your browser. Closed clinical sections are included automatically.', studyPrintError: 'Printing is unavailable in this browser.', studyDifferentialMissing: 'No separate differential list is recorded. See the diagnosis section for available diagnostic guidance.',
@@ -625,7 +625,7 @@
       comparePromptBody: 'Choose two diseases to compare. You can select diseases from different species.'
     },
     ku: {
-      navDog: 'سەگ', navCat: 'پشیلە', brandTagline: 'سەرچاوەی نەخۆشییە ئاژەڵییەکان',
+      navDog: 'سەگ', navCat: 'پشیلە', navPoultry: 'باڵندەی ماڵی', poultryListTitle: 'نەخۆشییەکانی باڵندەی ماڵی', poultryListIntro: 'کتێبخانەی نەخۆشییەکانی مریشک و باڵندە ماڵییەکانی دیکە ببینە.', noPublishedTitle: 'هێشتا هیچ نەخۆشییەک بڵاو نەکراوەتەوە', noPublishedBody: 'بابەتە پشتڕاستکراوەکان لێرە دەردەکەون بە فراوانبوونی کتێبخانەکە.', brandTagline: 'سەرچاوەی نەخۆشییە ئاژەڵییەکان',
       mobileBrowse: 'نەخۆشیەکان', mobileChecker: 'پشکنین', mobileCompare: 'بەراورد', mobileAI: 'AI', mobileNavigation: 'گەشتکردنی مۆبایل',
       detailOverview: 'پوختە', detailReport: 'ڕەخنە بنێرە', detailReadMore: 'ڕێنمایی کلینیکیی تەواو بخوێنەوە',
       studyTitle: 'بەڵگەی نەخۆشی بۆ خوێندن', studyPrint: 'چاپی نەخۆشی / PDF', studyDescription: 'هەموو زانیارییە بڵاوکراوەکانی نەخۆشی بۆ خوێندن چاپ بکە؛ نیشانە کلینیکییەکان، دەستنیشانکردن، دەستنیشانە جیاکەرەوەکان ئەگەر تۆمار کرابن، چارەسەر، پێشگیری، سەلامەتی و سەرچاوەکان. جیا لە فۆڕمی کەیسە.', studyPrintHint: 'لە وێبگەڕەکەت چاپکەر هەڵبژێرە یان وەک PDF پاشەکەوتی بکە. بەشە داخراوە کلینیکییەکانیش چاپ دەکرێن.', studyPrintError: 'چاپکردن لەم وێبگەڕەدا بەردەست نییە.', studyDifferentialMissing: 'لیستی جیاوازیی دەستنیشانکردن بە جیا تۆمار نەکراوە؛ زانیاریی بەردەست لە بەشی دەستنیشانکردن ببینە.',
@@ -641,7 +641,7 @@
       previousPage: 'پێشوو', nextPage: 'دواتر', pageCount: 'پەڕەی {page} لە {total}'
     },
     ar: {
-      navDog: 'الكلاب', navCat: 'القطط', brandTagline: 'مرجع الأمراض البيطرية',
+      navDog: 'الكلاب', navCat: 'القطط', navPoultry: 'الدواجن', poultryListTitle: 'أمراض الدواجن', poultryListIntro: 'تصفح مكتبة أمراض الدجاج والطيور المنزلية الأخرى.', noPublishedTitle: 'لا توجد مقالات أمراض منشورة بعد', noPublishedBody: 'ستظهر المقالات الموثقة هنا مع توسع المكتبة.', brandTagline: 'مرجع الأمراض البيطرية',
       mobileBrowse: 'الأمراض', mobileChecker: 'الأعراض', mobileCompare: 'مقارنة', mobileAI: 'AI', mobileNavigation: 'التنقل على الهاتف',
       detailOverview: 'نظرة عامة', detailReport: 'الإبلاغ عن مشكلة', detailReadMore: 'اقرأ الإرشادات السريرية الكاملة',
       studyTitle: 'دليل المرض للدراسة', studyPrint: 'طباعة المرض / PDF', studyDescription: 'اطبع جميع معلومات المرض المنشورة للدراسة، بما فيها العلامات السريرية والتشخيص والتشخيصات التفريقية المسجلة والعلاج والوقاية والسلامة والمراجع. منفصل عن استمارة الحالة السريرية.', studyPrintHint: 'اختر طابعة أو احفظ بصيغة PDF في متصفحك. تُدرج الأقسام السريرية المطوية تلقائيًا.', studyPrintError: 'الطباعة غير متاحة في هذا المتصفح.', studyDifferentialMissing: 'لم تُسجَّل قائمة تفريقية منفصلة. راجع قسم التشخيص للإرشادات المتوفرة.',
@@ -739,7 +739,7 @@
   function localizedName(d) { return tr(d?.name) || repairText(d?.id || 'Disease'); }
   function localizedSummary(d) { return tr(d?.summary) || ''; }
   function isCompanion(animal) { return animal === 'dog' || animal === 'cat'; }
-  function animalIcon(animal) { return animal === 'cattle' ? 'cow' : animal === 'sheep' ? 'sheep' : 'stethoscope'; }
+  function animalIcon(animal) { return animal === 'cattle' ? 'cow' : animal === 'sheep' ? 'sheep' : animal === 'poultry' ? 'bird' : 'stethoscope'; }
 
   function referenceLink(url) {
     if (typeof url !== 'string') return '';
@@ -1864,10 +1864,10 @@ function renderCompareTray() {
 function renderHome(main) {
   document.title = t('siteTitle');
   const total = state.data.diseases.length;
-  const order = ['dog', 'cat', 'cattle', 'sheep'];
+  const order = ['dog', 'cat', 'cattle', 'sheep', 'poultry'];
   const animalCards = [...state.data.animals].sort((a, b) => (order.indexOf(a.id) + 1 || 9) - (order.indexOf(b.id) + 1 || 9)).map(animal => {
     const count = state.data.diseases.filter(disease => disease.animal === animal.id).length;
-    const cardName = ({dog:'navDog',cat:'navCat',cattle:'navCattle',sheep:'navSheep'})[animal.id];
+    const cardName = ({dog:'navDog',cat:'navCat',cattle:'navCattle',sheep:'navSheep',poultry:'navPoultry'})[animal.id];
     return `<a class="animal-card" data-species="${esc(animal.id)}" href="#/${encodeURIComponent(animal.id)}">
       <span class="animal-card__photo" aria-hidden="true"></span>
       <div class="animal-card__copy">
@@ -2063,9 +2063,9 @@ function setupHomeSearch() {
 function renderListPage(main, animal) {
   const animalData = animalMeta(animal);
   const animalTitle = t('companionList', { animal: tr(animalData) });
-  const title = animal === 'cattle' ? t('cattleListTitle') : animal === 'sheep' ? t('sheepListTitle') :
+  const title = animal === 'cattle' ? t('cattleListTitle') : animal === 'sheep' ? t('sheepListTitle') : animal === 'poultry' ? t('poultryListTitle') :
     isCompanion(animal) && state.lang === 'en' ? t(animal === 'dog' ? 'dogList' : 'catList') : animalTitle;
-  const intro = animal === 'cattle' ? t('cattleListIntro') : animal === 'sheep' ? t('sheepListIntro') : t('companionIntro');
+  const intro = animal === 'cattle' ? t('cattleListIntro') : animal === 'sheep' ? t('sheepListIntro') : animal === 'poultry' ? t('poultryListIntro') : t('companionIntro');
   const total = state.data.diseases.filter(d => d.animal === animal).length;
   if (!state.listFilters[animal]) {
     state.listFilters[animal] = { q: '', type: 'all', system: 'all', severity: 'all', sort: 'az' };
@@ -2100,8 +2100,8 @@ function renderListPage(main, animal) {
       </header>
 
       <nav class="atlas-species-switch" aria-label="${esc(t('mobileBrowse'))}">
-        ${['dog','cat','cattle','sheep'].filter(id => state.data.animals.some(item => item.id === id)).map(id => {
-          const label = t(({dog:'navDog',cat:'navCat',cattle:'navCattle',sheep:'navSheep'})[id]);
+        ${['dog','cat','cattle','sheep','poultry'].filter(id => state.data.animals.some(item => item.id === id)).map(id => {
+          const label = t(({dog:'navDog',cat:'navCat',cattle:'navCattle',sheep:'navSheep',poultry:'navPoultry'})[id]);
           return `<a class="atlas-species-tab${id === animal ? ' is-active' : ''}" href="#/${encodeURIComponent(id)}"${id === animal ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
         }).join('')}
       </nav>
@@ -2301,9 +2301,9 @@ function refreshListResults(animal) {
     }).join('')}</ul>` : `
       <div class="empty-state">
         <span class="empty-state__icon">${icon('search')}</span>
-        <h3>${esc(t('noDiseasesTitle'))}</h3>
-        <p>${esc(t('noDiseasesBody'))}</p>
-        <button class="btn btn--secondary btn--small" type="button" data-reset-list>${esc(t('resetFilters'))}</button>
+        <h3>${esc(t(all.length ? 'noDiseasesTitle' : 'noPublishedTitle'))}</h3>
+        <p>${esc(t(all.length ? 'noDiseasesBody' : 'noPublishedBody'))}</p>
+        ${all.length ? `<button class="btn btn--secondary btn--small" type="button" data-reset-list>${esc(t('resetFilters'))}</button>` : ''}
       </div>`}
     ${pageCount > 1 ? `<div class="catalog-pagination">
       <button class="btn btn--secondary btn--small" type="button" data-list-page="${page - 1}"${page === 1 ? ' disabled' : ''}>${esc(t('previousPage'))}</button>
