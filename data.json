@@ -7896,5 +7896,283 @@
                 }
             ]
         }
-                 ]
+                 ],
+    "referenceBackfill": {
+        "cattle/foot-and-mouth-disease": [
+            {
+                "title": "Foot and mouth disease — WOAH",
+                "url": "https://www.woah.org/en/disease/foot-and-mouth-disease/"
+            }
+        ],
+        "cattle/brucellosis": [
+            {
+                "title": "Brucellosis — WOAH",
+                "url": "https://www.woah.org/en/disease/brucellosis/"
+            }
+        ],
+        "cattle/bovine-tuberculosis": [
+            {
+                "title": "Mammalian tuberculosis (mTB) — WOAH",
+                "url": "https://www.woah.org/en/disease/mammalian-tuberculosis-mtb/"
+            }
+        ],
+        "cattle/bovine-viral-diarrhea": [
+            {
+                "title": "Bovine Viral Diarrhea and Mucosal Disease Complex — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/infectious-diseases/bovine-viral-diarrhea/bovine-viral-diarrhea-and-mucosal-disease-complex"
+            }
+        ],
+        "cattle/lumpy-skin-disease": [
+            {
+                "title": "Lumpy Skin Disease — WOAH",
+                "url": "https://www.woah.org/en/disease/lumpy-skin-disease/"
+            }
+        ],
+        "cattle/anthrax": [
+            {
+                "title": "Anthrax — WOAH",
+                "url": "https://www.woah.org/en/disease/anthrax/"
+            }
+        ],
+        "cattle/blackleg": [
+            {
+                "title": "Blackleg in Animals — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/infectious-diseases/clostridial-diseases/blackleg-in-animals"
+            }
+        ],
+        "cattle/ketosis": [
+            {
+                "title": "Hyperketonemia in Cattle — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/metabolic-disorders/hyperketonemia-in-cattle/hyperketonemia-in-cattle"
+            }
+        ],
+        "cattle/theileriosis": [
+            {
+                "title": "Theileriosis in Animals — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/circulatory-system/blood-parasites/theileriosis-in-animals"
+            }
+        ],
+        "cattle/babesiosis": [
+            {
+                "title": "Babesiosis in Animals — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/circulatory-system/blood-parasites/babesiosis-in-animals"
+            }
+        ],
+        "cattle/fasciolosis": [
+            {
+                "title": "Fasciola hepatica in Ruminants — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/digestive-system/fluke-infections-in-ruminants/fasciola-hepatica-in-ruminants"
+            }
+        ],
+        "cattle/bovine-respiratory-disease": [
+            {
+                "title": "Overview of Bovine Respiratory Disease Complex — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/respiratory-system/bovine-respiratory-disease-complex/overview-of-bovine-respiratory-disease-complex"
+            }
+        ],
+        "sheep/enterotoxaemia": [
+            {
+                "title": "Enterotoxemias in Animals — Merck Veterinary Manual",
+                "url": "https://www.merckvetmanual.com/infectious-diseases/clostridial-diseases/enterotoxemias-in-animals"
+            }
+        ],
+        "sheep/ppr": [
+            {
+                "title": "Peste des petits ruminants — WOAH",
+                "url": "https://www.woah.org/en/disease/peste-des-petits-ruminants/"
+            }
+        ],
+        "sheep/sheep-pox": [
+            {
+                "title": "Sheep pox and goat pox — WOAH",
+                "url": "https://www.woah.org/en/disease/sheep-pox-and-goat-pox/"
+            }
+        ],
+        "sheep/scrapie": [
+            {
+                "title": "Disease Alert: Scrapie — USDA APHIS",
+                "url": "https://www.aphis.usda.gov/livestock-poultry-disease/sheep-goat/scrapie"
+            }
+        ],
+        "sheep/brucellosis-ovis": [
+            {
+                "title": "Ovine epididymitis (Brucella ovis) — WOAH",
+                "url": "https://www.woah.org/en/disease/ovine-epididymitis-brucella-ovis/"
+            }
+        ],
+        "sheep/orf": [
+            {
+                "title": "Contagious Ecthyma in Sheep and Goats — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/integumentary-system/pox-diseases/contagious-ecthyma-in-sheep-and-goats"
+            }
+        ],
+        "sheep/caseous-lymphadenitis": [
+            {
+                "title": "Caseous Lymphadenitis of Sheep and Goats — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/circulatory-system/lymphadenitis-and-lymphangitis-of-large-animals/caseous-lymphadenitis-of-sheep-and-goats"
+            }
+        ],
+        "sheep/coccidiosis": [
+            {
+                "title": "Coccidiosis of Sheep — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/digestive-system/coccidiosis/coccidiosis-of-sheep"
+            }
+        ],
+        "sheep/mange-scab": [
+            {
+                "title": "Sheep scab: how to spot and report the disease — GOV.UK",
+                "url": "https://www.gov.uk/guidance/sheep-scab"
+            }
+        ],
+        "sheep/fly-strike": [
+            {
+                "title": "Flystrike in livestock — NSW Government",
+                "url": "https://www.nsw.gov.au/regional-and-primary-industries/livestock/health-diseases/flystrike"
+            }
+        ],
+        "sheep/bluetongue": [
+            {
+                "title": "Bluetongue — WOAH",
+                "url": "https://www.woah.org/en/disease/bluetongue/"
+            }
+        ],
+        "sheep/foot-and-mouth-disease-sheep": [
+            {
+                "title": "Foot and mouth disease — WOAH",
+                "url": "https://www.woah.org/en/disease/foot-and-mouth-disease/"
+            }
+        ],
+        "sheep/anthrax-sheep": [
+            {
+                "title": "Anthrax — WOAH",
+                "url": "https://www.woah.org/en/disease/anthrax/"
+            }
+        ],
+        "sheep/pneumonia-sheep": [
+            {
+                "title": "Bacterial Bronchopneumonia in Sheep and Goats — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/respiratory-system/respiratory-diseases-of-sheep-and-goats/bacterial-bronchopneumonia-in-sheep-and-goats"
+            }
+        ],
+        "cat/toxoplasmosis": [
+            {
+                "title": "Toxoplasmosis in Cats — Cornell University College of Veterinary Medicine",
+                "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/toxoplasmosis-cats"
+            }
+        ],
+        "cattle/lameness": [
+            {
+                "title": "Overview of Lameness in Cattle — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/musculoskeletal-system/lameness-in-cattle/overview-of-lameness-in-cattle"
+            }
+        ],
+        "cattle/mastitis": [
+            {
+                "title": "Mastitis in Cattle — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/reproductive-system/mastitis-in-large-animals/mastitis-in-cattle"
+            }
+        ],
+        "cattle/bloat": [
+            {
+                "title": "Bloat in Ruminants — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/digestive-system/diseases-of-the-ruminant-forestomach/bloat-in-ruminants"
+            }
+        ],
+        "sheep/haemonchosis": [
+            {
+                "title": "Common Gastrointestinal Parasites of Small Ruminants — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/digestive-system/gastrointestinal-parasites-of-ruminants/common-gastrointestinal-parasites-of-small-ruminants"
+            }
+        ],
+        "dog/dog-canine-atlantoaxial-instability": [
+            {
+                "title": "Congenital and Inherited Spinal Cord Disorders in Dogs and Cats — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/nervous-system/congenital-and-inherited-anomalies-of-the-nervous-system-in-small-animals/congenital-and-inherited-spinal-cord-disorders-in-dogs-and-cats"
+            }
+        ],
+        "dog/dog-canine-chronic-superficial-keratitis-pannus": [
+            {
+                "title": "Pannus — American College of Veterinary Ophthalmologists",
+                "url": "https://www.acvo.org/common-conditions-1/2018/2/2/pannus"
+            }
+        ],
+        "dog/dog-carpal-hyperextension-in-dogs": [
+            {
+                "title": "Kang et al. (2026), Veterinary Sciences — canine carpal hyperextension case",
+                "url": "https://doi.org/10.3390/vetsci13111171"
+            }
+        ],
+        "dog/dog-chiari-like-malformation-with-syringomyelia-in-dogs": [
+            {
+                "title": "Rusbridge, Stringer and Knowler (2018) — Chiari-like malformation and syringomyelia",
+                "url": "https://doi.org/10.3389/fvets.2018.00280"
+            }
+        ],
+        "cat/cat-caudal-lumbar-vertebral-fracture-and-luxation-in-cats": [
+            {
+                "title": "Aartsen, van Stee and Meij (2026), Frontiers in Veterinary Science — feline spinal fracture/luxation clinical cases",
+                "url": "https://doi.org/10.3389/fvets.2026.1778936"
+            }
+        ],
+        "cat/cat-heart-base-chemodectoma-in-cats": [
+            {
+                "title": "Adetunji et al. (2023) — Malignant chemodectoma with hepatic metastasis in a cat",
+                "url": "https://doi.org/10.3389/fvets.2023.1216439"
+            }
+        ],
+        "cattle/distal-tibial-growth-plate-fracture-in-calves": [
+            {
+                "title": "Lemaitre et al. (2023), Veterinary Sciences — distal tibial fracture in calves",
+                "url": "https://doi.org/10.3390/vetsci10070463"
+            }
+        ],
+        "cattle/inherited-porencephaly-in-limousin-calves": [
+            {
+                "title": "Jacinto et al. (2026), Genetics Selection Evolution — inherited porencephaly in Limousin calves",
+                "url": "https://doi.org/10.1186/s12711-026-01057-6"
+            }
+        ],
+        "cattle/type-ii-osteogenesis-imperfecta-in-calves": [
+            {
+                "title": "Corbeau et al. (2024), Genetics Selection Evolution — osteogenesis imperfecta in Normande calves",
+                "url": "https://doi.org/10.1186/s12711-024-00909-3"
+            }
+        ],
+        "sheep/brachygnathia-cardiomegaly-and-renal-hypoplasia-syndrome-in-lambs": [
+            {
+                "title": "Woolley et al. (2020), BMC Genetics — brachygnathia, cardiomegaly and renal hypoplasia",
+                "url": "https://doi.org/10.1186/s12863-020-00913-8"
+            }
+        ],
+        "sheep/congenital-progressive-muscular-dystrophy-in-merino-sheep": [
+            {
+                "title": "Clayton et al. (2020), Acta Neuropathologica Communications — progressive muscular dystrophy in Merino sheep",
+                "url": "https://doi.org/10.1186/s40478-020-01017-1"
+            }
+        ],
+        "cattle/ringworm": [
+            {
+                "title": "Dermatophytosis in Cattle — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/integumentary-system/dermatophytosis/dermatophytosis-in-cattle"
+            }
+        ],
+        "cattle/retained-placenta": [
+            {
+                "title": "Retained Fetal Membranes in Cows — MSD Veterinary Manual",
+                "url": "https://www.merckvetmanual.com/reproductive-system/retained-fetal-membranes-in-large-animals-retained-placenta/retained-fetal-membranes-in-cows"
+            }
+        ],
+        "sheep/foot-rot": [
+            {
+                "title": "Contagious Footrot in Sheep — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/musculoskeletal-system/lameness-in-sheep/contagious-footrot-in-sheep"
+            }
+        ],
+        "sheep/mastitis-sheep": [
+            {
+                "title": "Mastitis in Ewes — MSD Veterinary Manual",
+                "url": "https://www.msdvetmanual.com/reproductive-system/mastitis-in-large-animals/mastitis-in-ewes"
+            }
+        ]
+    }
 }

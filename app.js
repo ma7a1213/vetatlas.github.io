@@ -612,7 +612,9 @@
       heroLede: 'A practical reference for cattle, sheep, dogs and cats, from first signs to prevention.',
       companionList: '{animal} disease library', dogList: 'Dog disease library', catList: 'Cat disease library', companionIntro: 'Browse by condition, body system or severity.',
       differentials: 'Other possible diagnoses', prognosis: 'Prognosis', emergencySigns: 'When to seek emergency veterinary care',
-      references: 'Veterinary references', imageSource: 'Image source', imageUnavailable: 'Verified image unavailable',
+      references: 'Veterinary references', imageArticleReference: 'Image article', referencesEmpty: 'No verified veterinary references are listed yet.',
+      addReferencesHint: 'One source per line: title | HTTPS URL or DOI. Put image credits in the photo attribution, not here.',
+      addReferenceInvalid: 'Line {line}: use an HTTPS URL or a DOI, optionally preceded by a title and |.', imageSource: 'Image source', imageUnavailable: 'Verified image unavailable',
       graphicImage: 'Show graphic clinical image', imageResized: 'Resized and converted to WebP',
       previousPage: 'Previous', nextPage: 'Next', pageCount: 'Page {page} of {total}',
       compareFeatureDesc: 'Compare signs, causes and care for two conditions, including across species.',
@@ -623,7 +625,9 @@
       heroLede: 'سەرچاوەیەکی کرداری بۆ نەخۆشییەکانی مانگا، مەڕ، سەگ و پشیلە.',
       companionList: 'کتێبخانەی نەخۆشییەکانی {animal}', companionIntro: 'بەپێی نەخۆشی، سیستەمی لەش یان توندی بگەڕێ.',
       differentials: 'دەستنیشانکردنە گونجاوەکانی دیکە', prognosis: 'پێشبینی ئەنجامی نەخۆشی',
-      emergencySigns: 'کەی پێویستە بە پەلە پزیشکی ئاژەڵ ببینیت', references: 'سەرچاوە پزیشکییەکان',
+      emergencySigns: 'کەی پێویستە بە پەلە پزیشکی ئاژەڵ ببینیت', references: 'سەرچاوە پزیشکییەکان', imageArticleReference: 'توێژینەوەی وێنە', referencesEmpty: 'هێشتا هیچ سەرچاوەیەکی پزیشکی پشتڕاستکراوە لێرە تۆمار نەکراوە.',
+      addReferencesHint: 'هەر سەرچاوەیەک لە هێڵێک بنووسە: ناونیشان | بەستەری HTTPS یان DOI. زانیاریی خاوەندارێتی وێنە لە بەشی وێنە بنووسە.',
+      addReferenceInvalid: 'هێڵی {line}: بەستەری HTTPS یان DOI بنووسە؛ دەتوانیت ناونیشان و | لە پێشیدا زیاد بکەیت.',
       imageSource: 'سەرچاوەی وێنە', imageUnavailable: 'وێنەی پشتڕاستکراوە بەردەست نییە',
       graphicImage: 'وێنەی کلینیکی توند پیشان بدە', imageResized: 'قەبارە گۆڕدراوە و کراوەتە WebP',
       previousPage: 'پێشوو', nextPage: 'دواتر', pageCount: 'پەڕەی {page} لە {total}'
@@ -633,7 +637,9 @@
       heroLede: 'مرجع عملي لأمراض الأبقار والأغنام والكلاب والقطط، من العلامات الأولى إلى الوقاية.',
       companionList: 'مكتبة أمراض {animal}', companionIntro: 'تصفّح حسب المرض أو الجهاز أو درجة الشدة.',
       differentials: 'التشخيصات المحتملة الأخرى', prognosis: 'مآل المرض', emergencySigns: 'متى تحتاج إلى رعاية بيطرية طارئة',
-      references: 'مراجع بيطرية', imageSource: 'مصدر الصورة', imageUnavailable: 'لا تتوفر صورة موثوقة',
+      references: 'مراجع بيطرية', imageArticleReference: 'المقال المصاحب للصورة', referencesEmpty: 'لم تُدرج مراجع بيطرية موثّقة بعد.',
+      addReferencesHint: 'كل مصدر في سطر: العنوان | رابط HTTPS أو DOI. ضع نسبة الصور إلى أصحابها في قسم الصورة.',
+      addReferenceInvalid: 'السطر {line}: استخدم رابط HTTPS أو DOI، ويمكن إضافة عنوان متبوعًا بالرمز | قبله.', imageSource: 'مصدر الصورة', imageUnavailable: 'لا تتوفر صورة موثوقة',
       graphicImage: 'عرض صورة سريرية قد تكون مزعجة', imageResized: 'أُعيد تحجيم الصورة وتحويلها إلى WebP',
       previousPage: 'السابق', nextPage: 'التالي', pageCount: 'الصفحة {page} من {total}'
     }
@@ -730,6 +736,190 @@
       return link.protocol === 'https:' && !link.username && !link.password ? link.href : '';
     } catch { return ''; }
   }
+  // Existing rows retain their original text until deliberately edited. Move only
+  // clearly separated, citation-only clauses; never consume clinical prose or photo credits.
+  const REFERENCE_FIELDS = [
+    'causativeAgent', 'affected', 'diagnosis', 'postMortem', 'treatment', 'prevention',
+    'zoonoticNote', 'notifiableNote', 'meatNote', 'prognosis',
+    'diagnosisFooter', 'postMortemFooter', 'treatmentFooter', 'preventionFooter'
+  ];
+  const REFERENCE_FIELD_MAP = {
+    'add-causative': 'causativeAgent', 'add-affected': 'affected', 'add-diagnosis': 'diagnosis',
+    'add-postmortem': 'postMortem', 'add-treatment': 'treatment', 'add-prevention': 'prevention',
+    'add-zoonotic-note': 'zoonoticNote', 'add-notifiable-note': 'notifiableNote', 'add-meat-note': 'meatNote'
+  };
+  const DOI_PATTERN = /^10\.\d{4,9}\/[-._;()/:a-z0-9+]+$/i;
+  function normalizeReferenceURL(value) {
+    if (typeof value !== 'string') return '';
+    const input = value.trim();
+    if (!input || input.length > 2048 || /[\u0000-\u001f\u007f\\]/.test(input)) return '';
+    let doi = input.replace(/^doi:\s*/i, '');
+    if (/^https?:\/\/(?:dx\.)?doi\.org\//i.test(input)) {
+      try {
+        const parsed = new URL(input);
+        if (parsed.username || parsed.password || parsed.port) return '';
+        doi = decodeURIComponent(parsed.pathname.slice(1));
+      } catch { return ''; }
+    }
+    if (DOI_PATTERN.test(doi)) return new URL('https://doi.org/' + doi.toLowerCase()).href;
+    if (!/^https:\/\//i.test(input) || /\s/.test(input)) return '';
+    try {
+      const url = new URL(input);
+      if (!url.hostname.includes('.') || url.username || url.password) return '';
+      return url.href;
+    } catch { return ''; }
+  }
+
+  function referenceTitle(value, url) {
+    return typeof value === 'string' && value.trim()
+      ? value.replace(/[\t\r\n]+/g, ' ').trim().slice(0, 320)
+      : new URL(url).hostname;
+  }
+
+  function uniqueReferences(items) {
+    const index = new Map();
+    for (const entry of items) {
+      const url = normalizeReferenceURL(entry?.url);
+      if (!url || index.has(url)) continue;
+      index.set(url, { title: referenceTitle(entry.title, url), url });
+    }
+    return [...index.values()];
+  }
+
+  function cleanLegacyLink(value) {
+    let link = value.trim().replace(/[.,;:]+$/, '');
+    // In a URL with balanced DOI parentheses, keep the closing parenthesis.
+    while (link.endsWith(')') && (link.match(/\)/g) || []).length > (link.match(/\(/g) || []).length) link = link.slice(0, -1);
+    return link.replace(/[.,;:]+$/, '');
+  }
+
+  function legacyTitle(text) {
+    return text.replace(/^[\s.,;:·•([–—-]+/, '').replace(/^and\s+/i, '')
+      .replace(/\]\($|[,;:\s([·•]+$/g, '').trim();
+  }
+
+  function plausibleReferenceLabel(value) {
+    if (!value) return true;
+    if (value.length > 320 || /[\r\n]/.test(value)) return false;
+    // Conservative: a reference label can be a sentence, but this rule will not
+    // delete anything that looks like clinical advice or several content sentences.
+    if (/\b(?:should|must|do not|when in doubt|requires?|seek|avoid|consider|treat with|consult (?:your|a)|contact (?:your|a)|monitor for|assessment is advised)\b/i.test(value)) return false;
+    return !/[.!?]\s+[A-Z]/.test(value.replace(/\b(?:et al|Fig|Figs|Dr|Prof|vol|no|pp|Jr|Sr)\./gi, word => word.slice(0, -1)).replace(/\b[A-Z]\./g, ''));
+  }
+
+  function readCitationBlock(text, explicit) {
+    const links = [...text.matchAll(/https?:\/\/[^\s<>"“”‘’\]]+|\b(?:doi:\s*)?10\.\d{4,9}\/[-._;()/:a-z0-9+]+/gi)];
+    const refs = [];
+    let previous = 0;
+    let clean = true;
+    for (const hit of links) {
+      const candidate = cleanLegacyLink(hit[0]);
+      const url = normalizeReferenceURL(candidate.replace(/^doi:\s*/i, ''));
+      const title = legacyTitle(text.slice(previous, hit.index));
+      previous = hit.index + hit[0].length;
+      if (!url) { clean = false; continue; }
+      const host = new URL(url).hostname;
+      if (/^(?:.+\.)?(?:creativecommons\.org|rightsstatements\.org)$/i.test(host)
+          || /\.(?:jpe?g|png|gif|webp|svg|avif)(?:[?#]|$)/i.test(url) || /\/wiki\/File:/i.test(url)) {
+        clean = false;
+        continue;
+      }
+      // A source embedded in normal clinical prose may supply a link, but its
+      // surrounding sentence is not a bibliographic title.
+      if (!explicit && /\b(?:(?:image|photo(?:graph)?)\s+(?:credit|source)|CC\s+BY(?:\s|$))/i.test(title)) { clean = false; continue; }
+      const labelIsCitation = plausibleReferenceLabel(title)
+        && (explicit || !title || /(?:manual|journal|guideline|university|et al\.)[\s,):]+$/i.test(title));
+      if (!labelIsCitation) clean = false;
+      refs.push({ title: labelIsCitation ? referenceTitle(title, url) : new URL(url).hostname, url });
+    }
+    if (text.slice(previous).trim() && !/^[\s().,;:·•\]}]+$/.test(text.slice(previous))) clean = false;
+    return { refs, standalone: clean && refs.length > 0 };
+  }
+
+  function isArticleReferenceURL(url) {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    const path = parsed.pathname;
+    return host === 'doi.org' || host === 'pubmed.ncbi.nlm.nih.gov' || host === 'pmc.ncbi.nlm.nih.gov'
+      || (host === 'www.ncbi.nlm.nih.gov' && /^\/pmc\/articles\//i.test(path))
+      || (/(?:^|\.)(?:frontiersin\.org|biomedcentral\.com|sciencedirect\.com|wiley\.com|plos\.org|mdpi\.com)$/i.test(host)
+        && /\/(?:articles?|doi|science|journal)\/|\/\d{4}-\d{4}\/\d+\//i.test(path));
+  }
+
+  function collectLegacyReferences(input) {
+    const markers = [...input.matchAll(/(^|[\r\n]|[.!?][ \t]+)[ \t]*(?:(References?(?:[ \t]*(?:and|\/)[ \t]*(?:image|photo)(?:[ \t]+credit)?)?|Additional[ \t]+reference|Current[ \t]+reference|Clinical[ \t]+(?:references?|reviews?)|Sources?|Primary[ \t]+(?:treatment[ \t]+)?study|Veterinary[ \t]+overview|Background)[ \t]*[:：]|((?:Clinical[ \t]+)?(?:images?|photos?|photographs?|image[ \t]+credits?|photo[ \t]+credits?|image[ \t]+sources?|MRI|CT)|Image[ \t]+license)[ \t]*[:：])/gim)];
+    const refs = [];
+    const imageArticles = [];
+    const erase = [];
+    const starts = markers.map(m => m.index + m[1].length);
+    const preamble = input.slice(0, starts[0] ?? input.length);
+    // Handle legacy standalone URL/DOI lines independently of prose.
+    let offset = 0;
+    for (const line of preamble.split(/(?<=\n)/)) {
+      const block = readCitationBlock(line, false);
+      refs.push(...block.refs);
+      if (block.standalone && /^\s*(?:https?:\/\/|(?:doi:\s*)?10\.\d+\/)/i.test(line)) erase.push([offset, offset + line.length]);
+      offset += line.length;
+    }
+    markers.forEach((marker, index) => {
+      const end = starts[index + 1] ?? input.length;
+      const isImageOnly = Boolean(marker[3]);
+      const mixed = /\b(?:image|photo)\b/i.test(marker[2] || '');
+      const section = input.slice(marker.index + marker[0].length, end);
+      const block = readCitationBlock(section, true);
+      if (isImageOnly) {
+        imageArticles.push(...block.refs.filter(ref => isArticleReferenceURL(ref.url)));
+        return;
+      }
+      refs.push(...block.refs);
+      if (!mixed && block.standalone) erase.push([starts[index], end]);
+    });
+    let prose = input;
+    for (const [start, end] of erase.reverse()) {
+      const left = prose.slice(0, start).trimEnd();
+      const right = prose.slice(end);
+      const separator = right.trim() && left ? '\n\n' : '';
+      prose = left + separator + right.trimStart();
+    }
+    return { prose: prose.trim(), refs, imageArticles };
+  }
+
+  function collectDiseaseReferences(record) {
+    const row = { ...record };
+    const supplement = state.data?.referenceBackfill?.[record?.animal + '/' + record?.id];
+    const refs = Array.isArray(record?.references) ? [...record.references] : Array.isArray(supplement) ? [...supplement] : [];
+    const imageArticles = [];
+    for (const field of REFERENCE_FIELDS) {
+      if (typeof row[field] !== 'string' || !row[field]) continue;
+      const result = collectLegacyReferences(row[field]);
+      row[field] = result.prose;
+      refs.push(...result.refs);
+      imageArticles.push(...result.imageArticles);
+    }
+    const creditedArticle = normalizeReferenceURL(record?.imageCredit?.source);
+    if (creditedArticle && isArticleReferenceURL(creditedArticle)) {
+      imageArticles.push({ title: referenceTitle(record.imageCredit.author, creditedArticle), url: creditedArticle });
+    }
+    row.references = uniqueReferences([...refs, ...imageArticles.map(ref => ({ title: 'Image article: ' + ref.title, url: ref.url }))]);
+    return row;
+  }
+
+  function readReferenceLines(value) {
+    const refs = [];
+    const errors = [];
+    const rows = value.split(/\r?\n/);
+    rows.forEach((raw, index) => {
+      const line = raw.trim();
+      if (!line) return;
+      const divider = line.lastIndexOf('|');
+      const title = divider < 0 ? '' : line.slice(0, divider).trim();
+      const url = normalizeReferenceURL(divider < 0 ? line : line.slice(divider + 1));
+      if (!url || title.length > 320) { errors.push(index + 1); return; }
+      refs.push({ title: referenceTitle(title, url), url });
+    });
+    return { refs: uniqueReferences(refs), errors };
+  }
+
   function localizedClinicalFooter(d, section) {
     const value = d?.[section];
     if (typeof value === 'string') return value;
@@ -2140,6 +2330,7 @@ function renderClinicalImage(d) {
 }
 
 function renderDetailPage(main, d) {
+  d = collectDiseaseReferences(d);
   const animal = animalMeta(d.animal);
   const en = state.lang === 'en' ? '' : ' lang="en" dir="ltr"';
   const otherNames = ['en', 'ku', 'ar']
@@ -2152,10 +2343,15 @@ function renderDetailPage(main, d) {
   const alternate = d.conditionKey && state.data.diseases.find(item => item.conditionKey === d.conditionKey && item.animal !== d.animal);
   const differentials = Array.isArray(d.differentials) ? d.differentials : [];
   const emergency = Array.isArray(d.emergencySigns) ? d.emergencySigns : [];
-  const references = (Array.isArray(d.references) ? d.references : []).map(ref => {
-    const url = referenceLink(ref?.url);
-    return url && typeof ref.title === 'string' ? `<li><a href="${esc(url)}" rel="noreferrer">${esc(ref.title)}</a></li>` : '';
-  }).filter(Boolean);
+  const references = d.references.map(({ url, title }) => {
+    const imagePrefix = 'Image article: ';
+    const label = title.startsWith(imagePrefix) ? t('imageArticleReference') + ': ' + title.slice(imagePrefix.length) : title;
+    return `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(label)}</bdi></a></li>`;
+  }).join('');
+  const referencesSection = `<section class="detail-card detail-references" aria-labelledby="references-title">
+    <h2 id="references-title">${esc(t('references'))}</h2>
+    ${references ? `<ul class="symptom-list">${references}</ul>` : `<p class="muted">${esc(t('referencesEmpty'))}</p>`}
+  </section>`;
   document.title = `${localizedName(d)} — VetAtlas`;
 
   main.innerHTML = `
@@ -2257,10 +2453,6 @@ function renderDetailPage(main, d) {
             ${d.preventionFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'preventionFooter'))}</em></p>` : ''}
           </section>
 
-          ${references.length ? `<section class="detail-card" aria-labelledby="references-title">
-            <h2 id="references-title">${esc(t('references'))}</h2><ul class="symptom-list"${en}>${references.join('')}</ul>
-          </section>` : ''}
-
           ${d.notifiable ? `
           <div class="info-callout info-callout--warning">
             ${icon('alert')}
@@ -2340,6 +2532,7 @@ function renderDetailPage(main, d) {
           </section>
         </aside>
       </div>
+      ${referencesSection}
     </div>`;
 
   const compareButton = main.querySelector('[data-detail-compare]');
@@ -3316,6 +3509,18 @@ function renderDiseaseForm(main, { mode = 'add', disease = null } = {}) {
           </div>
         </section>
 
+        <section class="detail-card add-section" aria-labelledby="add-references-title">
+          <div class="detail-card__head">
+            <span class="detail-card__icon">${icon('book')}</span>
+            <h2 id="add-references-title">${esc(t('references'))}</h2>
+          </div>
+          <div class="field">
+            <label for="add-references">${esc(t('references'))}</label>
+            <textarea class="input" id="add-references" rows="5" maxlength="12000" dir="auto" aria-describedby="add-references-hint" spellcheck="false"></textarea>
+            <p class="field-hint" id="add-references-hint">${esc(t('addReferencesHint'))}</p>
+          </div>
+        </section>
+
         <div class="add-actions">
           ${isEdit ? '<button class="btn btn--danger" type="button" id="delete-disease-button">Delete disease</button>' : ''}
           <button class="btn btn--primary" type="submit" id="add-submit" disabled>
@@ -3528,16 +3733,10 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     setValue('add-summary-ku', disease.summary?.ku || '');
     setValue('add-summary-ar', disease.summary?.ar || '');
     setValue('add-aliases', (disease.aliases || []).join(', '));
-    setValue('add-causative', disease.causativeAgent || '');
-    setValue('add-affected', disease.affected || '');
+    const normalizedReferences = collectDiseaseReferences(disease);
+    for (const [id, field] of Object.entries(REFERENCE_FIELD_MAP)) setValue(id, normalizedReferences[field] || disease[field] || '');
+    setValue('add-references', normalizedReferences.references.map(ref => ref.title + ' | ' + ref.url).join('\n'));
     setValue('add-symptoms', (disease.symptoms || []).join('\n'));
-    setValue('add-diagnosis', disease.diagnosis || '');
-    setValue('add-postmortem', disease.postMortem || '');
-    setValue('add-treatment', disease.treatment || '');
-    setValue('add-prevention', disease.prevention || '');
-    setValue('add-zoonotic-note', disease.zoonoticNote || '');
-    setValue('add-notifiable-note', disease.notifiableNote || '');
-    setValue('add-meat-note', disease.meatNote || '');
     setValue('add-image-alt', disease.imageAlt || '');
     const systems = new Set(disease.systems || []);
     form.querySelectorAll('input[name="systems"]').forEach(input => { input.checked = systems.has(input.value); });
@@ -3670,8 +3869,13 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
       return;
     }
     if (submit?.disabled) return;
-    const payload = collect();
+    const entered = readReferenceLines(value('add-references'));
+    const payload = collectDiseaseReferences({ ...collect(), references: entered.refs });
     const problems = validate(payload);
+    if (entered.errors.length) {
+      markInvalid('add-references');
+      problems.push(...entered.errors.slice(0, 10).map(line => t('addReferenceInvalid', { line: formatNumber(line) })));
+    }
     if (problems.length) {
       showErrors(problems);
       return;

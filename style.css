@@ -2444,3 +2444,7 @@ details[open] > summary .disclosure-chevron { rotate: 180deg; }
 .directory-grid h2 { margin-block-end: .55rem; }
 .directory-grid ul { margin-block-end: 0; }
 .directory-grid li + li { margin-block-start: .32rem; }
+
+/* Dedicated references section */
+.detail-references { margin-block-start: 1rem; }
+.detail-references a { overflow-wrap: anywhere; }
