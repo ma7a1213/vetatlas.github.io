@@ -609,7 +609,8 @@
   const COMPANION_STRINGS = {
     en: {
       navDog: 'Dogs', navCat: 'Cats', brandTagline: 'Veterinary disease reference',
-      heroLede: 'A practical reference for cattle, sheep, dogs and cats, from first signs to prevention.',
+      caseSheet: 'Case Sheet', caseSheetUnavailable: 'Case Sheet could not load. Try reloading.',
+      heroTitle: 'Find reliable veterinary information', heroLede: 'Explore diseases by animal or symptom.', browseTitle: 'Explore by species', homeTools: 'Explore our tools', homeAIDesc: 'Ask about veterinary conditions and learn from the guide.', statDiseases: 'diseases', statSpecies: 'species', homeDiseaseCount: '{count} diseases',
       companionList: '{animal} disease library', dogList: 'Dog disease library', catList: 'Cat disease library', companionIntro: 'Browse by condition, body system or severity.',
       differentials: 'Other possible diagnoses', prognosis: 'Prognosis', emergencySigns: 'When to seek emergency veterinary care',
       references: 'Veterinary references', imageArticleReference: 'Image article', referencesEmpty: 'No verified veterinary references are listed yet.',
@@ -622,7 +623,8 @@
     },
     ku: {
       navDog: 'سەگ', navCat: 'پشیلە', brandTagline: 'سەرچاوەی نەخۆشییە ئاژەڵییەکان',
-      heroLede: 'سەرچاوەیەکی کرداری بۆ نەخۆشییەکانی مانگا، مەڕ، سەگ و پشیلە.',
+      caseSheet: 'Case Sheet / فۆڕمی کەیس', caseSheetUnavailable: 'فۆڕمی کەیس بار نەبوو. پەڕەکە نوێ بکەوە.',
+      heroTitle: 'زانیاریی پزیشکیی ئاژەڵی متمانەپێکراو بدۆزەوە', heroLede: 'بەپێی جۆری ئاژەڵ یان نیشانە، نەخۆشییەکان بگەڕێ.', browseTitle: 'گەڕان بەپێی جۆری ئاژەڵ', homeTools: 'ئامرازەکان', homeAIDesc: 'دەربارەی نەخۆشییە ئاژەڵییەکان پرسیار بکە و فێر بە.', statDiseases: 'نەخۆشی', statSpecies: 'جۆری ئاژەڵ', homeDiseaseCount: '{count} نەخۆشی',
       companionList: 'کتێبخانەی نەخۆشییەکانی {animal}', companionIntro: 'بەپێی نەخۆشی، سیستەمی لەش یان توندی بگەڕێ.',
       differentials: 'دەستنیشانکردنە گونجاوەکانی دیکە', prognosis: 'پێشبینی ئەنجامی نەخۆشی',
       emergencySigns: 'کەی پێویستە بە پەلە پزیشکی ئاژەڵ ببینیت', references: 'سەرچاوە پزیشکییەکان', imageArticleReference: 'توێژینەوەی وێنە', referencesEmpty: 'هێشتا هیچ سەرچاوەیەکی پزیشکی پشتڕاستکراوە لێرە تۆمار نەکراوە.',
@@ -634,7 +636,8 @@
     },
     ar: {
       navDog: 'الكلاب', navCat: 'القطط', brandTagline: 'مرجع الأمراض البيطرية',
-      heroLede: 'مرجع عملي لأمراض الأبقار والأغنام والكلاب والقطط، من العلامات الأولى إلى الوقاية.',
+      caseSheet: 'استمارة الحالة', caseSheetUnavailable: 'تعذر تحميل الاستمارة. أعد تحميل الصفحة.',
+      heroTitle: 'اعثر على معلومات بيطرية موثوقة', heroLede: 'استكشف الأمراض حسب الحيوان أو الأعراض.', browseTitle: 'استكشف حسب نوع الحيوان', homeTools: 'استكشف أدواتنا', homeAIDesc: 'اطرح أسئلة عن الأمراض البيطرية وتعلم من الدليل.', statDiseases: 'مرض', statSpecies: 'أنواع', homeDiseaseCount: '{count} مرض',
       companionList: 'مكتبة أمراض {animal}', companionIntro: 'تصفّح حسب المرض أو الجهاز أو درجة الشدة.',
       differentials: 'التشخيصات المحتملة الأخرى', prognosis: 'مآل المرض', emergencySigns: 'متى تحتاج إلى رعاية بيطرية طارئة',
       references: 'مراجع بيطرية', imageArticleReference: 'المقال المصاحب للصورة', referencesEmpty: 'لم تُدرج مراجع بيطرية موثّقة بعد.',
@@ -1063,6 +1066,7 @@
     updateMenuButton();
     const nav = document.getElementById('primary-nav');
     if (nav) nav.setAttribute('aria-label', state.lang === 'ar' ? 'التنقل الرئيسي' : state.lang === 'ku' ? 'گەشتکردنی سەرەکی' : 'Primary navigation');
+    document.querySelector('.desktop-nav')?.setAttribute('aria-label', state.lang === 'ar' ? 'التنقل السريع' : state.lang === 'ku' ? 'گەشتکردنی خێرا' : 'Quick navigation');
     applyAuthUI();
   }
 
@@ -1113,7 +1117,7 @@
       : route?.view === 'edit' ? 'add'
       : ['account', 'ai-settings'].includes(route?.view) ? 'account'
       : '';
-    document.querySelectorAll('.primary-nav a[data-nav]').forEach(link => {
+    document.querySelectorAll('.primary-nav a[data-nav], .desktop-nav a[data-nav]').forEach(link => {
       const active = link.dataset.nav === section;
       link.classList.toggle('is-active', active);
       if (active) link.setAttribute('aria-current', 'page');
@@ -1562,9 +1566,11 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       case 'detail':
         if (route.disease) {
           renderDetailPage(main, route.disease);
-          cleanupView = mountFeedback(main.querySelector('[data-disease-feedback]'), 'mountReport', {
+          const disposeFeedback = mountFeedback(main.querySelector('[data-disease-feedback]'), 'mountReport', {
             lang: state.lang, diseaseId: route.disease.id, animal: route.disease.animal
           });
+          const disposeCase = mountDiseaseCaseSheet(main, route.disease);
+          cleanupView = () => { disposeCase?.(); disposeFeedback?.(); };
         } else renderNotFound(main);
         break;
       case 'compare': renderComparePage(main, route.params); break;
@@ -1623,6 +1629,36 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       if (!cancelled && host.isConnected && method !== 'mountUnread') host.textContent = t('feedbackUnavailable');
     });
     return () => { cancelled = true; dispose?.(); };
+  }
+
+  function mountDiseaseCaseSheet(main, disease) {
+    const host = main.querySelector('[data-case-sheet]');
+    const opener = main.querySelector('[data-case-sheet-open]');
+    if (!host || !opener || cloudPending) return;
+    let cancelled = false;
+    let dispose;
+    const options = {
+      lang: state.lang,
+      disease: localizedName(disease),
+      species: tr(animalMeta(disease.animal)),
+      diseaseEn: disease.name?.en || localizedName(disease),
+      speciesEn: animalMeta(disease.animal)?.en || disease.animal
+    };
+    const reveal = () => {
+      const details = host.querySelector('details');
+      if (details) details.open = true;
+      host.scrollIntoView({ block: 'start', behavior: 'instant' });
+      details?.querySelector('summary')?.focus({ preventScroll: true });
+    };
+    import('./case-sheet.js?v=20261224-case').then(({ mountCaseSheet }) => {
+      if (cancelled || !host.isConnected) return;
+      dispose = mountCaseSheet(host, options);
+      opener.disabled = false;
+      opener.addEventListener('click', reveal);
+    }).catch(() => {
+      if (!cancelled && host.isConnected) host.textContent = t('caseSheetUnavailable');
+    });
+    return () => { cancelled = true; opener.removeEventListener('click', reveal); dispose?.(); };
   }
 
   function renderFeedbackPage(main) {
@@ -1804,22 +1840,17 @@ function renderCompareTray() {
 function renderHome(main) {
   document.title = t('siteTitle');
   const total = state.data.diseases.length;
-  const animalCards = state.data.animals.map((animal, index) => {
+  const order = ['dog', 'cat', 'cattle', 'sheep'];
+  const animalCards = [...state.data.animals].sort((a, b) => (order.indexOf(a.id) + 1 || 9) - (order.indexOf(b.id) + 1 || 9)).map(animal => {
     const count = state.data.diseases.filter(disease => disease.animal === animal.id).length;
-    const evenTheme = index % 2 === 0;
-    const isDefaultCattle = animal.id === 'cattle';
-    const isDefaultSheep = animal.id === 'sheep';
-    const iconName = 'stethoscope';
-    const description = isDefaultCattle ? t('cattleDesc') : isDefaultSheep ? t('sheepDesc') : `${tr(animal)} ${t('conditionsCount', { count })}`;
-    const cardClass = evenTheme ? 'animal-card--cattle' : 'animal-card--sheep';
-    return `<a class="animal-card ${cardClass}" href="#/${encodeURIComponent(animal.id)}">
-      <span class="animal-card__count">${formatNumber(count)}</span>
+    const cardName = ({dog:'navDog',cat:'navCat',cattle:'navCattle',sheep:'navSheep'})[animal.id];
+    return `<a class="animal-card" data-species="${esc(animal.id)}" href="#/${encodeURIComponent(animal.id)}">
+      <span class="animal-card__photo" aria-hidden="true"></span>
       <div class="animal-card__copy">
-        <span class="animal-card__kicker">${icon(iconName)} ${esc(tr(animal))}</span>
-        <h3>${esc(tr(animal))}</h3>
-        <p>${esc(description)}</p>
+        <h3>${esc(cardName ? t(cardName) : tr(animal))}</h3>
+        <p>${esc(t('homeDiseaseCount', { count: formatNumber(count) }))}</p>
       </div>
-      <span class="animal-card__cta">${esc(t('viewDetails'))}<span>${icon('arrow-right')}</span></span>
+      <span class="animal-card__cta" aria-hidden="true">${icon('arrow-right')}</span>
     </a>`;
   }).join('');
 
@@ -1827,8 +1858,7 @@ function renderHome(main) {
     <section class="home-hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">${esc(t('heroEyebrow'))}</p>
-          <h1><bdi lang="en" dir="ltr">VetAtlas</bdi> <em>${esc(t('heroTitle'))}</em></h1>
+          <h1>${esc(t('heroTitle'))}</h1>
           <p class="lede">${esc(t('heroLede'))}</p>
           <div class="hero-search">
             <form role="search" id="home-search-form" class="search-control" autocomplete="off">
@@ -1837,7 +1867,7 @@ function renderHome(main) {
               <input class="input" id="home-search" type="search" placeholder="${esc(t('heroSearchPlaceholder'))}"
                 aria-controls="home-search-results" autocomplete="off" spellcheck="false">
               <button class="clear-search" id="home-search-clear" type="button" hidden aria-label="${esc(t('clear'))}">${icon('x')}</button>
-              <span class="hero-search__kbd" aria-hidden="true">/</span>
+              <button class="btn btn--primary hero-search__submit" type="submit" aria-label="${esc(t('heroSearchLabel'))}">${icon('search')}</button>
             </form>
             <div class="home-search-results" id="home-search-results" aria-live="polite" hidden></div>
           </div>
@@ -1847,33 +1877,16 @@ function renderHome(main) {
             <button class="quick-tag" type="button" data-quick-search="${esc(t('heroQuickFever'))}">${esc(t('heroQuickFever'))}</button>
             <button class="quick-tag" type="button" data-quick-search="${esc(t('heroQuickBloat'))}">${esc(t('heroQuickBloat'))}</button>
           </div>
-          <div class="hero-stats" aria-label="Reference statistics">
-            <div class="hero-stat"><strong>${formatNumber(total)}</strong><span>${esc(t('statDiseases'))}</span></div>
-            <div class="hero-stat"><strong>${formatNumber(state.data.animals.length)}</strong><span>${esc(t('statSpecies'))}</span></div>
-            <div class="hero-stat"><strong>3</strong><span>${esc(t('statLanguages'))}</span></div>
-          </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="hero-art__frame">
-            <div class="hero-art__label"><span>VetAtlas</span><strong>${esc(t('brandTagline'))}</strong></div>
-            <svg class="hero-art__cow"><use href="#i-cow"></use></svg>
-            <svg class="hero-art__sheep"><use href="#i-sheep"></use></svg>
-            <div class="hero-art__grass"></div>
-          </div>
-          <div class="hero-float hero-float--one">${icon('stethoscope')}<span>${esc(t('navChecker'))}</span></div>
-          <div class="hero-float hero-float--two">${icon('book')}<span>${formatNumber(total)} ${esc(t('statDiseases'))}</span></div>
-        </div>
+        <div class="hero-art" aria-hidden="true"></div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section home-species">
       <div class="container">
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">${esc(t('browseEyebrow'))}</p>
-            <h2>${esc(t('browseTitle'))}</h2>
-          </div>
-          <p>${esc(t('browseLead'))}</p>
+          <h2>${esc(t('browseTitle'))}</h2>
+          <a class="home-directory" href="diseases.html">${esc(t('navDirectory'))} ${icon('arrow-right')}</a>
         </div>
         <div class="animal-grid">
           ${animalCards}
@@ -1881,15 +1894,9 @@ function renderHome(main) {
       </div>
     </section>
 
-    <section class="section">
+    <section class="section home-tools">
       <div class="container">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">${esc(t('featuresEyebrow'))}</p>
-            <h2>${esc(t('featuresTitle'))}</h2>
-          </div>
-          <p>${esc(t('featuresLead'))}</p>
-        </div>
+        <h2 class="sr-only">${esc(t('homeTools'))}</h2>
         <div class="feature-strip">
           <a class="feature-strip__item" href="#/compare">
             <span class="feature-strip__icon">${icon('compare')}</span>
@@ -1901,11 +1908,16 @@ function renderHome(main) {
             <span><h3>${esc(t('checkerFeatureTitle'))}</h3><p>${esc(t('checkerFeatureDesc'))}</p></span>
             <span class="feature-strip__arrow">${icon('arrow-right')}</span>
           </a>
-          <a class="feature-strip__item" href="diseases.html">
-            <span class="feature-strip__icon">${icon('book')}</span>
-            <span><h3>${esc(t('navDirectory'))}</h3><p>${esc(t('guideFeatureDesc'))}</p></span>
+          <a class="feature-strip__item" href="#/assistant">
+            <span class="feature-strip__icon">${icon('spark')}</span>
+            <span><h3>${esc(t('navAI'))}</h3><p>${esc(t('homeAIDesc'))}</p></span>
             <span class="feature-strip__arrow">${icon('arrow-right')}</span>
           </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">${icon('book')}<strong>${formatNumber(total)}</strong><span>${esc(t('statDiseases'))}</span></div>
+          <div class="hero-stat">${icon('stethoscope')}<strong>${formatNumber(state.data.animals.length)}</strong><span>${esc(t('statSpecies'))}</span></div>
+          <div class="hero-stat">${icon('globe')}<strong>${formatNumber(3)}</strong><span>${esc(t('statLanguages'))} <small>(English / کوردی / العربية)</small></span></div>
         </div>
       </div>
     </section>
@@ -2384,6 +2396,7 @@ function renderDetailPage(main, d) {
               ${icon(isComparing(d) ? 'check' : 'compare')} <span>${esc(isComparing(d) ? t('inComparison') : t('addToCompare'))}</span>
             </button>
             <a class="btn btn--secondary btn--small" href="#/assistant?${esc(new URLSearchParams({ animal: d.animal, disease: d.id }).toString())}">${icon('spark')} ${esc(t('askAI'))}</a>
+            <button class="btn btn--secondary btn--small" type="button" data-case-sheet-open disabled>${icon('book')} ${esc(t('caseSheet'))}</button>
             <a class="btn btn--ghost btn--small" data-admin-only hidden href="${diseasePath(d, 'edit')}">${icon('edit')} ${esc(t('editDisease'))}</a>
 
           </div>
@@ -2532,6 +2545,7 @@ function renderDetailPage(main, d) {
           </section>
         </aside>
       </div>
+      <div data-case-sheet></div>
       ${referencesSection}
     </div>`;
 

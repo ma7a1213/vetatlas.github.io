@@ -2448,3 +2448,244 @@ details[open] > summary .disclosure-chevron { rotate: 180deg; }
 /* Dedicated references section */
 .detail-references { margin-block-start: 1rem; }
 .detail-references a { overflow-wrap: anywhere; }
+
+/* ---------- VetAtlas visual system, 2026-12 ---------- */
+:root {
+  --bg:#f6f8f7; --bg-soft:#edf3f1; --surface:#fff; --surface-raised:#fff; --surface-tinted:#e9f3ef;
+  --ink:#102b32; --ink-soft:#36484c; --muted:#546a70; --line:#d5e1df; --line-strong:#afc5c2;
+  --green-950:#09332e; --green-900:#0a5c50; --green-850:#125b51; --green-800:#07554a;
+  --green-700:#08695c; --green-600:#0c7869; --green-500:#168d79;
+  --green-200:#bde5db; --green-100:#daeee9; --green-50:#e8f4f1; --lime:#a8eadd;
+  --radius-xs:6px; --radius-sm:9px; --radius:13px; --radius-lg:16px; --radius-xl:20px;
+  --header-height:68px; --container:1220px;
+  --font-display:var(--font-body);
+  --shadow-sm:0 1px 3px #102b3210,0 4px 12px #102b3207;
+  --shadow-md:0 9px 26px #102b3218; --shadow-lg:0 18px 48px #102b3225;
+  --action:#08695c; --action-text:#fff; --action-hover:#07554a;
+  --hero-bg:#e6f3f0; --hero-image-bg: #d0e8e2;
+  --tile-photo-bg:#e2eae6;
+}
+[data-theme="dark"] {
+  --bg:#071116; --bg-soft:#0c191e; --surface:#101e24; --surface-raised:#14252b; --surface-tinted:#142b2e;
+  --ink:#f1f6f5; --ink-soft:#d4e0e1; --muted:#a6babf; --line:#293d46; --line-strong:#48616a;
+  --green-950:#092c29; --green-900:#0b534b; --green-850:#124c46; --green-800:#a2f3df;
+  --green-700:#6be2c9; --green-600:#5cddc1; --green-500:#61d9c1; --green-200:#28645e;
+  --green-100:#1a3d3c; --green-50:#142d30; --lime:#98ebd8;
+  --shadow-sm:0 2px 8px #0003; --shadow-md:0 8px 24px #0005; --shadow-lg:0 18px 48px #0008;
+  --action:#6adfc7; --action-text:#082a25; --action-hover:#a1efdf;
+  --hero-bg:#0a1a1e; --hero-image-bg:#0d3032;
+  --tile-photo-bg:#14252b;
+}
+body { font-size:15px; line-height:1.6; }
+h1,h2,h3,h4 { font-family:var(--font-body); font-weight:750; }
+h1 { font-size:clamp(2rem,4vw,3.5rem); }
+h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
+[data-theme="dark"] ::selection { background:#30756b;color:#fff; }
+.site-header { background:var(--bg); backdrop-filter:none; }
+.edu-strip { background:var(--surface-tinted);color:var(--ink-soft); }
+.edu-strip .icon { color:var(--green-700); }
+.brand__mark { background:transparent;color:var(--green-700);box-shadow:none; }
+.brand__mark .icon { width:85%;height:85%; }
+.brand__name { font-size:1.66rem;font-weight:800;letter-spacing:-.05em; }
+.brand__name span { color:inherit; }
+.brand__tagline { display:none; }
+.language-picker,.icon-button { border-radius:9px;border-color:var(--line-strong); }
+.icon-button .icon { color:var(--green-700); }
+.header-tools { gap:.5rem; }
+.primary-nav { border-radius:0 0 12px 12px; }
+.primary-nav a.is-active { background:var(--surface-tinted); }
+.btn { border-radius:9px; }
+.btn--primary { background:var(--action);color:var(--action-text);box-shadow:var(--shadow-sm); }
+@media(hover:hover) and (pointer:fine) { .btn--primary:hover { background:var(--action-hover);color:var(--action-text); } }
+[data-theme="dark"] .btn--danger { color:#28100d; }
+.desktop-nav,.desktop-account { display:none; }
+@media(min-width:1160px) {
+  .desktop-nav { display:flex;align-items:center;gap:.35rem;margin-inline-start:auto; }
+  .desktop-nav a { color:var(--ink-soft);font-size:.84rem;font-weight:650;text-decoration:none;padding:.55rem .45rem;border-block-end:2px solid transparent;border-radius:3px;white-space:nowrap; }
+  .desktop-nav a.is-active { color:var(--green-700);border-block-end-color:var(--green-600); }
+  .desktop-nav a:hover { color:var(--green-700); }
+  .desktop-account { display:inline-flex;order:3;white-space:nowrap;min-height:42px;padding-inline:.8rem; }
+  .header-tools .menu-toggle { order:4; }
+  .header-bar { gap:.75rem; }
+  .header-tools { margin-inline-start:0; }
+}
+@media(min-width:1160px) and (max-width:1330px) {
+  [dir="rtl"] .desktop-nav { display:none; }
+  [dir="rtl"] .header-tools { margin-inline-start:auto; }
+}
+/* Homepage: reusable local generic imagery, not clinical examples. */
+.home-hero { isolation:isolate;position:relative;overflow:visible;background:var(--hero-bg);padding-block:clamp(2rem,4vw,3.8rem) 2rem; }
+.home-hero::before,.home-hero::after { display:none; }
+.home-hero .hero-grid { display:block;position:static; }
+.hero-copy { position:relative;z-index:2;width:min(70%,810px);max-width:none; }
+.hero-copy h1,html[lang="ar"] .hero-copy h1,html[lang="ku"] .hero-copy h1 {
+  font-size:clamp(2rem,4.15vw,3.5rem);line-height:1.12;letter-spacing:-.04em;margin-block:0 .4rem;font-weight:800;text-wrap:balance;
+}
+[dir="rtl"] .hero-copy h1 { letter-spacing:0;line-height:1.35; }
+.hero-copy .lede { font-size:clamp(1rem,2vw,1.45rem);margin-block-end:1.5rem;line-height:1.45;max-width:100%; }
+.hero-art { display:block;position:absolute;z-index:-1;inset-block:0;inset-inline-end:0;width:50%;border-radius:0;overflow:hidden;background:
+  linear-gradient(to right,var(--hero-bg) 0%,transparent 55%),
+  url('images/redesign/hero-light.webp') center right/cover no-repeat,var(--hero-image-bg); }
+[dir="rtl"] .hero-art { transform:scaleX(-1); }
+[data-theme="dark"] .hero-art { background:
+  linear-gradient(to right,var(--hero-bg) 0%,transparent 60%),
+  linear-gradient(#06171b4d,#042f3590),
+  url('images/redesign/hero.webp') center right/cover no-repeat,var(--hero-image-bg);
+  background-blend-mode:normal,multiply,normal; }
+.hero-search { max-width:715px;z-index:20; }
+.hero-search .input { min-height:62px;padding-inline:3.1rem 7rem;border-radius:12px;background:var(--surface-raised);box-shadow:var(--shadow-sm);font-size:1.05rem; }
+.hero-search .search-control>.icon { inset-inline-start:1rem;color:var(--green-700);width:1.4rem;height:1.4rem; }
+.hero-search__submit { position:absolute;inset-inline-end:7px;inset-block-start:7px;height:48px;min-height:48px;padding:0;width:58px; }
+.hero-search__submit .icon { width:1.55rem;height:1.55rem; }
+.hero-search .clear-search { inset-inline-end:4.25rem; }
+.hero-quick { margin-block-start:.85rem;margin-block-end:0; }
+.home-search-results { z-index:25;max-height:min(410px,60vh); }
+.home-species,.home-tools { padding-block:1.15rem .25rem; }
+.home-species .section-heading { margin-block-end:.8rem;align-items:center;flex-wrap:wrap; }
+.home-species .section-heading h2 { margin:0;font-size:1.35rem; }
+.home-directory { font-size:.85rem;font-weight:650;display:inline-flex;align-items:center;gap:.3rem;text-decoration:none; }
+.animal-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem; }
+.animal-card { min-height:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center; }
+.animal-card:hover { box-shadow:var(--shadow-md);color:var(--ink);border-color:var(--green-500); }
+.animal-card__photo { grid-column:1/-1;display:block;aspect-ratio:1.6;background:var(--tile-photo-bg);background-position:center;background-size:cover; }
+.animal-card[data-species="dog"] .animal-card__photo { background-image:url('images/redesign/dog.webp'); }
+.animal-card[data-species="cat"] .animal-card__photo { background-image:url('images/redesign/cat.webp'); }
+.animal-card[data-species="cattle"] .animal-card__photo { background-image:url('images/redesign/cattle.webp'); }
+.animal-card[data-species="sheep"] .animal-card__photo { background-image:url('images/redesign/sheep.webp'); }
+[data-theme="dark"] .animal-card__photo { background-blend-mode:normal; }
+.animal-card__copy,[dir="rtl"] .animal-card__copy { padding:.8rem 0 .85rem .9rem;padding-inline:.9rem .15rem;max-width:100%;align-self:center;min-width:0; }
+.animal-card h3 { font-size:clamp(1.13rem,2.1vw,1.5rem);font-weight:780;line-height:1.2;margin:0;color:var(--ink);overflow-wrap:anywhere; }
+.animal-card p { font-size:.86rem;color:var(--ink-soft);opacity:1;margin:.16rem 0 0; }
+.animal-card__cta { margin:0;padding-inline:.45rem .85rem;align-self:center;color:var(--green-700); }
+.animal-card__cta .icon { width:1.25rem;height:1.25rem; }
+[dir="rtl"] .home-directory .icon,[dir="rtl"] .animal-card__cta .icon,[dir="rtl"] .feature-strip__arrow .icon { transform:scaleX(-1); }
+.feature-strip { background:transparent;border:0;border-radius:0;overflow:visible;gap:.8rem; }
+.feature-strip__item,.feature-strip__item:last-child { background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm);padding:.95rem;align-items:center;min-width:0; }
+.feature-strip__item:hover { border-color:var(--green-500); }
+.feature-strip__item>span:nth-child(2) { min-width:0;overflow-wrap:anywhere; }
+.feature-strip__icon { background:var(--green-50);color:var(--green-700);border-radius:12px;width:48px;height:48px; }
+.feature-strip__icon .icon { width:1.65rem;height:1.65rem; }
+.feature-strip__item h3 { font-size:1rem;color:var(--ink); }
+.feature-strip__item p { font-size:.82rem;line-height:1.4; }
+.feature-strip__arrow { display:block;color:var(--green-700);flex:none; }
+.hero-stats { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:0;margin:1.25rem 0 0;padding:.85rem;background:var(--surface-tinted);border:1px solid var(--line);border-radius:12px; }
+.hero-stat { display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.35rem .5rem;text-align:center;min-width:0; }
+.hero-stat+.hero-stat { border-inline-start:1px solid var(--line-strong); }
+.hero-stat strong { font-family:var(--font-body);font-size:1.4rem;font-weight:780; }
+.hero-stat span { font-size:.97rem;color:var(--ink);letter-spacing:0; }
+.hero-stat span small { font-size:.8rem;color:var(--muted); }
+.hero-stat .icon { width:1.55rem;height:1.55rem;color:var(--green-700); }
+.home-tools+.section { padding-block:1.4rem 2rem; }
+.home-banner { background:var(--green-900); }
+@media(min-width:800px) {
+  .animal-grid { grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem; }
+}
+@media(max-width:799px) {
+  .hero-copy { width:100%;max-width:100%; }
+  .hero-art { width:72%;opacity:.43; }
+  .hero-copy h1,html[lang="ar"] .hero-copy h1,html[lang="ku"] .hero-copy h1 { max-width:19ch;font-size:clamp(1.95rem,5.5vw,2.9rem); }
+  .home-hero { padding-block:1.9rem 1.65rem; }
+  .hero-stat { flex-direction:column;gap:.25rem; }
+  .hero-stat span { font-size:.8rem; }
+  .hero-stat span small { display:block;font-size:.7rem; }
+  .hero-stat strong { font-size:1.2rem; }
+}
+@media(max-width:520px) {
+  :root { --header-height:60px; }
+  .brand__name { font-size:1.22rem; }
+  .header-tools { gap:.25rem; }
+  .language-picker { min-height:38px; }
+  .icon-button { width:38px;height:38px; }
+  .hero-copy .lede { margin-block-end:1rem;font-size:1rem; }
+  .hero-search .input { font-size:16px;min-height:56px;padding-inline-start:2.65rem;padding-inline-end:5.4rem; }
+  .hero-search .search-control>.icon { inset-inline-start:.8rem; }
+  .hero-search__submit { inset:6px 6px auto auto;inset-inline-start:auto;inset-inline-end:6px;min-height:44px;height:44px;width:44px; }
+  [dir="rtl"] .hero-search__submit { inset-inline-end:6px;inset-inline-start:auto; }
+  .hero-search .clear-search { inset-inline-end:3rem; }
+  .home-species .section-heading { gap:.45rem; }
+  .home-directory { font-size:.78rem; }
+  .animal-grid { gap:.55rem; }
+  .animal-card__copy,[dir="rtl"] .animal-card__copy { padding-inline:.65rem .1rem; }
+  .animal-card__cta { padding-inline:.25rem .55rem; }
+  .hero-stats { padding:.65rem .3rem; }
+}
+/* Shared detail, catalog and tools; preserve all clinical content and controls. */
+.inner-page { padding-block:1.6rem 2.5rem; }
+.page-head h1 { font-size:clamp(1.85rem,4vw,3rem); }
+.detail-hero { background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none; }
+.detail-hero::after { display:none; }
+.detail-hero h1 { color:var(--ink);font-size:clamp(1.85rem,4vw,3.1rem);font-weight:790; }
+.detail-hero .breadcrumbs,.detail-hero .breadcrumbs a,.detail-hero .breadcrumbs span[aria-current] { color:var(--muted); }
+.detail-hero .breadcrumbs a:hover { color:var(--green-700); }
+.detail-hero__alt,.detail-hero__summary,.detail-hero .system-chip { color:var(--ink-soft); }
+.detail-hero .system-chip .icon { color:var(--green-700); }
+.detail-hero .pill { background:var(--green-50);border-color:var(--green-200);color:var(--green-700); }
+.detail-hero .pill--zoonotic { background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger); }
+.detail-hero .pill--reportable { background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber); }
+.detail-hero .severity,.detail-hero .severity--high { color:var(--amber); }
+.detail-hero .severity--critical { color:var(--danger); }
+.detail-hero .severity--moderate { color:var(--blue); }
+.detail-hero .severity--low { color:var(--green-700); }
+.detail-hero .btn--secondary,.detail-hero .btn--ghost { background:var(--surface);border-color:var(--line-strong);color:var(--ink); }
+.detail-hero .btn--secondary:hover,.detail-hero .btn--ghost:hover { background:var(--surface-tinted);color:var(--green-700); }
+.detail-card { gap:.7rem;border-color:var(--line);box-shadow:var(--shadow-sm); }
+.detail-card__head { margin-block-end:.65rem; }
+.detail-card__icon { width:34px;height:34px;color:var(--green-700); }
+.detail-card h2 { font-size:1.13rem; }
+.detail-card p { font-size:.94rem;line-height:1.68; }
+.detail-references a { color:var(--green-700);overflow-wrap:anywhere; }
+.detail-figure { border-color:var(--line); }
+.disease-card { box-shadow:var(--shadow-sm); }
+.site-footer .brand__name { color:#fff; }
+.site-footer .brand__mark { color:var(--lime); }
+@media(max-width:520px) {
+  .inner-page { padding-block:1rem 2rem; }
+  .detail-hero { padding:1rem;margin-block-end:.75rem; }
+  .detail-hero h1 { font-size:1.85rem; }
+  .detail-card { padding:.9rem; }
+  .detail-layout,.detail-main,.detail-aside { gap:.7rem; }
+  .detail-hero__actions>.btn { flex:1 1 auto; min-height:44px;padding-inline:.55rem;font-size:.83rem; }
+  .input,.select { font-size:16px; }
+}
+@media(prefers-contrast:more) {
+  :root { --line:#839c97;--line-strong:#67847f;--muted:#324a50; }
+  [data-theme="dark"] { --line:#627a83;--line-strong:#8399a1;--muted:#c4d4d7; }
+}
+@media(prefers-reduced-motion:reduce) { .animal-card:hover { transform:none!important; } }
+@media print {
+  .detail-card { box-shadow:none;color:#000;background:#fff; }
+  .detail-hero .severity,.detail-hero .system-chip,.detail-hero .pill { color:#000!important; }
+}
+
+
+.home-hero { z-index:2; }
+
+/* shadcn/ui-inspired semantic tokens and accessible component variants.
+   Retain VetAtlas's native architecture and existing theme switching. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --primary: var(--action);
+  --primary-foreground: var(--action-text);
+  --secondary: var(--surface-tinted);
+  --secondary-foreground: var(--ink);
+  --border: var(--line);
+  --input-border: var(--line-strong);
+  --ring: var(--green-500);
+}
+.btn--primary { background:var(--primary); color:var(--primary-foreground); }
+.btn--secondary { border-color:var(--input-border); }
+:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
+.detail-card,.case-sheet,.quick-facts { border-color:var(--border); background:var(--card); color:var(--card-foreground); }
+.case-sheet-heading { border-inline-start-color:var(--primary); }
+[data-case-sheet] { scroll-margin-block-start:calc(var(--header-height) + 1rem); }
+@media(max-width:359px) {
+  .header-bar { gap:.35rem; }
+  .header-tools { gap:.2rem; }
+  .brand__name { font-size:1.12rem; }
+  .brand__mark { width:32px; height:32px; }
+  .language-picker { padding-inline:.3rem; }
+  .header-tools .icon-button { width:34px; height:38px; }
+}

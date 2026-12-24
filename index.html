@@ -16,9 +16,10 @@
   <meta property="og:url" content="https://vetatlas.dpdns.org/">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VetAtlas","alternateName":"VetAtlas Veterinary Disease Guide","url":"https://vetatlas.dpdns.org/"}</script>
   <title>VetAtlas — Veterinary Disease Guide</title>
-  <link rel="stylesheet" href="style.css?v=20261224-references">
+  <link rel="stylesheet" href="style.css?v=20261224-redesign">
+  <link rel="stylesheet" href="case-sheet.css?v=20261224-case">
   <script defer src="supabase-config.js"></script>
-  <script src="app.js?v=20261224-references" defer></script>
+  <script src="app.js?v=20261224-redesign" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skipLink">Skip to content</a>
@@ -86,7 +87,15 @@
         </span>
       </a>
 
+      <nav class="desktop-nav" aria-label="Quick navigation">
+        <a href="#/" data-nav="home" data-i18n="navHome">Home</a>
+        <a href="diseases.html" data-i18n="navDirectory">Disease directory</a>
+        <a href="#/compare" data-nav="compare" data-i18n="navCompare">Compare</a>
+        <a href="#/checker" data-nav="checker" data-i18n="navChecker">Symptom checker</a>
+        <a href="#/assistant" data-nav="assistant" data-i18n="navAI">AI Assistant</a>
+      </nav>
       <div class="header-tools">
+        <a class="btn btn--primary desktop-account" href="#/account" data-nav="account">Sign in</a>
         <label class="language-picker">
           <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
           <span class="sr-only" data-i18n="language">Language</span>

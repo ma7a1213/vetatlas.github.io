@@ -1,0 +1,93 @@
+/* Case Sheet styles are isolated to the worksheet and explicit print view. */
+.case-sheet {
+  margin-block: 1.25rem;
+  padding: clamp(1rem, 2.8vw, 1.75rem);
+  border: 1px solid var(--line, #d4e1e1);
+  border-radius: 1.15rem;
+  background: var(--surface, #fff);
+}
+.case-sheet-heading {
+  border-inline-start: .3rem solid var(--accent, #207775);
+  padding-inline-start: .9rem;
+  margin-block-end: .7rem;
+}
+.case-sheet-heading h2 { margin: .15rem 0 .25rem; }
+.case-sheet-tag { font-size: .76rem; font-weight: 750; letter-spacing: .075em; margin: 0; }
+.case-sheet-reference { margin: .25rem 0 0; overflow-wrap: anywhere; }
+.case-sheet-note { margin: .5rem 0; font-size: .88rem; }
+.case-sheet-fields {
+  min-inline-size: 0;
+  padding: .8rem;
+  margin: 0 0 .9rem;
+  border: 1px solid var(--line, #d4e1e1);
+  border-radius: .8rem;
+  display: grid;
+  gap: .7rem;
+}
+.case-sheet-fields legend { font-weight: 700; padding-inline: .4rem; }
+.case-sheet-patient { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.case-sheet-field { display: grid; align-content: start; gap: .3rem; min-inline-size: 0; font-size: .93rem; }
+.case-sheet-field .input { inline-size: 100%; min-inline-size: 0; box-sizing: border-box; }
+.case-sheet-field textarea { resize: vertical; }
+.case-sheet-actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: .5rem; }
+.case-sheet-actions button { min-block-size: 44px; text-align: start; }
+.case-sheet-print { display: none; }
+@media (max-width: 360px) {
+  .case-sheet-actions button { flex: 1 1 100%; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .case-sheet { display: none !important; }
+  body.case-sheet-printing {
+    background: #fff !important;
+    color: #10282b !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.case-sheet-printing > :not(.case-sheet-print) { display: none !important; }
+  body.case-sheet-printing > .case-sheet-print {
+    display: block !important;
+    inline-size: auto !important;
+    color: #10282b !important;
+    background: #fff !important;
+    font: 10pt/1.36 Arial, sans-serif;
+  }
+  .case-sheet-print h2 { font-size: 19pt; line-height: 1.15; }
+  .case-sheet-print .case-sheet-tag { font-size: 8pt; }
+  .case-sheet-print .case-sheet-note { font-size: 9pt; margin: 0 0 3mm; }
+  .case-sheet-print-group h3 {
+    font-size: 10pt;
+    margin: 3mm 0 1.5mm;
+    border-block-end: .3mm solid #8aa5a5;
+    padding-block-end: .5mm;
+    break-after: avoid;
+  }
+  .case-sheet-print-group dl { margin: 0; }
+  .case-sheet-print-patient {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.2mm 2mm;
+  }
+  .case-sheet-print-item dt {
+    margin: 0;
+    font-weight: 700;
+    break-after: avoid;
+  }
+  .case-sheet-print-item dd {
+    margin: 0;
+    border: .2mm solid #9cafb0;
+    padding: 1mm 1.5mm;
+    min-block-size: 5mm;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    orphans: 2;
+    widows: 2;
+  }
+  .case-sheet-print-notes dd { min-block-size: 9mm; }
+  .case-sheet-print-notes .case-sheet-print-item { margin-block-end: 1.3mm; }
+}
+
+.case-sheet-options { margin-block-start: .75rem; }
+.case-sheet-options > summary { cursor: pointer; font-weight: 700; min-block-size: 44px; padding-block: .55rem; }
+.case-sheet-options[open] > summary { margin-block-end: .35rem; }
+
