@@ -46,11 +46,16 @@ async def main():
   await page.route("**/*",router)
   await page.goto(ORIGIN+"/")
   await page.wait_for_selector("#home-search",timeout=20000)
+  await page.get_by_text(re.compile("Checking the live catalog")).wait_for(timeout=20000)
+  assert await page.locator(".journal-tools-section + [role=status]").count()==1
+  pending_y=(await page.locator(".journal-tools-section").bounding_box())["y"]
   input=page.locator("#home-search")
   await input.fill("mastitis");await input.focus()
   await input.evaluate("(e)=>{window.originalVetSearch=e;e.setSelectionRange(3,3);e.dispatchEvent(new CompositionEvent('compositionstart'));}")
   release.set()
   await page.locator(".hero-stats").get_by_text("133",exact=True).wait_for(timeout=20000)
+  assert abs((await page.locator(".journal-tools-section").bounding_box())["y"]-pending_y)<=1
+  assert await page.get_by_text(re.compile("Checking the live catalog")).count()==0
   assert await input.evaluate("(e)=>window.originalVetSearch===e && e.value==='mastitis' && e.selectionStart===3 && document.activeElement===e")
   await input.evaluate("(e)=>e.dispatchEvent(new CompositionEvent('compositionend'))")
   await page.wait_for_selector('#home-search-results .result-link[href="#/disease/cattle/isolated-test-disease"]',timeout=10000)
@@ -62,6 +67,7 @@ async def main():
   await page.reload();await page.wait_for_selector(".journal-home:not(.journal-shell)",timeout=20000)
   await page.locator(".hero-stats").get_by_text("133",exact=True).wait_for(timeout=10000)
   await page.get_by_text(re.compile("Showing a saved public catalog")).wait_for(timeout=20000)
+  assert await page.locator(".journal-cover + [role=status]").count()==1
   assert not any(method not in ("GET","OPTIONS") for method,_ in requests),requests
   assert not errors,errors
   print("PASS delayed refresh preserves search identity, selection and composition; cached public preview has no image or revision, explicitly stale after network loss.")

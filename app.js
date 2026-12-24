@@ -165,6 +165,7 @@
       addNeedSymptoms: 'Add at least one symptom.',
       addNeedTags: 'Choose at least one symptom-checker tag.',
       addNeedMeat: 'Choose whether the meat is safe after inspection.',
+      photoCreditHeading: 'Verified photo attribution', photoCreditSource: 'Source URL or DOI', photoCreditTitle: 'Photo or article title (optional)', photoCreditAuthor: 'Verified photographer or credit author', photoCreditLicense: 'Verified reuse license or rights statement', photoCreditLicenseURL: 'License or rights URL (HTTPS)', photoCreditChanges: 'Changes made to the photo (optional)', photoCreditGraphic: 'Graphic clinical image (click to reveal)', photoCreditHint: 'Enter verified source, author, license and license URL together; leave blank if unverified. A new photo clears previous attribution. Never guess rights or author.', photoCreditInvalid: 'Photo attribution requires an image and valid source, author, license and license URL together. Correct the fields or leave them blank.',
       addImageTooLarge: 'The photo is larger than 5 MB.',
       addImageDimensions: 'Resize the photo to 40 megapixels or less before uploading.',
       addImageBadType: 'Use a JPG, PNG, WebP or GIF image.',
@@ -344,6 +345,7 @@
       addNeedSymptoms: 'لانیکەم یەک نیشانە زیاد بکە.',
       addNeedTags: 'لانیکەم یەک تاگی پشکنینی نیشانە هەڵبژێرە.',
       addNeedMeat: 'هەڵبژێرە ئایا گۆشت دوای پشکنین سەلامەتە.',
+      photoCreditHeading: 'سەرچاوە و مافی وێنەی پشتڕاستکراوە', photoCreditSource: 'بەستەری سەرچاوە یان DOI', photoCreditTitle: 'ناونیشانی وێنە یان وتار (ئارەزوومەندانە)', photoCreditAuthor: 'وێنەگر یان خاوەنی مافی پشتڕاستکراوە', photoCreditLicense: 'مۆڵەتی بەکارهێنانەوە یان ڕاگەیاندنی ماف', photoCreditLicenseURL: 'بەستەری مۆڵەت یان ماف (HTTPS)', photoCreditChanges: 'گۆڕانکارییەکانی وێنە (ئارەزوومەندانە)', photoCreditGraphic: 'وێنەی کلینیکی ناخۆش (کلیک بۆ بینین)', photoCreditHint: 'سەرچاوە، خاوەنی ماف، مۆڵەت و بەستەرەکەی بە پشتڕاستی پڕبکەرەوە؛ ئەگەر دڵنیا نیت بەتاڵی بهێڵەوە. وێنەی نوێ سەرچاوەکانی پێشوو پاک دەکاتەوە. ماف و ناو مەخەمڵێنە.', photoCreditInvalid: 'بۆ سەرچاوەی وێنە پێویستە وێنە، سەرچاوەی دروست، خاوەنی ماف، مۆڵەت و بەستەرەکەی هەبێت. خانەکان ڕاست بکەرەوە یان بەتاڵیان بهێڵەوە.',
       addImageTooLarge: 'وێنەکە لە ٥ مێگابایت گەورەترە.',
       addImageDimensions: 'قەبارەی وێنەکە کەم بکەرەوە بۆ ٤٠ مێگاپیکسڵ یان کەمتر.',
       addImageBadType: 'وێنەی JPG، PNG، WebP یان GIF بەکاربهێنە.',
@@ -524,6 +526,7 @@
       addNeedSymptoms: 'أضف علامة واحدة على الأقل.',
       addNeedTags: 'اختر وسماً واحداً على الأقل لفاحص الأعراض.',
       addNeedMeat: 'اختر ما إذا كان اللحم سليماً بعد الفحص.',
+      photoCreditHeading: 'نسبة الصورة الموثّقة', photoCreditSource: 'رابط المصدر أو DOI', photoCreditTitle: 'عنوان الصورة أو المقال (اختياري)', photoCreditAuthor: 'المصوّر أو صاحب النسبة الموثّق', photoCreditLicense: 'ترخيص إعادة الاستخدام أو بيان الحقوق الموثّق', photoCreditLicenseURL: 'رابط الترخيص أو الحقوق (HTTPS)', photoCreditChanges: 'التعديلات على الصورة (اختياري)', photoCreditGraphic: 'صورة سريرية صادمة (انقر لإظهارها)', photoCreditHint: 'أدخل المصدر والمؤلف والترخيص ورابطه الموثّقة معًا؛ اتركها فارغة عند عدم التحقق. اختيار صورة جديدة يمحو النسبة السابقة. لا تخمّن الحقوق أو المؤلف.', photoCreditInvalid: 'تتطلب نسبة الصورة صورة موجودة ومصدرًا صحيحًا ومؤلفًا وترخيصًا ورابط الترخيص معًا. صحّح الحقول أو اتركها فارغة.',
       addImageTooLarge: 'الصورة أكبر من 5 ميغابايت.',
       addImageDimensions: 'قلّل حجم الصورة إلى 40 ميغابكسل أو أقل قبل رفعها.',
       addImageBadType: 'استخدم صورة JPG أو PNG أو WebP أو GIF.',
@@ -618,7 +621,7 @@
       caseSheet: 'Case Sheet', caseSheetUnavailable: 'Case Sheet could not load. Try reloading.',
       heroTitle: 'Find reliable veterinary information', heroLede: 'Explore diseases by animal or symptom.', browseTitle: 'Explore by species', homeTools: 'Explore our tools', homeAIDesc: 'Ask about veterinary conditions and learn from the guide.', statDiseases: 'diseases', statSpecies: 'species', homeDiseaseCount: '{count} diseases',
       companionList: '{animal} disease library', dogList: 'Dog disease library', catList: 'Cat disease library', companionIntro: 'Browse by condition, body system or severity.',
-      differentials: 'Differential Diagnosis', differentialHint: 'One alternative diagnosis per line. Include only evidence-supported conditions for this animal species; do not enter guesses. Add the supporting source in Veterinary references.', prognosis: 'Prognosis', emergencySigns: 'When to seek emergency veterinary care',
+      differentials: 'Differential Diagnosis', differentialHint: 'One alternative diagnosis per line. Include only evidence-supported conditions for this animal species; do not enter guesses. Add the supporting source in Veterinary references.', clinicalLinesHint: 'One evidence-supported emergency warning per line; add supporting veterinary references.', prognosis: 'Prognosis', emergencySigns: 'When to seek emergency veterinary care',
       references: 'Veterinary references', imageArticleReference: 'Image article', referencesEmpty: 'No verified veterinary references are listed yet.',
       addReferencesHint: 'One source per line: title | HTTPS URL or DOI. Put image credits in the photo attribution, not here.',
       addReferenceInvalid: 'Line {line}: use an HTTPS URL or a DOI, optionally preceded by a title and |.', imageSource: 'Image source', imageUnavailable: 'Verified image unavailable',
@@ -635,7 +638,7 @@
       caseSheet: 'Case Sheet / فۆڕمی کەیس', caseSheetUnavailable: 'فۆڕمی کەیس بار نەبوو. پەڕەکە نوێ بکەوە.',
       heroTitle: 'زانیاریی پزیشکیی ئاژەڵی متمانەپێکراو بدۆزەوە', heroLede: 'بەپێی جۆری ئاژەڵ یان نیشانە، نەخۆشییەکان بگەڕێ.', browseTitle: 'گەڕان بەپێی جۆری ئاژەڵ', homeTools: 'ئامرازەکان', homeAIDesc: 'دەربارەی نەخۆشییە ئاژەڵییەکان پرسیار بکە و فێر بە.', statDiseases: 'نەخۆشی', statSpecies: 'جۆری ئاژەڵ', homeDiseaseCount: '{count} نەخۆشی',
       companionList: 'کتێبخانەی نەخۆشییەکانی {animal}', companionIntro: 'بەپێی نەخۆشی، سیستەمی لەش یان توندی بگەڕێ.',
-      differentials: 'دەستنیشانکردنی جیاکەرەوە (Differential Diagnosis)', differentialHint: 'لە هەر هێڵێکدا یەک دەستنیشانی جیاواز بنووسە. تەنها نەخۆشیی پشتڕاستکراوەی گونجاو بۆ ئەم جۆرە ئاژەڵە و سەرچاوەکەی لە بەشی سەرچاوەکان بنووسە.', prognosis: 'پێشبینی ئەنجامی نەخۆشی',
+      differentials: 'دەستنیشانکردنی جیاکەرەوە (Differential Diagnosis)', differentialHint: 'لە هەر هێڵێکدا یەک دەستنیشانی جیاواز بنووسە. تەنها نەخۆشیی پشتڕاستکراوەی گونجاو بۆ ئەم جۆرە ئاژەڵە و سەرچاوەکەی لە بەشی سەرچاوەکان بنووسە.', clinicalLinesHint: 'لە هەر هێڵێکدا یەک نیشانەی پەلەی پشتڕاستکراوە بنووسە و سەرچاوەی پزیشکی زیاد بکە.', prognosis: 'پێشبینی ئەنجامی نەخۆشی',
       emergencySigns: 'کەی پێویستە بە پەلە پزیشکی ئاژەڵ ببینیت', references: 'سەرچاوە پزیشکییەکان', imageArticleReference: 'توێژینەوەی وێنە', referencesEmpty: 'هێشتا هیچ سەرچاوەیەکی پزیشکی پشتڕاستکراوە لێرە تۆمار نەکراوە.',
       addReferencesHint: 'هەر سەرچاوەیەک لە هێڵێک بنووسە: ناونیشان | بەستەری HTTPS یان DOI. زانیاریی خاوەندارێتی وێنە لە بەشی وێنە بنووسە.',
       addReferenceInvalid: 'هێڵی {line}: بەستەری HTTPS یان DOI بنووسە؛ دەتوانیت ناونیشان و | لە پێشیدا زیاد بکەیت.',
@@ -651,7 +654,7 @@
       caseSheet: 'استمارة الحالة', caseSheetUnavailable: 'تعذر تحميل الاستمارة. أعد تحميل الصفحة.',
       heroTitle: 'اعثر على معلومات بيطرية موثوقة', heroLede: 'استكشف الأمراض حسب الحيوان أو الأعراض.', browseTitle: 'استكشف حسب نوع الحيوان', homeTools: 'استكشف أدواتنا', homeAIDesc: 'اطرح أسئلة عن الأمراض البيطرية وتعلم من الدليل.', statDiseases: 'مرض', statSpecies: 'أنواع', homeDiseaseCount: '{count} مرض',
       companionList: 'مكتبة أمراض {animal}', companionIntro: 'تصفّح حسب المرض أو الجهاز أو درجة الشدة.',
-      differentials: 'التشخيص التفريقي', differentialHint: 'اكتب تشخيصًا بديلًا واحدًا في كل سطر. أدرج فقط الحالات المدعومة بالأدلة لهذا النوع الحيواني، وأضف المرجع الداعم في قسم المراجع البيطرية.', prognosis: 'مآل المرض', emergencySigns: 'متى تحتاج إلى رعاية بيطرية طارئة',
+      differentials: 'التشخيص التفريقي', differentialHint: 'اكتب تشخيصًا بديلًا واحدًا في كل سطر. أدرج فقط الحالات المدعومة بالأدلة لهذا النوع الحيواني، وأضف المرجع الداعم في قسم المراجع البيطرية.', clinicalLinesHint: 'اكتب علامة إنذار طارئة واحدة مدعومة بالأدلة في كل سطر، وأضف المراجع البيطرية الداعمة.', prognosis: 'مآل المرض', emergencySigns: 'متى تحتاج إلى رعاية بيطرية طارئة',
       references: 'مراجع بيطرية', imageArticleReference: 'المقال المصاحب للصورة', referencesEmpty: 'لم تُدرج مراجع بيطرية موثّقة بعد.',
       addReferencesHint: 'كل مصدر في سطر: العنوان | رابط HTTPS أو DOI. ضع نسبة الصور إلى أصحابها في قسم الصورة.',
       addReferenceInvalid: 'السطر {line}: استخدم رابط HTTPS أو DOI، ويمكن إضافة عنوان متبوعًا بالرمز | قبله.', imageSource: 'مصدر الصورة', imageUnavailable: 'لا تتوفر صورة موثوقة',
@@ -783,6 +786,31 @@
       if (!url.hostname.includes('.') || url.username || url.password) return '';
       return url.href;
     } catch { return ''; }
+  }
+
+  const PHOTO_CREDIT_TEXT_FIELDS = ['source', 'title', 'author', 'license', 'licenseUrl', 'changes'];
+  function photoCreditValues(credit) {
+    const fields = Object.fromEntries(PHOTO_CREDIT_TEXT_FIELDS.map(key => [key, typeof credit?.[key] === 'string' ? credit[key].replace(/[\r\n]/g, '') : '']));
+    return { ...fields, graphic: credit?.graphic === true };
+  }
+  function collectPhotoCredit(values, previous, imageChanged, hasImage) {
+    const current = photoCreditValues(values);
+    const before = photoCreditValues(imageChanged ? null : previous);
+    if (PHOTO_CREDIT_TEXT_FIELDS.every(key => current[key] === before[key]) && current.graphic === before.graphic) {
+      return { valid: true, credit: imageChanged ? null : previous };
+    }
+    const fields = Object.fromEntries(PHOTO_CREDIT_TEXT_FIELDS.map(key => [key, current[key].trim()]));
+    const entered = PHOTO_CREDIT_TEXT_FIELDS.some(key => fields[key]);
+    if (!hasImage && (entered || current.graphic)) return { valid: false };
+    if (!entered) return { valid: true, credit: current.graphic ? { graphic: true } : null };
+    const source = normalizeReferenceURL(fields.source);
+    const licenseUrl = /^https:\/\//i.test(fields.licenseUrl) ? normalizeReferenceURL(fields.licenseUrl) : '';
+    if (!source || !licenseUrl || !fields.author || !fields.license ||
+        fields.title.length > 320 || fields.author.length > 320 || fields.license.length > 160 || fields.changes.length > 300 ||
+        ['title', 'author', 'license', 'changes'].some(key => /[\u0000-\u001f\u007f]/.test(fields[key]))) return { valid: false };
+    const credit = { ...(imageChanged ? {} : (previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {})),
+      source, title: fields.title, author: fields.author, license: fields.license, licenseUrl, changes: fields.changes, graphic: current.graphic };
+    return { valid: true, credit };
   }
 
   function referenceTitle(value, url) {
@@ -933,6 +961,19 @@
       refs.push({ title: referenceTitle(title, url), url });
     });
     return { refs: uniqueReferences(refs), errors };
+  }
+
+
+  // Keep existing field values byte-for-byte on unrelated edits; only changed
+  // optional fields are written. Missing data stays missing until reviewed.
+  function collectStructuredClinicalFields(prognosisText, emergencyText, previous = null) {
+    const fields = {};
+    const textAreaValue = value => String(value ?? '').replace(/\r\n?/g, '\n');
+    const initialPrognosis = typeof previous?.prognosis === 'string' ? textAreaValue(previous.prognosis) : '';
+    const initialEmergency = Array.isArray(previous?.emergencySigns) ? textAreaValue(previous.emergencySigns.join('\n')) : '';
+    if (textAreaValue(prognosisText) !== initialPrognosis) fields.prognosis = String(prognosisText ?? '').trim();
+    if (textAreaValue(emergencyText) !== initialEmergency) fields.emergencySigns = [...new Set(String(emergencyText ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean))];
+    return fields;
   }
 
   function localizedClinicalFooter(d, section) {
@@ -1799,8 +1840,14 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       };
       notice.textContent = previewRows.length ? (cloudPending ? cachedMessages : cachedOffline)[state.lang] || cachedOffline.en :
         cloudPending ? (pending[state.lang] || pending.en) : t('cloudFallbackNotice');
-      if (route.view === "home" && main.querySelector(".journal-cover")) main.querySelector(".journal-cover").after(notice);
-      else main.prepend(notice);
+      // Checking is a temporary status, not an outage. Keep it after the study tools
+      // so a slow catalog response does not move the first-view navigation.
+      // Stale/offline notices after a failed refresh remain prominent.
+      if (route.view === "home" && cloudPending && main.querySelector(".journal-tools-section")) {
+        main.querySelector(".journal-tools-section").after(notice);
+      } else if (route.view === "home" && main.querySelector(".journal-cover")) {
+        main.querySelector(".journal-cover").after(notice);
+      } else main.prepend(notice);
     }
     if (route.view === 'detail') initCloudPhotos(main, true);
     applyAuthUI();
@@ -2705,7 +2752,7 @@ function renderClinicalImage(d) {
   const sized = Number.isInteger(credit?.width) && credit.width > 0 && Number.isInteger(credit?.height) && credit.height > 0;
   const figure = `<figure class="detail-figure">
     <img src="${esc(src)}" alt="${esc(d.imageAlt || localizedName(d))}"${sized ? ` width="${credit.width}" height="${credit.height}"` : ''} loading="lazy" decoding="async">
-    ${source ? `<figcaption><a href="${esc(source)}" rel="noreferrer">${esc(t('imageSource'))}</a> · <bdi>${esc(credit.author)}</bdi> · ${license ? `<a href="${esc(license)}" rel="noreferrer"><bdi>${esc(credit.license)}</bdi></a>` : `<bdi>${esc(credit.license)}</bdi>`}${credit.changes ? ` · ${esc(t('imageResized'))}` : ''}</figcaption>` : ''}
+    ${source ? `<figcaption><a href="${esc(source)}" rel="noreferrer">${esc(t('imageSource'))}</a>${credit.title ? ' · <bdi>' + esc(credit.title) + '</bdi>' : ''} · <bdi>${esc(credit.author)}</bdi> · ${license ? `<a href="${esc(license)}" rel="noreferrer"><bdi>${esc(credit.license)}</bdi></a>` : `<bdi>${esc(credit.license)}</bdi>`}${credit.changes ? ` · ${esc(t('imageResized'))}` : ''}</figcaption>` : ''}
   </figure>`;
   return credit?.graphic ? `<details class="catalog-graphic"><summary>${esc(t('graphicImage'))} ${icon('chevron-down', 'disclosure-chevron')}</summary>${figure}</details>` : figure;
 }
@@ -3986,6 +4033,15 @@ function renderDiseaseForm(main, { mode = 'add', disease = null } = {}) {
             <textarea class="input" id="add-treatment" rows="4" required dir="ltr" lang="en"></textarea>
           </div>
           <div class="field">
+            <label for="add-prognosis">${esc(t('prognosis'))}</label>
+            <textarea class="input" id="add-prognosis" rows="4" maxlength="6000" dir="ltr" lang="en"></textarea>
+          </div>
+          <div class="field">
+            <label for="add-emergency">${esc(t('emergencySigns'))}</label>
+            <textarea class="input" id="add-emergency" rows="5" maxlength="6000" dir="ltr" lang="en" aria-describedby="add-emergency-hint"></textarea>
+            <p class="field-hint" id="add-emergency-hint">${esc(t('clinicalLinesHint'))}</p>
+          </div>
+          <div class="field">
             <label for="add-prevention">${esc(t('addPrevention'))} <span class="req" aria-hidden="true">*</span></label>
             <textarea class="input" id="add-prevention" rows="4" required dir="ltr" lang="en"></textarea>
           </div>
@@ -4066,6 +4122,40 @@ function renderDiseaseForm(main, { mode = 'add', disease = null } = {}) {
             <input class="input" id="add-image-alt" type="text" maxlength="300" dir="ltr" lang="en">
             <p class="field-hint">${esc(t('addImageAltHint'))}</p>
           </div>
+          <fieldset class="form-fieldset" id="add-photo-credit" aria-describedby="add-photo-credit-hint">
+            <legend>${esc(t('photoCreditHeading'))}</legend>
+            <p class="field-hint" id="add-photo-credit-hint">${esc(t('photoCreditHint'))}</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="add-photo-credit-source">${esc(t('photoCreditSource'))}</label>
+                <input class="input" id="add-photo-credit-source" type="text" maxlength="2048" dir="auto" inputmode="url">
+              </div>
+              <div class="field">
+                <label for="add-photo-credit-title">${esc(t('photoCreditTitle'))}</label>
+                <input class="input" id="add-photo-credit-title" type="text" maxlength="320" dir="auto" >
+              </div>
+              <div class="field">
+                <label for="add-photo-credit-author">${esc(t('photoCreditAuthor'))}</label>
+                <input class="input" id="add-photo-credit-author" type="text" maxlength="320" dir="auto" >
+              </div>
+              <div class="field">
+                <label for="add-photo-credit-license">${esc(t('photoCreditLicense'))}</label>
+                <input class="input" id="add-photo-credit-license" type="text" maxlength="160" dir="auto" >
+              </div>
+              <div class="field">
+                <label for="add-photo-credit-license-url">${esc(t('photoCreditLicenseURL'))}</label>
+                <input class="input" id="add-photo-credit-license-url" type="text" maxlength="2048" dir="auto" inputmode="url">
+              </div>
+              <div class="field">
+                <label for="add-photo-credit-changes">${esc(t('photoCreditChanges'))}</label>
+                <input class="input" id="add-photo-credit-changes" type="text" maxlength="300" dir="auto" >
+              </div>
+            </div>
+            <label class="check-chip">
+              <input id="add-photo-credit-graphic" type="checkbox">
+              <span>${esc(t('photoCreditGraphic'))}</span>
+            </label>
+          </fieldset>
         </section>
 
         <section class="detail-card add-section" aria-labelledby="add-references-title">
@@ -4165,6 +4255,18 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
       button.disabled = false;
     }
   });
+  const photoCreditInput = key => document.getElementById('add-photo-credit-' + (key === 'licenseUrl' ? 'license-url' : key));
+  const readPhotoCredit = () => ({
+    ...Object.fromEntries(PHOTO_CREDIT_TEXT_FIELDS.map(key => [key, photoCreditInput(key)?.value || ''])),
+    graphic: Boolean(photoCreditInput('graphic')?.checked)
+  });
+  const setPhotoCredit = credit => {
+    const fields = photoCreditValues(credit);
+    for (const key of PHOTO_CREDIT_TEXT_FIELDS) {
+      const control = photoCreditInput(key); if (control) control.value = fields[key];
+    }
+    const graphic = photoCreditInput('graphic'); if (graphic) graphic.checked = fields.graphic;
+  };
   const fileInput = document.getElementById('add-image');
   const preview = document.getElementById('image-preview');
   const previewImg = document.getElementById('image-preview-img');
@@ -4244,11 +4346,17 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     previewUrl = '';
     imageFile = null;
     currentImage = '';
+    setPhotoCredit(null);
+    const alt = document.getElementById('add-image-alt'); if (alt) alt.value = '';
     if (fileInput) fileInput.value = '';
     hidePreview();
   };
 
   const resetFileInput = () => {
+    if (imageFile) {
+      setPhotoCredit(currentImage ? disease?.imageCredit : null);
+      const alt = document.getElementById('add-image-alt'); if (alt) alt.value = currentImage ? disease?.imageAlt || '' : '';
+    }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = '';
     imageFile = null;
@@ -4271,6 +4379,8 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     imageFile = file;
+    setPhotoCredit(null);
+    const alt = document.getElementById('add-image-alt'); if (alt) alt.value = '';
     previewUrl = URL.createObjectURL(file);
     renderPreview();
   });
@@ -4296,8 +4406,11 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     for (const [id, field] of Object.entries(REFERENCE_FIELD_MAP)) setValue(id, normalizedReferences[field] || disease[field] || '');
     setValue('add-references', normalizedReferences.references.map(ref => ref.title + ' | ' + ref.url).join('\n'));
     setValue('add-symptoms', (disease.symptoms || []).join('\n'));
+    setValue('add-prognosis', typeof disease.prognosis === 'string' ? disease.prognosis : '');
+    setValue('add-emergency', Array.isArray(disease.emergencySigns) ? disease.emergencySigns.join('\n') : '');
     setValue('add-differentials', (Array.isArray(disease.differentials) ? disease.differentials : []).join('\n'));
     setValue('add-image-alt', disease.imageAlt || '');
+    setPhotoCredit(disease.imageCredit);
     const systems = new Set(disease.systems || []);
     form.querySelectorAll('input[name="systems"]').forEach(input => { input.checked = systems.has(input.value); });
     const tags = new Set(disease.symptomTags || []);
@@ -4354,6 +4467,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     symptomTags: checked('symptomTags'),
     diagnosis: value('add-diagnosis'),
     differentials: [...new Set(value('add-differentials').split('\n').map(item => item.trim()).filter(Boolean))],
+    ...collectStructuredClinicalFields(document.getElementById('add-prognosis')?.value, document.getElementById('add-emergency')?.value, isEdit ? disease : null),
     postMortem: value('add-postmortem'),
     treatment: value('add-treatment'),
     prevention: value('add-prevention'),
@@ -4433,6 +4547,13 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     const entered = readReferenceLines(value('add-references'));
     const payload = collectDiseaseReferences({ ...collect(), references: entered.refs });
     const problems = validate(payload);
+    const creditResult = collectPhotoCredit(readPhotoCredit(), disease?.imageCredit,
+      Boolean(imageFile) || currentImage !== (disease?.image || ''), Boolean(imageFile || currentImage));
+    if (!creditResult.valid) {
+      markInvalid('add-photo-credit');
+      problems.push(t('photoCreditInvalid'));
+    }
+
     if (entered.errors.length) {
       markInvalid('add-references');
       problems.push(...entered.errors.slice(0, 10).map(line => t('addReferenceInvalid', { line: formatNumber(line) })));
@@ -4482,7 +4603,7 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
         summary: { ...(typeof disease?.summary === 'object' ? disease.summary : {}), ...summary },
         id: diseaseId, animal: body.animal
       };
-      if (disease?.imageCredit && imagePath !== disease.image) condition.imageCredit = null;
+      if (creditResult.credit !== undefined) condition.imageCredit = creditResult.credit;
       if (!isEdit && state.data.diseases.some(item => item.id === diseaseId || (item.animal === body.animal &&
         [typeof item.name === 'string' ? item.name : item.name?.en, ...item.aliases].some(label => normalized(label) === normalized(body.name.en))))) {
         throw new Error('A disease with this ID already exists.');
