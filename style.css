@@ -2689,3 +2689,144 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
   .language-picker { padding-inline:.3rem; }
   .header-tools .icon-button { width:34px; height:38px; }
 }
+
+/* Compact Atlas reference cards, styled like a shadcn accordion. */
+.detail-hero--atlas { padding:clamp(1rem,2.6vw,1.8rem); }
+.detail-hero--atlas h1 { margin-block:.55rem .65rem; }
+.detail-hero--atlas .detail-hero__badges { margin-block:.65rem .75rem; }
+.detail-hero--atlas .pill--species { background:var(--primary);color:var(--primary-foreground);border-color:transparent; }
+.detail-hero--atlas .detail-hero__foot { border-color:var(--border); }
+.detail-hero--atlas .detail-hero__actions>.btn { border-radius:var(--radius-sm); }
+.detail-disclosure__summary { list-style:none;cursor:pointer;display:block; }
+.detail-disclosure__summary::-webkit-details-marker,.detail-report__summary::-webkit-details-marker { display:none; }
+.detail-disclosure__summary .detail-card__head { align-items:center;margin:0;gap:.65rem; }
+.detail-disclosure__summary .detail-card__head h2 { min-width:0;flex:1;font-size:1.15rem; }
+.detail-disclosure__chevron { margin-inline-start:auto;color:var(--green-700);flex:0 0 auto; }
+.detail-disclosure__chevron .icon,.detail-report__summary>.disclosure-chevron { width:1.15rem;height:1.15rem;transition:transform .15s ease; }
+.detail-disclosure[open] .detail-disclosure__chevron .icon,.detail-report[open] .detail-report__summary>.disclosure-chevron { transform:rotate(180deg); }
+.detail-disclosure__hint { display:block;color:var(--muted);font-size:.83rem;margin-block:.4rem .05rem;margin-inline-start:2.75rem; }
+.detail-disclosure[open] .detail-disclosure__hint { display:none; }
+.detail-disclosure__content { padding-block-start:.75rem; }
+.detail-disclosure__content>:first-child { margin-block-start:0; }
+.detail-disclosure__content>:last-child { margin-block-end:0; }
+.detail-report { scroll-margin-block-start:calc(var(--header-height) + 1rem); }
+.detail-report__summary { list-style:none; display:flex;align-items:center;gap:.55rem;min-height:44px;padding:.8rem 1rem;color:var(--ink);background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:pointer; }
+.detail-report__summary>.icon { color:var(--green-700); }
+.detail-report__summary>.disclosure-chevron { margin-inline-start:auto; }
+.detail-report[open] .detail-report__summary { margin-block-end:.4rem; }
+.detail-references .symptom-list { list-style:none;padding:0;display:grid;gap:.45rem; }
+.detail-references .symptom-list li { padding:0;margin:0; }
+.detail-references .symptom-list li::before { content:none; }
+.detail-references .symptom-list a { display:block;min-height:44px;padding:.65rem .8rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-tinted);text-decoration:none;font-weight:650;overflow-wrap:anywhere; }
+.detail-references .symptom-list a:hover { border-color:var(--ring);text-decoration:underline; }
+.hero-search .input::-webkit-search-cancel-button { -webkit-appearance:none;appearance:none; }
+@media(max-width:760px) {
+  .detail-hero--atlas { background:transparent;border:0;border-radius:0;padding:.25rem 0 .7rem;margin-block-end:.5rem; }
+  .detail-hero--atlas .breadcrumbs { margin-block:.25rem .55rem;line-height:1.3;font-size:.73rem;flex-wrap:wrap; }
+  .detail-hero--atlas h1 { font-size:clamp(1.82rem,6.9vw,2.55rem);line-height:1.16;letter-spacing:-.025em;overflow-wrap:anywhere;margin-block:.55rem; }
+  [dir="rtl"] .detail-hero--atlas h1 { letter-spacing:0;line-height:1.4; }
+  .detail-hero--atlas .detail-hero__alt { font-size:.8rem; }
+  .detail-hero--atlas .detail-hero__badges { gap:.35rem;margin-block:.55rem; }
+  .detail-hero--atlas .detail-hero__badges .pill { font-size:.73rem;padding:.22rem .5rem; }
+  .detail-hero--atlas .detail-hero__foot { display:block;border:0;padding-block-start:.15rem;margin-block-start:.35rem; }
+  .detail-hero--atlas .detail-hero__systems { margin-block-end:.5rem; }
+  .detail-hero--atlas .detail-hero__actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem; }
+  .detail-hero--atlas .detail-hero__actions .btn { width:100%;justify-content:center;min-width:0;min-height:44px;font-size:.8rem;padding-inline:.45rem;white-space:normal;line-height:1.2; }
+  .detail-hero--atlas .detail-hero__actions .btn[data-admin-only] { grid-column:1/-1; }
+  .detail-overview,.detail-card { padding:.85rem; }
+  .detail-disclosure__summary .detail-card__head h2 { font-size:1.07rem; }
+  .detail-disclosure__content { padding-block-start:.55rem; }
+  .detail-disclosure__hint { margin-inline-start:2.7rem; }
+  .catalog-image-placeholder { font-size:.78rem;padding:.5rem .65rem;min-height:0;display:flex;align-items:center;gap:.35rem; }
+  .home-hero { padding-block:1.55rem 1.3rem; }
+  .hero-copy .lede { margin-block-end:.85rem; }
+  .hero-search .input { padding-inline-end:4.2rem; }
+  .hero-search .input:focus { padding-inline-end:5.8rem; }
+  .hero-quick { margin-block-start:.55rem; }
+}
+@media print {
+  .detail-disclosure__hint,.detail-disclosure__chevron,.detail-report { display:none!important; }
+}
+.detail-disclosure__hint { line-height:1.4; }
+.facts-disclosure .quick-facts__head { display:flex;align-items:center;gap:.5rem; }
+.facts-disclosure .detail-disclosure__summary { border-radius:inherit; }
+.facts-disclosure:not([open]) .quick-facts__head { border-bottom:0; }
+@media(min-width:1000px) {
+  .hero-copy { width:min(76%,920px); }
+  .hero-copy h1 { font-size:clamp(2.25rem,3.35vw,3rem);text-wrap:initial; }
+  .hero-copy .lede { max-width:43rem; }
+}
+[data-theme="dark"] .home-banner { background:var(--card); border:1px solid var(--border); }
+[data-theme="dark"] .home-banner::before,[data-theme="dark"] .home-banner::after { opacity:.08; }
+[data-theme="dark"] .site-footer { background:#0d1a20; border-top:1px solid var(--border); }
+[data-theme="dark"] .footer-disclaimer { background:var(--surface);border-color:var(--line); }
+.detail-disclosure__hint[dir="ltr"],.detail-overview [dir="ltr"] { text-align:start; }
+
+/* App workspace shell: new responsive primary navigation, no new routes or dependencies. */
+:root { --dock-height:68px; --rail-width:188px; }
+.mobile-dock { background:var(--card);color:var(--card-foreground);z-index:91;display:flex; }
+.mobile-dock a { display:flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;font-weight:650;min-width:0;min-height:46px; color:var(--muted); }
+.mobile-dock a .icon { width:1.28rem;height:1.28rem;flex:0 0 auto; }
+.mobile-dock a.is-active { background:var(--surface-tinted);color:var(--green-700);box-shadow:inset 0 0 0 1px var(--border); }
+.mobile-dock a:not(.is-active):hover { background:var(--bg-soft);color:var(--ink); }
+.mobile-dock a:focus-visible { outline-offset:-2px; }
+.home-species { scroll-margin-top:calc(var(--header-height) + 35px); }
+.home-hero { margin:1rem auto 0;width:min(100% - 36px,var(--container));border-radius:20px;border:1px solid var(--border);box-shadow:var(--shadow-sm); }
+.home-hero .hero-grid { width:100%;padding-inline:clamp(1rem,3vw,2rem); }
+.hero-art { border-radius:0 20px 20px 0; }
+[dir="rtl"] .hero-art { border-radius:0 20px 20px 0; }
+.home-hero .hero-copy h1 { font-size:clamp(1.85rem,4.2vw,3rem); }
+.atlas-list-hero { position:relative;isolation:isolate;overflow:hidden;max-width:none;min-height:150px;padding:clamp(1.05rem,3vw,1.65rem);border:1px solid var(--border);border-radius:16px;background:var(--surface-tinted);margin-block-end:.8rem; }
+.atlas-list-hero__image { position:absolute;z-index:-1;inset:0 0 0 55%;opacity:.8;background-position:center 28%;background-repeat:no-repeat;background-size:cover;mask-image:linear-gradient(to right,transparent 0%,black 48%); }
+[dir="rtl"] .atlas-list-hero__image { inset:0 55% 0 0;mask-image:linear-gradient(to left,transparent 0%,black 48%); }
+.atlas-list-hero[data-species="dog"] .atlas-list-hero__image { background-image:url('images/redesign/dog.webp'); }
+.atlas-list-hero[data-species="cat"] .atlas-list-hero__image { background-image:url('images/redesign/cat.webp'); }
+.atlas-list-hero[data-species="cattle"] .atlas-list-hero__image { background-image:url('images/redesign/cattle.webp'); }
+.atlas-list-hero[data-species="sheep"] .atlas-list-hero__image { background-image:url('images/redesign/sheep.webp'); }
+.atlas-list-hero h1,.atlas-list-hero>p { max-width:70%; }
+.atlas-species-switch { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;padding:.35rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-block:.75rem 1rem; }
+.atlas-species-tab { display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:680;text-align:center;overflow-wrap:anywhere;padding:.35rem; }
+.atlas-species-tab.is-active { background:var(--primary);color:var(--primary-foreground); }
+.atlas-list-filters { border-radius:14px; }
+.atlas-list-filters .filter-grid { gap:.65rem; }
+.disease-grid .disease-card { border-radius:14px;box-shadow:none; }
+.disease-card__media { border-radius:8px; }
+.disease-card__view { border:1px solid var(--border);padding:.35rem .6rem;border-radius:7px; }
+.disease-card__view:hover { background:var(--surface-tinted); }
+@media(min-width:1050px) {
+  .desktop-nav { display:none!important; }
+  .header-tools { margin-inline-start:auto; }
+  .mobile-dock { position:fixed;inset-inline-start:0;inset-block-start:calc(var(--header-height) + 28px);inset-block-end:0;width:var(--rail-width);flex-direction:column;align-items:stretch;gap:.38rem;padding:1rem .7rem;border-inline-end:1px solid var(--border); }
+  .mobile-dock a { justify-content:flex-start;font-size:.9rem;min-height:46px;padding:.65rem .7rem;border-radius:9px; }
+  .mobile-dock a .icon { width:1.2rem;height:1.2rem; }
+  #main,.site-footer { margin-inline-start:var(--rail-width); }
+  .compare-tray { inset-inline-start:var(--rail-width); }
+  .home-hero .hero-copy { width:74%; }
+}
+@media(max-width:1049px) {
+  body { padding-bottom:calc(var(--dock-height) + env(safe-area-inset-bottom,0px)); }
+  .mobile-dock { position:fixed;inset-inline:0;inset-block-end:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.18rem;padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border);box-shadow:0 -8px 24px #0002; }
+  .mobile-dock a { border-radius:9px;flex-direction:column;gap:.23rem;font-size:.66rem;line-height:1.05;text-align:center;min-height:54px;padding:.26rem .05rem;overflow-wrap:anywhere; }
+  .mobile-dock a .icon { width:1.25rem;height:1.25rem; }
+  .compare-tray { inset-block-end:calc(var(--dock-height) + env(safe-area-inset-bottom,0px)); }
+  .home-hero { width:calc(100% - 24px);border-radius:16px;margin-block-start:.7rem; }
+  .home-hero .hero-grid { padding-inline:1rem; }
+  .hero-art { border-radius:0 16px 16px 0; }
+  .atlas-list-hero h1 { font-size:clamp(1.55rem,5.8vw,2.35rem);max-width:80%; }
+  .atlas-list-hero>p { max-width:80%;font-size:.88rem; }
+  .atlas-list-hero__image { opacity:.58; }
+  .atlas-list-filters .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .atlas-list-filters .filter-grid__search { grid-column:1/-1; }
+  .atlas-species-tab { font-size:.77rem; }
+}
+@media(max-width:420px){
+  .home-hero .hero-copy h1 { font-size:clamp(1.65rem,6.1vw,2rem);line-height:1.16;max-width:none; }
+  .home-hero .hero-copy .lede { font-size:.95rem; }
+  .atlas-list-filters .filter-grid>.field:last-child { grid-column:1/-1; }
+  .atlas-list-hero__image { opacity:.4; }
+}
+@media print {
+  .mobile-dock { display:none!important; }
+  #main,.site-footer { margin:0!important; }
+  body { padding:0!important; }
+}

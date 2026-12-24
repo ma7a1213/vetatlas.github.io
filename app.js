@@ -52,7 +52,7 @@
       heroTitle: 'Veterinary disease guide',
       heroLede: 'A clear, practical disease guide for veterinary students, farmers and field workers — covering cattle and sheep, from first signs to prevention.',
       heroSearchLabel: 'Search the field guide',
-      heroSearchPlaceholder: 'Search a disease, sign or symptom…',
+      heroSearchPlaceholder: 'Search diseases or symptoms…',
       heroQuickLabel: 'Try a search:',
       heroQuickFever: 'fever', heroQuickMastitis: 'mastitis', heroQuickBloat: 'bloat',
       statDiseases: 'disease entries', statSpecies: 'species covered', statLanguages: 'languages',
@@ -609,6 +609,8 @@
   const COMPANION_STRINGS = {
     en: {
       navDog: 'Dogs', navCat: 'Cats', brandTagline: 'Veterinary disease reference',
+      mobileBrowse: 'Browse', mobileChecker: 'Checker', mobileCompare: 'Compare', mobileAI: 'AI', mobileNavigation: 'Mobile navigation',
+      detailOverview: 'Overview', detailReport: 'Report an issue', detailReadMore: 'Read full clinical guidance',
       caseSheet: 'Case Sheet', caseSheetUnavailable: 'Case Sheet could not load. Try reloading.',
       heroTitle: 'Find reliable veterinary information', heroLede: 'Explore diseases by animal or symptom.', browseTitle: 'Explore by species', homeTools: 'Explore our tools', homeAIDesc: 'Ask about veterinary conditions and learn from the guide.', statDiseases: 'diseases', statSpecies: 'species', homeDiseaseCount: '{count} diseases',
       companionList: '{animal} disease library', dogList: 'Dog disease library', catList: 'Cat disease library', companionIntro: 'Browse by condition, body system or severity.',
@@ -623,6 +625,8 @@
     },
     ku: {
       navDog: 'سەگ', navCat: 'پشیلە', brandTagline: 'سەرچاوەی نەخۆشییە ئاژەڵییەکان',
+      mobileBrowse: 'نەخۆشیەکان', mobileChecker: 'پشکنین', mobileCompare: 'بەراورد', mobileAI: 'AI', mobileNavigation: 'گەشتکردنی مۆبایل',
+      detailOverview: 'پوختە', detailReport: 'ڕەخنە بنێرە', detailReadMore: 'ڕێنمایی کلینیکیی تەواو بخوێنەوە',
       caseSheet: 'Case Sheet / فۆڕمی کەیس', caseSheetUnavailable: 'فۆڕمی کەیس بار نەبوو. پەڕەکە نوێ بکەوە.',
       heroTitle: 'زانیاریی پزیشکیی ئاژەڵی متمانەپێکراو بدۆزەوە', heroLede: 'بەپێی جۆری ئاژەڵ یان نیشانە، نەخۆشییەکان بگەڕێ.', browseTitle: 'گەڕان بەپێی جۆری ئاژەڵ', homeTools: 'ئامرازەکان', homeAIDesc: 'دەربارەی نەخۆشییە ئاژەڵییەکان پرسیار بکە و فێر بە.', statDiseases: 'نەخۆشی', statSpecies: 'جۆری ئاژەڵ', homeDiseaseCount: '{count} نەخۆشی',
       companionList: 'کتێبخانەی نەخۆشییەکانی {animal}', companionIntro: 'بەپێی نەخۆشی، سیستەمی لەش یان توندی بگەڕێ.',
@@ -636,6 +640,8 @@
     },
     ar: {
       navDog: 'الكلاب', navCat: 'القطط', brandTagline: 'مرجع الأمراض البيطرية',
+      mobileBrowse: 'الأمراض', mobileChecker: 'الأعراض', mobileCompare: 'مقارنة', mobileAI: 'AI', mobileNavigation: 'التنقل على الهاتف',
+      detailOverview: 'نظرة عامة', detailReport: 'الإبلاغ عن مشكلة', detailReadMore: 'اقرأ الإرشادات السريرية الكاملة',
       caseSheet: 'استمارة الحالة', caseSheetUnavailable: 'تعذر تحميل الاستمارة. أعد تحميل الصفحة.',
       heroTitle: 'اعثر على معلومات بيطرية موثوقة', heroLede: 'استكشف الأمراض حسب الحيوان أو الأعراض.', browseTitle: 'استكشف حسب نوع الحيوان', homeTools: 'استكشف أدواتنا', homeAIDesc: 'اطرح أسئلة عن الأمراض البيطرية وتعلم من الدليل.', statDiseases: 'مرض', statSpecies: 'أنواع', homeDiseaseCount: '{count} مرض',
       companionList: 'مكتبة أمراض {animal}', companionIntro: 'تصفّح حسب المرض أو الجهاز أو درجة الشدة.',
@@ -1049,6 +1055,16 @@
   function sortCollator() { return localeTools(Intl.Collator, collators, { sensitivity: 'base' }); }
 
   /* ---------- Static chrome, theme, language ---------- */
+  let printDisclosures = [];
+  window.addEventListener?.('beforeprint', () => {
+    printDisclosures = [...document.querySelectorAll('.detail-disclosure:not([open])')];
+    for (const item of printDisclosures) item.open = true;
+  });
+  window.addEventListener?.('afterprint', () => {
+    for (const item of printDisclosures) item.open = false;
+    printDisclosures = [];
+  });
+
   function applyStaticTranslations() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
@@ -1067,6 +1083,7 @@
     const nav = document.getElementById('primary-nav');
     if (nav) nav.setAttribute('aria-label', state.lang === 'ar' ? 'التنقل الرئيسي' : state.lang === 'ku' ? 'گەشتکردنی سەرەکی' : 'Primary navigation');
     document.querySelector('.desktop-nav')?.setAttribute('aria-label', state.lang === 'ar' ? 'التنقل السريع' : state.lang === 'ku' ? 'گەشتکردنی خێرا' : 'Quick navigation');
+    document.querySelector('.mobile-dock')?.setAttribute('aria-label', t('mobileNavigation'));
     applyAuthUI();
   }
 
@@ -1117,8 +1134,9 @@
       : route?.view === 'edit' ? 'add'
       : ['account', 'ai-settings'].includes(route?.view) ? 'account'
       : '';
-    document.querySelectorAll('.primary-nav a[data-nav], .desktop-nav a[data-nav]').forEach(link => {
-      const active = link.dataset.nav === section;
+    document.querySelectorAll('.primary-nav a[data-nav], .desktop-nav a[data-nav], .mobile-dock a[data-nav]').forEach(link => {
+      const inBrowse = ['list','detail'].includes(route?.view) || (route?.view === 'home' && route.params?.get('browse') === '1');
+      const active = link.dataset.nav === 'browse' ? inBrowse : link.dataset.nav === 'home' && link.closest('.mobile-dock') ? section === 'home' && !inBrowse : link.dataset.nav === section;
       link.classList.toggle('is-active', active);
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -1608,7 +1626,10 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     if (route.view === 'detail') initCloudPhotos(main, true);
     applyAuthUI();
     renderCompareTray();
-    if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (scroll) {
+      if (route.view === 'home' && route.params?.get('browse') === '1') main.querySelector('.home-species')?.scrollIntoView({ block:'start', behavior:'instant' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     if (focus) {
       requestAnimationFrame(() => {
         if (heading?.isConnected) {
@@ -2065,7 +2086,8 @@ function renderListPage(main, animal) {
         ${icon('chevron-down')}
         <span aria-current="page">${esc(tr(animalData))}</span>
       </nav>
-      <header class="page-head">
+      <header class="page-head atlas-list-hero" data-species="${esc(animal)}">
+        <div class="atlas-list-hero__image" aria-hidden="true"></div>
         <p class="eyebrow">${icon(animalIcon(animal))} ${esc(tr(animalData))}</p>
         <h1>${esc(title)}</h1>
         <p>${esc(intro)}</p>
@@ -2074,7 +2096,13 @@ function renderListPage(main, animal) {
         </div>
       </header>
 
-      <section class="filter-panel" aria-label="${esc(t('filterResults'))}">
+      <nav class="atlas-species-switch" aria-label="${esc(t('mobileBrowse'))}">
+        ${['dog','cat','cattle','sheep'].filter(id => state.data.animals.some(item => item.id === id)).map(id => {
+          const label = t(({dog:'navDog',cat:'navCat',cattle:'navCattle',sheep:'navSheep'})[id]);
+          return `<a class="atlas-species-tab${id === animal ? ' is-active' : ''}" href="#/${encodeURIComponent(id)}"${id === animal ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+        }).join('')}
+      </nav>
+      <section class="filter-panel atlas-list-filters" aria-label="${esc(t('filterResults'))}">
         <div class="filter-grid">
           <div class="field filter-grid__search">
             <label for="list-search">${esc(t('searchDiseases'))}</label>
@@ -2346,7 +2374,7 @@ function renderDetailPage(main, d) {
   const animal = animalMeta(d.animal);
   const en = state.lang === 'en' ? '' : ' lang="en" dir="ltr"';
   const otherNames = ['en', 'ku', 'ar']
-    .filter(lang => lang !== state.lang && d.name?.[lang])
+    .filter(lang => lang !== state.lang && d.name?.[lang] && d.name[lang] !== localizedName(d))
     .map(lang => `<span lang="${lang}" dir="${langDir(lang)}"><bdi>${esc(d.name[lang])}</bdi></span>`)
     .join('');
   const systems = (d.systems || []).map(systemChip).join('');
@@ -2368,7 +2396,7 @@ function renderDetailPage(main, d) {
 
   main.innerHTML = `
     <div class="container inner-page">
-      <header class="detail-hero">
+      <header class="detail-hero detail-hero--atlas">
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <a href="#/">${esc(t('navHome'))}</a>
           ${icon('chevron-down')}
@@ -2376,7 +2404,10 @@ function renderDetailPage(main, d) {
           ${icon('chevron-down')}
           <span aria-current="page">${esc(localizedName(d))}</span>
         </nav>
+        <h1>${esc(localizedName(d))}</h1>
+        ${otherNames ? `<div class="detail-hero__alt">${otherNames}</div>` : ''}
         <div class="detail-hero__badges">
+          <span class="pill pill--species">${icon(animalIcon(d.animal))} ${esc(tr(animal))}</span>
           ${typePill(d, true)}
           ${severityBadge(d)}
           ${d.zoonotic
@@ -2385,18 +2416,16 @@ function renderDetailPage(main, d) {
           ${meatBadge(d, true)}
           ${d.notifiable ? `<span class="pill pill--large pill--reportable">${icon('alert')} ${esc(t('reportable'))}</span>` : ''}
         </div>
-        <h1>${esc(localizedName(d))}</h1>
-        ${otherNames ? `<div class="detail-hero__alt">${otherNames}</div>` : ''}
-        <p class="detail-hero__summary">${esc(localizedSummary(d))}</p>
         ${alternate ? `<p><a class="btn btn--secondary btn--small" href="${diseasePath(alternate)}">${esc(t('companionList', { animal: tr(animalMeta(alternate.animal)) }))}: ${esc(localizedName(alternate))}</a></p>` : ''}
         <div class="detail-hero__foot">
           <div class="detail-hero__systems">${systems}</div>
           <div class="detail-hero__actions">
-            <button class="btn btn--secondary btn--small" type="button" data-detail-compare="${esc(key)}" aria-pressed="${isComparing(d)}">
+            <button class="btn btn--primary btn--small" type="button" data-detail-compare="${esc(key)}" aria-pressed="${isComparing(d)}">
               ${icon(isComparing(d) ? 'check' : 'compare')} <span>${esc(isComparing(d) ? t('inComparison') : t('addToCompare'))}</span>
             </button>
             <a class="btn btn--secondary btn--small" href="#/assistant?${esc(new URLSearchParams({ animal: d.animal, disease: d.id }).toString())}">${icon('spark')} ${esc(t('askAI'))}</a>
             <button class="btn btn--secondary btn--small" type="button" data-case-sheet-open disabled>${icon('book')} ${esc(t('caseSheet'))}</button>
+            <button class="btn btn--secondary btn--small" type="button" data-report-open>${icon('info')} ${esc(t('detailReport'))}</button>
             <a class="btn btn--ghost btn--small" data-admin-only hidden href="${diseasePath(d, 'edit')}">${icon('edit')} ${esc(t('editDisease'))}</a>
 
           </div>
@@ -2409,6 +2438,10 @@ function renderDetailPage(main, d) {
             ${icon('alert')} <div><h2 id="emergency-title">${esc(t('emergencySigns'))}</h2>
             <ul class="symptom-list"${en}>${emergency.map(sign => `<li>${esc(sign)}</li>`).join('')}</ul></div>
           </section>` : ''}
+          <section class="detail-card detail-overview" aria-labelledby="overview-title">
+            <div class="detail-card__head"><span class="detail-card__icon">${icon('book')}</span><h2 id="overview-title">${esc(t('detailOverview'))}</h2></div>
+            <p class="detail-card__lead"${typeof d.summary === 'object' && !d.summary?.[state.lang] ? ' lang="en" dir="ltr"' : ''}>${esc(localizedSummary(d))}</p>
+          </section>
           ${renderClinicalImage(d)}
 
           <section class="detail-card" aria-labelledby="symptoms-title">
@@ -2477,7 +2510,10 @@ function renderDetailPage(main, d) {
             ${icon('info')} <span>${esc(t('languageContentNote'))}</span>
           </div>` : ''}
 
-          <div data-disease-feedback></div>
+          <details class="detail-report">
+            <summary class="detail-report__summary">${icon('info')} <strong>${esc(t('detailReport'))}</strong> ${icon('chevron-down','disclosure-chevron')}</summary>
+            <div data-disease-feedback></div>
+          </details>
           <p class="print-disclaimer" lang="en" dir="ltr">For education only. Consult a licensed veterinarian. — VetAtlas</p>
         </div>
 
@@ -2554,6 +2590,73 @@ function renderDetailPage(main, d) {
     toggleCompare(compareButton.getAttribute('data-detail-compare'));
   });
   syncDetailCompareButton();
+  setupAtlasDetailDisclosures(main);
+}
+
+function setupAtlasDetailDisclosures(main) {
+  const small = window.matchMedia('(max-width: 760px)').matches;
+  // Native details preserve headings and every original clinical text node.
+  const ids = ['symptoms-title', 'diagnosis-title', 'postmortem-title', 'treatment-title', 'prevention-title'];
+  for (const id of ids) {
+    const section = main.querySelector(`[aria-labelledby="${id}"]`);
+    const head = section?.querySelector('.detail-card__head');
+    if (!head) continue;
+    const details = document.createElement('details');
+    details.className = 'detail-disclosure';
+    // Keep clinical signs open; the other headings can be expanded on smaller screens.
+    details.open = !small || id === 'symptoms-title';
+    const summary = document.createElement('summary');
+    summary.className = 'detail-disclosure__summary';
+    summary.append(head);
+    const chevron = document.createElement('span');
+    chevron.className = 'detail-disclosure__chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.innerHTML = icon('chevron-down');
+    head.append(chevron);
+    const hint = document.createElement('span');
+    hint.className = 'detail-disclosure__hint';
+    // Preview only one complete, original sentence (never a truncated dose or rule).
+    const lead = section.querySelector('.detail-card__lead')?.textContent?.trim() || '';
+    const first = lead.split(/(?<=[.!?])\s+(?=[A-Z])/)[0] || '';
+    const canPreview = first.length <= 180 && first.length > 12 && /[.!?]$/.test(first)
+      && !/\b(?:mg|ml|mcg|µg)\s*(?:\/|per|kg|$)/i.test(first);
+    hint.textContent = canPreview ? first : t('detailReadMore');
+    if (canPreview) { hint.lang = 'en'; hint.dir = 'ltr'; }
+    summary.append(hint);
+    details.append(summary);
+    const content = document.createElement('div');
+    content.className = 'detail-disclosure__content';
+    while (section.firstChild) content.append(section.firstChild);
+    details.append(content);
+    section.append(details);
+  }
+  const facts = main.querySelector('.quick-facts');
+  const factsHead = facts?.querySelector('.quick-facts__head');
+  if (facts && factsHead) {
+    const details = document.createElement('details');
+    details.className = 'detail-disclosure facts-disclosure';
+    details.open = !small;
+    const summary = document.createElement('summary');
+    summary.className = 'detail-disclosure__summary';
+    const chevron = document.createElement('span');
+    chevron.className = 'detail-disclosure__chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.innerHTML = icon('chevron-down');
+    factsHead.append(chevron);
+    summary.append(factsHead);
+    details.append(summary);
+    while (facts.firstChild) details.append(facts.firstChild);
+    facts.append(details);
+  }
+  const report = main.querySelector('.detail-report');
+  if (report) {
+    report.open = !small;
+    main.querySelector('[data-report-open]')?.addEventListener('click', () => {
+      report.open = true;
+      report.scrollIntoView({ block: 'start', behavior: 'instant' });
+      report.querySelector('summary')?.focus({ preventScroll: true });
+    });
+  }
 }
 
 function syncDetailCompareButton() {
