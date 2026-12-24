@@ -2372,6 +2372,28 @@ function renderClinicalImage(d) {
   return credit?.graphic ? `<details class="catalog-graphic"><summary>${esc(t('graphicImage'))} ${icon('chevron-down', 'disclosure-chevron')}</summary>${figure}</details>` : figure;
 }
 
+// Only link an unambiguous exact catalog title or recorded alias for the same
+// species. Never guess a destination from a partial match or create a dead link.
+function differentialDiseaseMatch(label, current) {
+  if (typeof label !== 'string') return null;
+  const key = normalized(label);
+  if (!key) return null;
+  const matches = (state.data?.diseases || []).filter(candidate => {
+    if (candidate.animal !== current.animal || candidate.id === current.id) return false;
+    const names = typeof candidate.name === 'string' ? [candidate.name] : Object.values(candidate.name || {});
+    const labels = [...names, ...(Array.isArray(candidate.aliases) ? candidate.aliases : [])];
+    return labels.some(name => typeof name === 'string' && (
+      normalized(name) === key || (name.includes('(') && normalized(name.replace(/\s*\([^()]*\)\s*$/, '')) === key)
+    ));
+  });
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function renderDifferential(item, current) {
+  const match = differentialDiseaseMatch(item, current);
+  return match ? `<li dir="auto"><a class="differential-link" href="${esc(diseasePath(match))}">${esc(item)} ${icon('arrow-right','icon-flow')}</a></li>` : `<li dir="auto">${esc(item)}</li>`;
+}
+
 function renderDetailPage(main, d) {
   d = collectDiseaseReferences(d);
   const animal = animalMeta(d.animal);
@@ -2479,7 +2501,7 @@ function renderDetailPage(main, d) {
               <span class="detail-card__icon">${icon('compare')}</span>
               <h2 id="differentials-title">${esc(t('differentials'))}</h2>
             </div>
-            ${differentials.length ? `<ul class="symptom-list">${differentials.map(item => `<li dir="auto">${esc(item)}</li>`).join('')}</ul>` : `<p class="muted detail-card__lead">${esc(t('studyDifferentialMissing'))}</p>`}
+            ${differentials.length ? `<ul class="symptom-list">${differentials.map(item => renderDifferential(item, d)).join('')}</ul>` : `<p class="muted detail-card__lead">${esc(t('studyDifferentialMissing'))}</p>`}
           </section>
 
           ${d.postMortem ? `

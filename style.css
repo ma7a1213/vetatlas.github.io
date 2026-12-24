@@ -2896,3 +2896,9 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
   .study-printable .quick-fact .pill { min-height:0!important; padding:1mm 2mm!important; color:#162d34!important; }
   .study-printable .detail-references { padding-block:0!important; margin-block-end:0!important; }
 }
+
+/* Link only alternatives matched to an existing same-species article. */
+.differential-link { color:var(--primary); font-weight:650; text-decoration:underline; text-underline-offset:.18em; }
+.differential-link .icon { width:.95em;height:.95em;vertical-align:middle; margin-inline-start:.15em; }
+.differential-link:focus-visible { outline:2px solid var(--primary);outline-offset:3px;border-radius:.15rem; }
+@media print { .differential-link .icon {display:none!important;} .differential-link {text-decoration:underline;color:#155c61!important;} }
