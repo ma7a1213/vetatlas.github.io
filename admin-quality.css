@@ -1,0 +1,23 @@
+.admin-quality{margin-block:1.75rem;display:grid;gap:1rem;min-width:0}
+.quality-head{display:flex;align-items:start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.quality-head h2,.quality-controls h3{margin:0}
+.quality-head p{margin:.35rem 0 0}
+.quality-status{margin:0;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+.quality-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.65rem}
+.quality-stat{border:1px solid var(--line);border-radius:.75rem;padding:.75rem;display:grid;gap:.18rem;background:var(--surface);min-width:0}
+.quality-stat strong{font-size:1.45rem;font-variant-numeric:tabular-nums}
+.quality-stat span{font-size:.875rem;color:var(--muted);overflow-wrap:anywhere}
+.quality-species,.quality-flags,.quality-actions,.quality-page-nav{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.quality-species-chip,.quality-flag{border:1px solid var(--line);border-radius:.5rem;padding:.22rem .48rem;font-size:.78rem;overflow-wrap:anywhere}
+.quality-flag{background:var(--surface)}
+.quality-controls{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:.4rem}
+.quality-label{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;min-width:0}
+.quality-filter{border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:inherit;font:inherit;padding:.5rem;max-width:100%}
+.quality-list{display:grid;gap:.25rem}
+.quality-row{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(8rem,1.2fr) minmax(8rem,auto);align-items:center;gap:.6rem;border-bottom:1px solid var(--line);padding:.65rem 0;min-width:0}
+.quality-row-title{display:grid;gap:.15rem;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.quality-actions .btn{min-width:0;white-space:normal}
+.quality-page-nav{justify-content:space-between}
+.quality-notes{font-size:.82rem}
+.quality-notes p{margin:.45rem 0}
+@media(max-width:720px){.quality-row{grid-template-columns:1fr;gap:.4rem}.quality-actions .btn{min-height:44px}.quality-head button{min-height:44px}.quality-filter{min-height:44px}}

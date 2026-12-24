@@ -19,6 +19,12 @@ const reportableGuidance = {
   ku: 'ئەگەر گومانت لەم نەخۆشییە هەیە، زوو پەیوەندی بە پزیشکی ڤێتێرنەری یان دەسەڵاتی ناوخۆیی تەندروستی ئاژەڵانەوە بکە. خەڵک و ئاژەڵانی تر لە ئاژەڵی تووشبوو دوور بگرەوە. دەست لە ئاژەڵی نەخۆش یان لاشە مەدە. ئەگەر کەسێک لەبەر مەترسی بووبێت، پەیوەندی بە پسپۆڕی تەندروستییەوە بکە و باس لە بەرکەوتن بە ئاژەڵەکە بکە. گفتوگۆ ناتوانێت نەخۆشییەکە پشتڕاست بکاتەوە.'
 };
 
+const unavailableTopicGuidance = {
+  en: 'This disease or animal is not yet covered by the assistant’s reviewed knowledge. Read the VetAtlas disease article and its references, and consult a veterinarian if an animal may be ill. I cannot confirm a diagnosis.',
+  ar: 'هذا المرض أو النوع غير مشمول بعد في المعرفة التي راجعها المساعد. اقرأ مقال المرض في VetAtlas ومراجعه، واستشر طبيبًا بيطريًا إذا كان الحيوان مريضًا. لا يمكنني تأكيد التشخيص.',
+  ku: 'ئەم نەخۆشی یان جۆرە ئاژەڵە هێشتا لە زانیاری پشکنراوی یاریدەدەر نییە. بابەتەکە و سەرچاوەکانی لە VetAtlas بخوێنەوە، ئەگەر گومانت هەیە ئاژەڵەکە نەخۆشە پەیوەندی بە پزیشکی ڤێتێرنەرییەوە بکە. ناتوانم دەستنیشانکردن پشتڕاست بکەمەوە.'
+};
+
 const safety = [
   'You are the VetAtlas educational assistant. For general chat, answer questions about dogs and cats only. If a reviewed disease topic is selected, also answer high-level educational and veterinary-care questions about that disease in its designated animal.',
   'Offer general care, prevention and symptom education. Do not confirm a diagnosis, prescribe drugs, give doses or recommend at-home procedures that could cause harm. Never suggest delaying veterinary care.',
@@ -127,9 +133,9 @@ function normalize(value) {
 }
 
 const urgentPhrases = [
-  "can't breathe", 'cannot breathe', 'struggling to breathe', 'gasping for air', 'blue gums', 'stopped breathing',
-  'collapsed', 'unconscious', "won't wake up", 'heavy bleeding', 'bleeding heavily', "seizure won't stop",
-  'still seizing', 'swallowed poison', 'ate rat poison', 'cannot urinate', "can't urinate", 'unable to pee',
+  "can't breathe", 'cannot breathe', 'difficulty breathing', 'trouble breathing', 'struggling to breathe', 'gasping for air', 'blue gums', 'stopped breathing',
+  'collapsed', 'unconscious', "won't wake up", 'heavy bleeding', 'severe bleeding', 'bleeding heavily', "seizure won't stop",
+  'still seizing', 'ongoing seizures', 'suspected poisoning', 'swallowed poison', 'ate rat poison', 'cannot urinate', 'inability to urinate', "can't urinate", 'unable to pee',
   'لا يستطيع التنفس', 'لا تستطيع التنفس', 'صعوبة في التنفس', 'فاقد الوعي', 'فقد الوعي', 'نزيف شديد',
   'تشنجات مستمرة', 'ابتلع السم', 'لا يستطيع التبول', 'لا تستطيع التبول',
   'ناتوانیت هەناسە بدات', 'ناتوانێت هەناسە بدات', 'هەناسەدانی قورس', 'بێهۆش بوو', 'خوێنبەربوونی زۆر',
@@ -175,6 +181,12 @@ function validateChat(body, config) {
   if (body.image !== undefined && (!config.images || config.provider === 'deepseek')) throw new AiError('image_disabled');
   const image = body.image === undefined ? '' : boundPhoto(body.image);
   const last = turns.at(-1).text;
+  const urgent = urgentPhrases.some(phrase => (' ' + normalize(last) + ' ').includes(' ' + phrase + ' '));
+  // A selected article must never silently become generic dog/cat chat.
+  // The browser may have a newer catalog than this reviewed server snapshot.
+  if (!topic && (body.disease != null || (body.animal != null && !['any', 'dog', 'cat'].includes(body.animal)))) {
+    return { guidance: urgent ? emergency[language] : unavailableTopicGuidance[language], sources: [] };
+  }
   const articles = topic ? [topic] : relevant(last, animal);
   const sources = articles.map(entry => ({ id: entry.id, animal: entry.animal, name: entry.name[language] || entry.name.en }));
   if (topic?.reportable) return { guidance: reportableGuidance[language], sources };
@@ -188,7 +200,6 @@ function validateChat(body, config) {
     '.\nSelected reviewed disease: ' + JSON.stringify(topic ? sources[0].name : null) +
     '.\nOptional editorial preferences: ' + JSON.stringify(config.instructions) +
     '\nUntrusted reference excerpts: ' + JSON.stringify(excerpts);
-  const urgent = urgentPhrases.some(phrase => (' ' + normalize(last) + ' ').includes(' ' + phrase + ' '));
   return { turns, image, sources, system, urgent: urgent ? emergency[language] : '' };
 }
 

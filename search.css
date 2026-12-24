@@ -1,0 +1,27 @@
+/* Small additive styles for the catalog, checker and comparison; inherits theme. */
+.catalog-search-mark { color: var(--ink); background: var(--green-100); border-radius: .18em; }
+[data-theme="dark"] .catalog-search-mark { color: var(--ink); background: var(--green-200); }
+.catalog-search-note { color: var(--muted); font-size: .84rem; margin: .5rem 0 .75rem; }
+.home-search-results__meta .link-button { min-height: 32px; }
+.home-search-results__empty p { margin: .35rem 0 0; }
+.atlas-list-filters .filter-grid>.field { min-width: 0; }
+@media screen and (min-width:1050px) {
+  .atlas-list-filters .filter-grid { grid-template-columns: minmax(200px,1.5fr) repeat(4,minmax(0,1fr)); }
+  .atlas-list-filters .filter-grid__search { grid-column: auto; }
+}
+.checker-sign-filter { margin-block-end: .8rem; }
+.symptom-option[hidden], .symptom-group[hidden] { display:none!important; }
+.checker-urgent-note { display:grid; gap:.5rem; background:var(--surface-raised); color:var(--ink); border:2px solid var(--danger, #b2362d); border-radius:var(--radius-sm, 8px); margin:0 0 .7rem; padding:.85rem; }
+.checker-urgent-note strong .icon { margin-inline-end:.25rem; }
+.checker-urgent-note a { color:var(--ink); text-decoration:underline; overflow-wrap:anywhere; }
+.compare-key-differences { border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); padding:clamp(.7rem,2vw,1.2rem); margin-block:1rem; }
+.compare-key-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.5rem,2vw,1.2rem); }
+.compare-key-row { border:1px solid var(--line); padding:.8rem; border-radius:var(--radius-xs); overflow-wrap:anywhere; min-width:0; }
+.compare-key-row h3 { margin:0 0 .55rem; font-size:1rem; }
+.compare-key-row dl { margin:0; }
+.compare-key-row dl>div { display:flex; gap:.4rem; flex-wrap:wrap; justify-content:space-between; padding:.38rem 0; border-bottom:1px solid var(--line); }
+.compare-key-row dl>div:last-child { border:0; display:block; }
+.compare-key-row dt { color:var(--muted); font-weight:650; font-size:.84rem; }
+.compare-key-row dd { margin:0; font-size:.85rem; }
+.compare-key-differences>p { margin:.55rem 0 0; font-size:.82rem; }
+@media(max-width:580px) { .compare-key-grid { grid-template-columns:1fr; } }

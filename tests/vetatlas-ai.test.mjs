@@ -359,3 +359,27 @@ test('reportable disease links return local guidance without contacting an AI pr
   assert.equal(f.reserved, 0);
   assert.equal(f.upstream.length, 0);
 });
+
+test('newer or unsupported selected disease topics never silently fall back to generic AI or consume provider quota', async () => {
+  const f = fixture();
+  await f.save();
+  for (const [animal, disease, language] of [
+    ['poultry', 'newcastle-disease-in-chickens', 'en'],
+    ['dog', 'dog-newer-profile', 'ar'],
+    ['cattle', 'newer-cattle-condition', 'ku'],
+    ['sheep', undefined, 'en']
+  ]) {
+    const result = await f.chat({ animal, disease, language,
+      turns: [{ role: 'user', text: 'What should I know?' }] });
+    assert.equal(result.status, 200);
+    const body = await result.json();
+    assert.equal(typeof body.guidance, 'string');
+    assert.deepEqual(body.sources, []);
+  }
+  const emergency = await f.chat({ animal: 'poultry', disease: 'newer-topic',
+    turns: [{ role: 'user', text: 'The animal has difficulty breathing' }] });
+  assert.match((await emergency.json()).guidance, /emergency veterinarian/i);
+  assert.equal(f.checked, 0);
+  assert.equal(f.reserved, 0);
+  assert.equal(f.upstream.length, 0);
+});

@@ -21,6 +21,7 @@ globalThis.requestAnimationFrame=w.requestAnimationFrame.bind(w);
 globalThis.cancelAnimationFrame=w.cancelAnimationFrame.bind(w);
 const authListeners=new Set();
 let session=null;
+let serverUserOverride;
 
 const user={id:'00000000-1111-4111-8111-111111111111',email:'fixture@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{},user_metadata:{vetatlas_display_name:'ئارام حەسەن'}};
 const admin={...user,id:'00000000-2222-4222-8222-222222222222',email:'admin@example.invalid',app_metadata:{vetatlas_admin:true}};
@@ -31,7 +32,7 @@ function authChange(next) {
 const auth = {
   onAuthStateChange(cb){authListeners.add(cb);queueMicrotask(()=>{if(authListeners.has(cb))cb('INITIAL_SESSION',session);});return {data:{subscription:{unsubscribe:()=>authListeners.delete(cb)}}};},
   getSession:async()=>({data:{session}}),
-  getUser:async()=>({data:{user:session?.user}}),
+  getUser:async()=>({data:{user:serverUserOverride??session?.user}}),
   signInWithPassword:async()=>{authChange(user);return {data:{user,session}};},
   signOut:async()=>{authChange(null);return {error:null};}
 };
@@ -81,11 +82,14 @@ await expect(()=>actions.includes('submit'),'article reaches report endpoint');
 go('#/account');
 await expect(()=>w.document.querySelector('#login-form'),'existing account remains administrator sign-in');
 assert.ok(!w.document.querySelector('main [data-feedback-unread]'));
+assert.ok(!w.document.querySelector('main [data-admin-quality]'));
 go('#/feedback');
 await expect(()=>!w.document.querySelector('main [data-feedback-unread]') && !actions.includes('list'),'non-admin does not get inbox');
 authChange(admin);
 go('#/account');
 await expect(()=>w.document.querySelector('main [data-feedback-unread]')?.textContent.trim()==='1','administration page loads unread badge');
+await expect(()=>w.document.querySelector('main .admin-quality'),'verified administrator sees catalog quality center');
+assert.ok(w.document.querySelector('main .quality-stat'));
 go('#/feedback');
 await expect(()=>w.document.querySelector('main a[href="#/disease/cattle/retained-placenta"]'),'inbox links to exact article');
 assert.ok(!actions.includes('view'));
@@ -96,7 +100,12 @@ open.click();
 await expect(()=>w.document.querySelector('main').textContent.includes('Fixture article error'),'open shows private report body');
 assert.equal(actions.filter(a=>a==='view').length,1);
 assert.equal(w.document.querySelector('main bdi')?.textContent,'ئارام حەسەن');
+serverUserOverride=user;
+go('#/account');
+await expect(()=>w.document.querySelector('main [data-admin-quality]')?.textContent.includes('could not be verified'),'server verification rejects a stale admin claim');
+assert.ok(!w.document.querySelector('main .admin-quality'));
 authChange(null);
 await expect(()=>!w.document.querySelector('main').textContent.includes('Fixture article error'),'sign-out removes private inbox');
+assert.ok(!w.document.querySelector('main [data-admin-quality]'));
 await w.close();
 });

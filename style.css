@@ -3148,3 +3148,19 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
   .checker-toolbar .segmented button {min-width:0;white-space:normal}
   .checker-toolbar .checker-actions {flex-wrap:wrap}
 }
+
+/* Stable initial Field Journal shell and bounded image placeholders. */
+@media screen {
+  .journal-shell { min-height: max(1100px, 115vh); }
+  .journal-shell .journal-search { min-height: 100px; }
+  .journal-loading { margin:0;min-height:58px;border:1px solid var(--border);border-radius:8px;padding:.85rem 1rem;background:var(--surface);display:flex;align-items:center;gap:.65rem;color:var(--muted);font-size:.9rem; }
+  .journal-loading__dot { width:.8rem;height:.8rem;border-radius:50%;background:var(--green-500);flex:none; }
+  .shell-count { display:block;width:75%;height:.7rem;background:#ffffff45;border-radius:3px;margin:.5rem 0 .15rem; }
+  .initial-route-loading { min-height: max(520px,80vh); }
+  .initial-route-loading .loading-line { height:1.4rem; width:min(70%,580px);background:var(--surface-tinted);border-radius:5px;margin:.9rem 0; }
+  .initial-route-loading .loading-line--short { width:42%; }
+  .initial-route-loading .loading-panel { min-height:250px;background:var(--surface-tinted);border-radius:8px;margin:1rem 0; }
+  .disease-card__media[data-vet-cloud-photo] { min-height:0; }
+  .catalog-image-placeholder[data-vet-cloud-photo][data-photo-view="detail"] { min-height:120px; }
+}
+@media screen and (max-width:760px) { .journal-shell { min-height: max(1450px,140vh); } .journal-shell .journal-search { min-height:76px; } .shell-count { display:none; } }

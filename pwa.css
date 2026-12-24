@@ -1,0 +1,50 @@
+.vetatlas-pwa-status {
+  position: relative;
+  z-index: 20;
+  margin: 0;
+  padding: .75rem max(1rem, calc((100% - 1080px) / 2));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem 1rem;
+  font-size: .92rem;
+  color: var(--ink, #233625);
+  background: var(--surface, #f8f5eb);
+  border-bottom: 1px solid var(--line, #c8d1c0);
+}
+.vetatlas-pwa-status[hidden] { display: none; }
+.vetatlas-pwa-status button { min-height: 44px; }
+.vetatlas-pwa-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  display: grid;
+  place-items: center;
+  background: #f8f5eb;
+  color: #25452c;
+  font: 1rem/1.65 system-ui, sans-serif;
+}
+.vetatlas-pwa-page .pwa-panel {
+  width: min(100%, 34rem);
+  background: #fff;
+  border: 1px solid #d8ded3;
+  border-radius: 1rem;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+}
+.vetatlas-pwa-page .pwa-panel img { width: 64px; height: 64px; }
+.vetatlas-pwa-page h1 { line-height: 1.2; font-size: clamp(1.6rem, 6vw, 2.4rem); }
+.vetatlas-pwa-page .pwa-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.vetatlas-pwa-page a {
+  border: 1px solid #25452c; border-radius: .5rem; padding: .65rem 1rem;
+  color: #25452c; text-decoration: none;
+}
+.vetatlas-pwa-page a:first-child { background: #25452c; color: #fff; }
+.vetatlas-pwa-page a:focus-visible { outline: 3px solid #829978; outline-offset: 3px; }
+@media (prefers-color-scheme: dark) {
+  .vetatlas-pwa-page { background: #17231c; color: #edf3e9; }
+  .vetatlas-pwa-page .pwa-panel { background: #23352a; border-color: #46654c; }
+  .vetatlas-pwa-page a { color: #edf3e9; border-color: #9bb396; }
+  .vetatlas-pwa-page a:first-child { background: #d8e6d2; color: #25452c; }
+}
+@media print { .vetatlas-pwa-status { display: none !important; } }

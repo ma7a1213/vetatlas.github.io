@@ -166,6 +166,7 @@
       addNeedTags: 'Choose at least one symptom-checker tag.',
       addNeedMeat: 'Choose whether the meat is safe after inspection.',
       addImageTooLarge: 'The photo is larger than 5 MB.',
+      addImageDimensions: 'Resize the photo to 40 megapixels or less before uploading.',
       addImageBadType: 'Use a JPG, PNG, WebP or GIF image.',
       addServerRequired: 'Connect to Supabase and sign in as an administrator to edit the catalog.',
       addChoose: 'Choose…',
@@ -344,6 +345,7 @@
       addNeedTags: 'لانیکەم یەک تاگی پشکنینی نیشانە هەڵبژێرە.',
       addNeedMeat: 'هەڵبژێرە ئایا گۆشت دوای پشکنین سەلامەتە.',
       addImageTooLarge: 'وێنەکە لە ٥ مێگابایت گەورەترە.',
+      addImageDimensions: 'قەبارەی وێنەکە کەم بکەرەوە بۆ ٤٠ مێگاپیکسڵ یان کەمتر.',
       addImageBadType: 'وێنەی JPG، PNG، WebP یان GIF بەکاربهێنە.',
       addServerRequired: 'بۆ دەستکاری، پەیوەندی بە Supabase بکە و وەک بەڕێوەبەر بچۆ ژوورەوە.',
       addChoose: 'هەڵبژێرە…',
@@ -523,6 +525,7 @@
       addNeedTags: 'اختر وسماً واحداً على الأقل لفاحص الأعراض.',
       addNeedMeat: 'اختر ما إذا كان اللحم سليماً بعد الفحص.',
       addImageTooLarge: 'الصورة أكبر من 5 ميغابايت.',
+      addImageDimensions: 'قلّل حجم الصورة إلى 40 ميغابكسل أو أقل قبل رفعها.',
       addImageBadType: 'استخدم صورة JPG أو PNG أو WebP أو GIF.',
       addServerRequired: 'اتصل بـ Supabase وسجّل الدخول كمسؤول لتعديل الدليل.',
       addChoose: 'اختر…',
@@ -1165,7 +1168,96 @@
   let cloudPending = true;
   let cloudConnection;
   let cloudRows = new Map();
+  let previewRows = [];
+  let previewTime = 0;
+  const PREVIEW_KEY = 'vetatlas.public-catalog-preview-v1';
+  const PREVIEW_MAX_AGE = 24 * 60 * 60 * 1000;
+  const PREVIEW_MAX_CHARS = 1500000;
+  function readPublicPreview() {
+    try {
+      const raw = PREF.sessionGet(PREVIEW_KEY, '');
+      if (!raw || raw.length > PREVIEW_MAX_CHARS) return;
+      const saved = JSON.parse(raw);
+      if (!Number.isFinite(saved.savedAt) || saved.savedAt > Date.now() ||
+          Date.now() - saved.savedAt > PREVIEW_MAX_AGE || !Array.isArray(saved.rows)) return;
+      previewRows = saved.rows.filter(row => row && typeof row.id === 'string' &&
+        typeof row.animal === 'string' && row.data && typeof row.data === 'object' &&
+        !Array.isArray(row.data));
+      previewTime = saved.savedAt;
+    } catch { previewRows = []; }
+  }
+  function writePublicPreview(rows) {
+    // conditions is publicly readable; the projection contains only public disease metadata.
+    // Strip edit revisions and never store tokens, account details, full images or API responses.
+    if (!Array.isArray(rows)) return;
+    try {
+      const value = JSON.stringify({ savedAt: Date.now(), rows: rows.map(row => {
+        const data = { ...row.data };
+        delete data._vetatlas_rev;
+        delete data.image;
+        return { id: row.id, animal: row.animal, data, partial: true };
+      }) });
+      if (value.length <= PREVIEW_MAX_CHARS) PREF.sessionSet(PREVIEW_KEY, value);
+    } catch { /* storage disabled or exhausted; public browsing still works */ }
+  }
   const cloudImages = new Map();
+  const cloudPhotoBytes = new Map();
+  const photoQueue = [];
+  let activePhotoRequests = 0;
+  const MAX_PHOTO_REQUESTS = 3;
+  const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+  const MAX_CACHED_PHOTOS = 48;
+
+  function dropCloudPhoto(key) {
+    cloudImages.delete(key);
+    cloudPhotoBytes.delete(key);
+  }
+
+  function trimCloudPhotos() {
+    let bytes = [...cloudPhotoBytes.values()].reduce((sum, size) => sum + size, 0);
+    for (const [key, size] of cloudPhotoBytes) {
+      if (bytes <= MAX_PHOTO_BYTES && cloudPhotoBytes.size <= MAX_CACHED_PHOTOS) break;
+      bytes -= size;
+      dropCloudPhoto(key);
+    }
+  }
+
+  function queueCloudPhoto(task, urgent = false) {
+    return new Promise((resolve, reject) => {
+      const run = () => {
+        activePhotoRequests++;
+        Promise.resolve().then(task).then(resolve, reject).finally(() => {
+          activePhotoRequests--;
+          photoQueue.shift()?.();
+        });
+      };
+      if (activePhotoRequests < MAX_PHOTO_REQUESTS) run();
+      else if (urgent) photoQueue.unshift(run);
+      else photoQueue.push(run);
+    });
+  }
+
+  function requestCloudPhoto(key, disease, urgent = false) {
+    if (cloudImages.has(key)) {
+      if (cloudPhotoBytes.has(key)) {
+        const size = cloudPhotoBytes.get(key);
+        cloudPhotoBytes.delete(key);
+        cloudPhotoBytes.set(key, size);
+      }
+      return cloudImages.get(key);
+    }
+    const request = queueCloudPhoto(
+      () => fetchCloudCondition(disease, 'image:data->>image').then(row => imageSrc({ image: row.image })), urgent
+    );
+    cloudImages.set(key, request);
+    request.then(src => {
+      // Invalidated by a catalog edit while the photo was still loading.
+      if (cloudImages.get(key) !== request) return;
+      cloudPhotoBytes.set(key, src.length * 2);
+      trimCloudPhotos();
+    }, () => { if (cloudImages.get(key) === request) dropCloudPhoto(key); });
+    return request;
+  }
   const cloudPhotoFields = [
     'name', 'summary', 'aliases', 'type', 'systems', 'severity', 'symptoms', 'symptomTags',
     'affected', 'causativeAgent', 'diagnosis', 'treatment', 'prevention', 'postMortem',
@@ -1229,7 +1321,9 @@
 
   async function fetchCloudRows(projection, onlyImages = false) {
     const rows = [];
-    const pageSize = 100;
+    // Metadata excludes full image payloads. Fewer sequential page requests; bounded pages
+    // retain the ordered cursor and abort protection when the catalog grows.
+    const pageSize = 300;
     let cursor;
     for (;;) {
       const controller = new AbortController();
@@ -1300,13 +1394,8 @@
       return;
     }
     node.dataset.loading = 'true';
-    if (!cloudImages.has(key)) {
-      const request = fetchCloudCondition(disease, 'image:data->>image').then(row => imageSrc({ image: row.image }));
-      cloudImages.set(key, request);
-      request.catch(() => { if (cloudImages.get(key) === request) cloudImages.delete(key); });
-    }
     try {
-      const src = await cloudImages.get(key);
+      const src = await requestCloudPhoto(key, disease, node.dataset.photoView === 'detail');
       if (!node.isConnected) return;
       if (!src) {
         if (node.dataset.photoView === 'detail' && isCompanion(disease.animal)) {
@@ -1391,16 +1480,24 @@
       if (error) throw error;
     }
     cloudRows.set(row.id, row);
-    cloudImages.delete(compareKey({ id: row.id, animal: sourceAnimal }));
-    cloudImages.delete(compareKey(row));
+    dropCloudPhoto(compareKey({ id: row.id, animal: sourceAnimal }));
+    dropCloudPhoto(compareKey(row));
     acceptData(mergeCloudCatalog(catalogBase, cloudRows.values()), { render: false });
   }
 
   async function loadData() {
     try {
-      const response = await fetch('data.json', { cache: 'no-cache' });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      installCatalog(await response.json());
+      // Smaller byte-identical data model for production; source JSON remains the repair fallback.
+      let loaded = false;
+      try {
+        const compact = await fetch('data.compact.json', { cache: 'no-cache' });
+        if (compact.ok) { installCatalog(await compact.json()); loaded = true; }
+      } catch { /* bundled source fallback below */ }
+      if (!loaded) {
+        const response = await fetch('data.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        installCatalog(await response.json());
+      }
     } catch (error) {
       if (state.data) return;
       state.loadingError = true;
@@ -1416,7 +1513,8 @@
       throw new Error(t('invalidData'));
     }
     catalogBase = json;
-    acceptData(cloudRows.size ? mergeCloudCatalog(json, cloudRows.values()) : json);
+    const usable = cloudReady ? [...cloudRows.values()] : previewRows;
+    acceptData(usable.length ? mergeCloudCatalog(json, usable) : json);
   }
 
   async function syncCloud() {
@@ -1426,6 +1524,10 @@
         const rows = await loadSupabaseConditions();
         cloudRows = new Map(rows.map(row => [row.id, row]));
         cloudReady = true;
+        previewRows = [];
+        const persistPreview = () => writePublicPreview(rows);
+        if (typeof requestIdleCallback === 'function') requestIdleCallback(persistPreview, { timeout: 2000 });
+        else setTimeout(persistPreview, 0);
         // This optional list avoids requesting photos for known unillustrated entries.
         void fetchCloudRows('id', true).then(photos => {
           cloudPhotoIds = new Set(photos.map(row => row.id));
@@ -1562,15 +1664,38 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
 
   let renderedPath;
 
-  function renderCurrentRoute({ focus = true, scroll = true } = {}) {
+  function renderCurrentRoute(options = {}) {
+    try { return renderCurrentRouteInternal(options); }
+    catch {
+      const main = document.getElementById('main');
+      if (!main) return;
+      const panel = document.createElement('section');
+      panel.className = 'container inner-page error-panel';
+      const h = document.createElement('h1'); h.textContent = t('errorTitle');
+      const message = document.createElement('p');
+      message.textContent = ({
+        en:'This page could not be displayed. Return to the guide or reload to try again.',
+        ku:'نەتوانرا ئەم پەڕەیە نیشان بدرێت. بگەڕێوە بۆ ڕێنما یان پەڕەکە نوێ بکەوە.',
+        ar:'تعذر عرض هذه الصفحة. عُد إلى الدليل أو أعد تحميل الصفحة للمحاولة مجدداً.'
+      })[state.lang] || 'This page could not be displayed.';
+      const home = document.createElement('a'); home.className = 'btn btn--secondary'; home.href = '#/'; home.textContent = t('navHome');
+      const reload = document.createElement('button'); reload.className = 'btn btn--primary';
+      reload.type = 'button'; reload.textContent = t('cloudRetry'); reload.addEventListener('click', () => location.reload());
+      panel.append(h, message, home, reload);
+      main.replaceChildren(panel);
+    }
+  }
+  function renderCurrentRouteInternal({ focus = true, scroll = true } = {}) {
     if (!state.data) return;
     const route = parseRoute();
+    const sameHome = state.route?.view === 'home' && route.view === 'home' && !focus && !scroll;
     state.route = route;
     setActiveNav(route);
     setMenu(false);
-    closeHomeResults();
+    if (!sameHome) closeHomeResults();
     const main = document.getElementById('main');
     if (!main) return;
+    main.classList.remove('initial-route-loading');
     cleanupView?.();
     cloudPhotoObserver?.disconnect();
     cleanupView = undefined;
@@ -1582,7 +1707,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     }
 
     switch (route.view) {
-      case 'home': renderHome(main); break;
+      case 'home': renderHome(main, { preserveSearch: sameHome }); break;
       case 'list': renderListPage(main, route.animal); break;
       case 'detail':
         if (route.disease) {
@@ -1608,7 +1733,11 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
         break;
       case 'account':
         renderAccountPage(main);
-        if (AUTH.user) cleanupView = mountFeedback(main.querySelector('[data-feedback-unread]'), 'mountUnread', { lang: state.lang });
+        if (AUTH.user) {
+          const disposeBadge = mountFeedback(main.querySelector('[data-feedback-unread]'), 'mountUnread', { lang: state.lang });
+          const disposeQuality = mountAdminQuality(main.querySelector('[data-admin-quality]'));
+          cleanupView = () => { disposeBadge?.(); disposeQuality?.(); };
+        }
         break;
       case 'feedback': cleanupView = renderFeedbackPage(main); break;
       default: renderNotFound(main);
@@ -1619,12 +1748,23 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     if (renderedPath !== undefined && renderedPath !== path) cueUpdate(heading);
     renderedPath = path;
 
-    if (!cloudReady && !cloudPending && ['home', 'list'].includes(route.view)) {
+    if (!cloudReady && (!cloudPending || previewRows.length) && ['home', 'list', 'detail'].includes(route.view)) {
       const notice = document.createElement('p');
       notice.className = 'container info-callout info-callout--warning';
       notice.setAttribute('role', 'status');
-      notice.textContent = t('cloudFallbackNotice');
-      main.prepend(notice);
+      const cachedMessages = {
+        en:'Showing a recently saved public catalog while live information is checked.',
+        ku:'لیستی گشتیی پاشەکەوتکراو نیشان دەدرێت تا زانیارییە ڕاستەوخۆکان پشکنین دەکرێن.',
+        ar:'تُعرض نسخة حديثة محفوظة من الدليل العام أثناء التحقق من المعلومات المباشرة.'
+      };
+      const cachedOffline = {
+        en:'Showing a saved public catalog. Live updates and newer images are unavailable until the connection recovers.',
+        ku:'لیستی گشتیی پاشەکەوتکراو نیشان دەدرێت. نوێکاری و وێنە نوێیەکان بەردەست نین تا پەیوەندی بگەڕێتەوە.',
+        ar:'تُعرض نسخة محفوظة من الدليل العام. التحديثات والصور الأحدث غير متاحة إلى أن يعود الاتصال.'
+      };
+      notice.textContent = previewRows.length ? (cloudPending ? cachedMessages : cachedOffline)[state.lang] || cachedOffline.en : t('cloudFallbackNotice');
+      if (route.view === "home" && main.querySelector(".journal-cover")) main.querySelector(".journal-cover").after(notice);
+      else main.prepend(notice);
     }
     if (route.view === 'detail') initCloudPhotos(main, true);
     applyAuthUI();
@@ -1652,6 +1792,39 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     }).catch(() => {
       if (!cancelled && host.isConnected && method !== 'mountUnread') host.textContent = t('feedbackUnavailable');
     });
+    return () => { cancelled = true; dispose?.(); };
+  }
+
+  function mountAdminQuality(host) {
+    if (!host || !AUTH.user) return;
+    let cancelled = false;
+    let dispose;
+    const currentAdmin = AUTH.user;
+    host.textContent = t('loading');
+    Promise.all([import('./admin-quality.js?v=20261224-quality'), window.vetSupabase.auth.getUser()]).then(([module, result]) => {
+      if (cancelled || !host.isConnected || AUTH.user !== currentAdmin) return;
+      const user = result?.data?.user;
+      const verified = !result?.error && user?.email === currentAdmin &&
+        user?.app_metadata?.vetatlas_admin === true && user?.is_anonymous !== true;
+      dispose = module.mountQualityCenter(host, {
+        lang: state.lang,
+        verified,
+        photoIndexReady: () => Boolean(cloudPhotoIds),
+        readSnapshot: () => ({
+          live: cloudReady,
+          animals: state.data.animals.map(animal => ({ id: animal.id, label: tr(animal) })),
+          diseases: state.data.diseases.map(disease => ({ ...collectDiseaseReferences(disease), displayName: localizedName(disease) })),
+          photoStatus: disease => {
+            const row = cloudRows.get(disease.id);
+            if (row?.partial && row.animal === disease.animal) {
+              if (!cloudPhotoIds) return 'unknown';
+              return cloudPhotoIds.has(disease.id) ? 'present' : 'missing';
+            }
+            return imageSrc(disease) ? 'present' : 'missing';
+          }
+        })
+      });
+    }).catch(() => { if (!cancelled && host.isConnected) host.textContent = t('invalidData'); });
     return () => { cancelled = true; dispose?.(); };
   }
 
@@ -1724,7 +1897,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
       id: disease.id, animal: disease.animal, name: localizedName(disease),
       species: tr(animalMeta(disease.animal)), href: diseasePath(disease)
     } : null;
-    import('./ai.js?v=20261222-personal-key').then(ai => {
+    import('./ai.js?v=20261224-modern-ai').then(ai => {
       if (!disposed) cleanup = admin ? ai.admin(container, lang) : ai.assistant(container, lang, topic);
     }).catch(() => {
       if (!disposed) status.textContent = t('aiUnavailable');
@@ -1754,36 +1927,62 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
    VetAtlas — search, comparison selection and floating tray
    ========================================================= */
 
-function searchBlob(d) {
-  const parts = [
-    d.id,
-    ...(typeof d.name === 'string' ? [d.name] : Object.values(d.name || {})),
-    ...(typeof d.summary === 'string' ? [d.summary] : Object.values(d.summary || {})),
-    ...(d.aliases || []),
-    d.causativeAgent || '',
-    d.affected || '',
-    ...(d.symptoms || []),
-    ...(d.symptomTags || []).flatMap(tag => Object.values(symptomMeta(tag))),
-    ...Object.values(typeMeta(d.type)),
-    ...(d.systems || []).flatMap(system => Object.values(systemMeta(system))),
-    ...Object.values(animalMeta(d.animal))
-  ];
-  return normalized(parts.join(' '));
+const SEARCH_STRINGS = {
+  en: { all:'All', relevance:'Relevance', zoonotic:'Zoonotic risk', recent:'Recently visited from search', clearRecent:'Clear recent', similar:'Possible spelling matches', refine:'Try a disease name, another spelling or a symptom; use the species list to narrow results.', yes:'Yes', no:'No', checkerOverlap:'Matched selected signs (not diagnostic probability)', urgent:'The selected signs can require urgent veterinary attention. Contact a veterinarian promptly; do not wait for search results.', compareDifferences:'Key recorded differences', compareSeverity:'Severity', compareType:'Disease category', compareSigns:'Recorded clinical signs', compareDifferent:'Differences are based on stored records; absence of a sign from a record does not rule out a disease.', filterSigns:'Filter available signs', noSignFilter:'No available signs match that filter.', urgencySource:'Veterinary emergency guidance', recordedOnly:'Only listed in this record', noneRecorded:'None recorded', matchedSigns:'Signs matched' },
+  ku: { all:'هەموو', relevance:'پەیوەندیدارترین', zoonotic:'مەترسی گواستنەوە بۆ مرۆڤ', recent:'نەخۆشییەکانی گەڕانی دوایی', clearRecent:'سڕینەوەی مێژووی گەڕان', similar:'ئەنجامی نووسینەوەی نزیک', refine:'ناوی نەخۆشی، شێوازی نووسینێکی دیکە یان نیشانەیەک تاقی بکەوە؛ جۆری ئاژەڵ هەڵبژێرە بۆ کەمکردنەوەی ئەنجامەکان.', yes:'بەڵێ', no:'نەخێر', checkerOverlap:'نیشانە هەڵبژێردراوە هاوشێوەکان (نەک ئەگەری دەستنیشانکردن)', urgent:'نیشانە هەڵبژێردراوەکان دەتوانن پێویستیان بە چاودێری خێرای ڤێتەرنەری هەبێت. بە زوویی پەیوەندی بە پزیشکی ئاژەڵەوە بکە؛ چاوەڕێی ئەنجام مەکە.', compareDifferences:'جیاوازییە تۆمارکراوە گرنگەکان', compareSeverity:'توندی', compareType:'جۆری نەخۆشی', compareSigns:'نیشانە کلینیکییە تۆمارکراوەکان', compareDifferent:'جیاوازییەکان بەپێی تۆمارەکانن؛ نەبوونی نیشانەیەک لە تۆماردا نەخۆشییەکە ڕەت ناکاتەوە.', filterSigns:'گەڕان لە نیشانەکان', noSignFilter:'هیچ نیشانەیەک بەم گەڕانە نەدۆزرایەوە.', urgencySource:'ڕێنمایی فریاکەوتنی ڤێتەرنەری', recordedOnly:'تەنها لەم تۆمارەدا هاتووە', noneRecorded:'تۆمار نەکراوە', matchedSigns:'نیشانە هاوشێوەکان' },
+  ar: { all:'الكل', relevance:'الأكثر صلة', zoonotic:'خطر الانتقال إلى الإنسان', recent:'الأمراض التي زرتها مؤخراً من البحث', clearRecent:'مسح السجل الحديث', similar:'نتائج لتهجئة محتملة', refine:'جرّب اسم المرض أو تهجئة أخرى أو علامة سريرية؛ ضيّق النتائج باختيار نوع الحيوان.', yes:'نعم', no:'لا', checkerOverlap:'تطابق العلامات المختارة (ليس احتمالاً تشخيصياً)', urgent:'قد تتطلب العلامات المختارة رعاية بيطرية عاجلة. اتصل بطبيب بيطري فوراً؛ لا تنتظر نتائج البحث.', compareDifferences:'أهم الفروق المسجلة', compareSeverity:'الشدة', compareType:'فئة المرض', compareSigns:'العلامات السريرية المسجلة', compareDifferent:'تستند الاختلافات إلى السجلات المتاحة؛ عدم تسجيل علامة لا يستبعد المرض.', filterSigns:'تصفية العلامات المتاحة', noSignFilter:'لا توجد علامات متاحة تطابق البحث.', urgencySource:'إرشادات الطوارئ البيطرية', recordedOnly:'مسجلة فقط في هذا السجل', noneRecorded:'لا شيء مسجل', matchedSigns:'العلامات المطابقة' }
+};
+const searchT = key => SEARCH_STRINGS[state.lang]?.[key] || SEARCH_STRINGS.en[key];
+
+function searchMatches(query, animal = 'all') {
+  if (!state.data?.diseases) return [];
+  // The separately cached advanced search asset may be unavailable during a
+  // partial/offline load. Keep basic catalog search functional in that case.
+  if (!window.VetAtlasSearch) {
+    const words = normalized(query).split(' ').filter(Boolean);
+    if (!words.length) return [];
+    return state.data.diseases.filter(d => animal === 'all' || animal === d.animal).filter(d => {
+      let blob = searchIndex.get(d);
+      if (typeof blob !== 'string') {
+        blob = normalized([d.id, ...(typeof d.name === 'string' ? [d.name] : Object.values(d.name || {})), ...(typeof d.summary === 'string' ? [d.summary] : Object.values(d.summary || {})),
+          ...(d.aliases || []), ...(d.symptoms || []), ...(d.symptomTags || []).flatMap(id => Object.values(symptomMeta(id))),
+          ...Object.values(animalMeta(d.animal))].join(' '));
+        searchIndex.set(d, blob);
+      }
+      return words.every(word => blob.includes(word));
+    }).map(disease => ({ disease, score:0, fuzzy:false }));
+  }
+  let engine = searchIndex.get(state.data.diseases);
+  if (!engine) {
+    engine = window.VetAtlasSearch.createEngine(state.data.diseases, {
+      symptom: symptomMeta, type: typeMeta, system: systemMeta, animal: animalMeta
+    }, repairText);
+    searchIndex.set(state.data.diseases, engine);
+  }
+  return engine.search(query, animal);
 }
 
 function searchDiseases(query, animal = 'all') {
-  const terms = normalized(query).split(' ').filter(Boolean);
-  if (!terms.length) return [];
-  return state.data.diseases
-    .filter(d => animal === 'all' || d.animal === animal)
-    .filter(d => {
-      let blob = searchIndex.get(d);
-      if (blob === undefined) {
-        blob = searchBlob(d);
-        searchIndex.set(d, blob);
-      }
-      return terms.every(term => blob.includes(term));
-    });
+  return searchMatches(query, animal).map(result => result.disease);
+}
+
+function searchHighlight(text, query) {
+  const parts = window.VetAtlasSearch?.highlight(repairText(text), query) || [{ text, match: false }];
+  return parts.map(part => part.match ? '<mark class="catalog-search-mark">' + esc(part.text) + '</mark>' : esc(part.text)).join('');
+}
+
+// Store only IDs of published disease pages actually opened from search, never
+// arbitrary typed symptoms, patient details, raw queries or dates.
+const recentSearchKey = 'vetatlas.recentSearchDiseaseKeys.v1';
+function recentSearches() {
+  try {
+    const list = JSON.parse(PREF.get(recentSearchKey, '[]'));
+    return Array.isArray(list) ? [...new Set(list)].filter(key => typeof key === 'string' && byKey(key)).slice(0, 5) : [];
+  } catch { return []; }
+}
+function rememberSearch(key) {
+  if (!byKey(key)) return;
+  PREF.set(recentSearchKey, JSON.stringify([key, ...recentSearches().filter(item => item !== key)].slice(0, 5)));
 }
 
 function persistCompare() {
@@ -1861,7 +2060,8 @@ function renderCompareTray() {
    VetAtlas — home page
    ========================================================= */
 
-function renderHome(main) {
+const homeSearchBindings = new WeakMap();
+function renderHome(main, { preserveSearch = false } = {}) {
   document.title = t('siteTitle');
   const total = state.data.diseases.length;
   const order = ['dog', 'cat', 'cattle', 'sheep', 'poultry'];
@@ -1896,7 +2096,7 @@ function renderHome(main) {
     <span class="journal-article__body"><span class="journal-article__species">${esc(tr(animalMeta(d.animal)))}</span>
     <h3>${esc(localizedName(d))}</h3><p>${esc(localizedSummary(d))}</p></span>
     <span class="journal-article__arrow" aria-hidden="true">${icon('arrow-right')}</span></a>`).join('');
-  main.innerHTML = `
+  const markup = `
     <div class="journal-home">
       <section class="journal-cover container" aria-labelledby="journal-title">
         <div class="journal-intro">
@@ -1917,7 +2117,7 @@ function renderHome(main) {
               <input class="input" id="home-search" type="search" placeholder="${esc(t('heroSearchPlaceholder'))}"
                 aria-controls="home-search-results" autocomplete="off" spellcheck="false">
               <button class="clear-search" id="home-search-clear" type="button" hidden aria-label="${esc(t('clear'))}">${icon('x')}</button>
-              <button class="btn btn--primary hero-search__submit" type="submit" aria-label="${esc(t('heroSearchLabel'))}">${esc(j.search)}</button>
+              <button class="btn btn--primary hero-search__submit" type="submit" aria-label="${esc(j.search)}">${esc(j.search)}</button>
             </form>
             <div class="home-search-results" id="home-search-results" aria-live="polite" hidden></div>
           </div>
@@ -1966,6 +2166,33 @@ function renderHome(main) {
       </section>
     </div>`;
 
+  const prior = main.querySelector(':scope > .journal-home');
+  if (prior) {
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    const next = template.content.querySelector('.journal-home');
+    const intro = prior.querySelector('.journal-intro');
+    const nextIntro = next.querySelector('.journal-intro');
+    if (intro && nextIntro) {
+      // Keep the original headline DOM node for a stable first paint, and preserve it
+      // on cloud reconciliation; update only the translated copy when it changes.
+      for (const selector of ['h1', '.journal-deck', '.journal-promise']) {
+        const current = intro.querySelector(selector), value = nextIntro.querySelector(selector)?.textContent;
+        if (current && value != null && current.textContent !== value) current.textContent = value;
+      }
+      prior.querySelector('.journal-species').replaceWith(next.querySelector('.journal-species'));
+      const priorForm = prior.querySelector('#home-search-form');
+      const binding = priorForm && homeSearchBindings.get(priorForm);
+      if (!preserveSearch || !binding || binding.lang !== state.lang) {
+        prior.querySelector('.journal-search').replaceWith(next.querySelector('.journal-search'));
+      }
+      for (const child of [...prior.children]) if (!child.matches('.journal-cover')) child.remove();
+      for (const child of [...next.children]) if (!child.matches('.journal-cover')) prior.append(child);
+      prior.classList.remove('journal-shell');
+      // Remove the old offline notice, if present, before the route inserts a new one.
+      for (const child of [...main.children]) if (child !== prior) child.remove();
+    } else main.innerHTML = markup;
+  } else main.innerHTML = markup;
   setupHomeSearch();
 }
 
@@ -1975,40 +2202,67 @@ function setupHomeSearch() {
   const clear = document.getElementById('home-search-clear');
   const results = document.getElementById('home-search-results');
   if (!form || !input || !results) return;
-  input.value = state.homeQuery;
+  const existing = homeSearchBindings.get(form);
+  if (existing) { existing.refresh(); return; }
+  const queryParam = parseRoute().params.get('q');
+  input.value = queryParam !== null ? queryParam.slice(0, 150) : state.homeQuery;
+  input.maxLength = 150;
 
-  const run = () => {
+  const resultLink = (d, query = '') => {
+    const meta = `${tr(animalMeta(d.animal))} · ${tr(typeMeta(d.type))}`;
+    return `<a class="result-link" data-recent-key="${esc(compareKey(d))}" href="${diseasePath(d)}">
+      <span class="result-link__icon">${icon(animalIcon(d.animal))}</span>
+      <span class="result-link__main"><strong>${searchHighlight(localizedName(d), query)}</strong><small>${esc(meta)}</small></span>
+      ${icon('arrow-right')}
+    </a>`;
+  };
+  const persistQuery = () => {
+    try {
+      const params = parseRoute().params;
+      const query = input.value.trim().slice(0, 150);
+      if (query) params.set('q', query); else params.delete('q');
+      history.replaceState(null, '', '#/' + (params.toString() ? '?' + params.toString() : ''));
+    } catch { /* URL sharing remains optional */ }
+  };
+  const run = ({ showRecent = false } = {}) => {
     const query = input.value.trim();
     state.homeQuery = query;
     if (clear) clear.hidden = query.length === 0;
     if (query.length < 2) {
-      results.hidden = true;
-      results.innerHTML = '';
+      const recent = showRecent && !query ? recentSearches().map(byKey).filter(Boolean) : [];
+      results.hidden = recent.length === 0;
+      results.innerHTML = recent.length ? `<div class="home-search-results__meta"><span>${esc(searchT('recent'))}</span><button class="link-button" type="button" data-clear-recent>${esc(searchT('clearRecent'))}</button></div>${recent.map(d => resultLink(d)).join('')}` : '';
       return;
     }
-    const matches = searchDiseases(query).sort((a, b) => sortCollator().compare(localizedName(a), localizedName(b)));
+    const matches = searchMatches(query);
     results.hidden = false;
     if (!matches.length) {
-      results.innerHTML = `<div class="home-search-results__empty">${esc(t('searchNoResults'))}</div>`;
+      results.innerHTML = `<div class="home-search-results__empty"><strong>${esc(t('searchNoResults'))}</strong><p>${esc(searchT('refine'))}</p></div>`;
       return;
     }
     const shown = matches.slice(0, 7);
     results.innerHTML = `
       <div class="home-search-results__meta">
-        <span>${esc(t('searchResultsLabel'))}</span>
+        <span>${esc(matches[0].fuzzy ? searchT('similar') : t('searchResultsLabel'))}</span>
         <span>${esc(t('searchMatches', { count: formatNumber(matches.length) }))}</span>
       </div>
-      ${shown.map(d => {
-        const meta = `${tr(animalMeta(d.animal))} · ${tr(typeMeta(d.type))}`;
-        return `<a class="result-link" href="${diseasePath(d)}">
-          <span class="result-link__icon">${icon(animalIcon(d.animal))}</span>
-          <span class="result-link__main"><strong>${esc(localizedName(d))}</strong><small>${esc(meta)}</small></span>
-          ${icon('arrow-right')}
-        </a>`;
-      }).join('')}`;
+      ${shown.map(result => resultLink(result.disease, query)).join('')}`;
   };
 
-  input.addEventListener('input', run);
+  let composing = false;
+  homeSearchBindings.set(form, { lang: state.lang, refresh: () => {
+    if (!composing) run({ showRecent: document.activeElement === input });
+  } });
+  input.addEventListener('compositionstart', () => { composing = true; });
+  input.addEventListener('compositionend', () => { composing = false; run(); });
+  input.addEventListener('input', event => { if (!event.isComposing && !composing) run(); });
+  input.addEventListener('focus', () => { if (!input.value.trim()) run({ showRecent: true }); });
+  results.addEventListener('click', event => {
+    const clearRecent = event.target.closest('[data-clear-recent]');
+    if (clearRecent) { PREF.set(recentSearchKey, '[]'); run(); input.focus(); return; }
+    const link = event.target.closest('[data-recent-key]');
+    if (link) rememberSearch(link.dataset.recentKey);
+  });
   input.addEventListener('keydown', event => {
     if (event.key === 'ArrowDown') {
       const first = results.querySelector('.result-link');
@@ -2039,6 +2293,7 @@ function setupHomeSearch() {
     event.preventDefault();
     const query = input.value.trim();
     if (!query) { input.focus(); return; }
+    persistQuery();
     run();
     const first = results.querySelector('.result-link');
     if (first) first.focus();
@@ -2047,6 +2302,7 @@ function setupHomeSearch() {
   clear?.addEventListener('click', () => {
     input.value = '';
     state.homeQuery = '';
+    persistQuery();
     clear.hidden = true;
     results.hidden = true;
     results.innerHTML = '';
@@ -2074,10 +2330,20 @@ function renderListPage(main, animal) {
     isCompanion(animal) && state.lang === 'en' ? t(animal === 'dog' ? 'dogList' : 'catList') : animalTitle;
   const intro = animal === 'cattle' ? t('cattleListIntro') : animal === 'sheep' ? t('sheepListIntro') : animal === 'poultry' ? t('poultryListIntro') : t('companionIntro');
   const total = state.data.diseases.filter(d => d.animal === animal).length;
-  if (!state.listFilters[animal]) {
-    state.listFilters[animal] = { q: '', type: 'all', system: 'all', severity: 'all', sort: 'az' };
-  }
-  const filters = state.listFilters[animal];
+  const filters = state.listFilters[animal] || (state.listFilters[animal] = {});
+  const params = parseRoute().params;
+  const valid = (key, items) => items.some(item => item.id === params.get(key)) ? params.get(key) : 'all';
+  const scoped = state.data.diseases.filter(d => d.animal === animal);
+  const availableTypes = new Set(scoped.map(d => d.type)), availableSystems = new Set(scoped.flatMap(d => d.systems || []));
+  Object.assign(filters, {
+    q: (params.get('q') || '').slice(0, 150),
+    type: valid('type', state.data.types.filter(item => availableTypes.has(item.id))),
+    system: valid('system', state.data.systems.filter(item => availableSystems.has(item.id))),
+    severity: valid('severity', state.data.severities),
+    zoonotic: ['yes', 'no'].includes(params.get('zoonotic')) ? params.get('zoonotic') : 'all',
+    sort: ['az','za'].includes(params.get('sort')) ? params.get('sort') : 'relevance',
+    page: Math.max(1, Math.min(10000, Math.floor(Number(params.get('page')) || 1)))
+  });
   document.title = `${title} — VetAtlas`;
 
   const typeOptions = state.data.types
@@ -2118,7 +2384,7 @@ function renderListPage(main, animal) {
             <label for="list-search">${esc(t('searchDiseases'))}</label>
             <div class="search-control">
               ${icon('search')}
-              <input class="input" id="list-search" type="search" value="${esc(filters.q)}" placeholder="${esc(t('searchPlaceholder'))}" autocomplete="off">
+              <input class="input" id="list-search" type="search" maxlength="150" value="${esc(filters.q)}" placeholder="${esc(t('searchPlaceholder'))}" autocomplete="off">
               <button class="clear-search" id="list-search-clear" type="button" ${filters.q ? '' : 'hidden'} aria-label="${esc(t('clear'))}">${icon('x')}</button>
             </div>
           </div>
@@ -2141,6 +2407,14 @@ function renderListPage(main, animal) {
             <select class="select" id="filter-severity">
               <option value="all">${esc(t('allSeverities'))}</option>
               ${severityOptions}
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-zoonotic">${esc(searchT('zoonotic'))}</label>
+            <select class="select" id="filter-zoonotic">
+              <option value="all">${esc(searchT('all'))}</option>
+              <option value="yes"${filters.zoonotic === 'yes' ? ' selected' : ''}>${esc(searchT('yes'))}</option>
+              <option value="no"${filters.zoonotic === 'no' ? ' selected' : ''}>${esc(searchT('no'))}</option>
             </select>
           </div>
         </div>
@@ -2168,19 +2442,22 @@ function setupListPage(animal) {
   const type = document.getElementById('filter-type');
   const system = document.getElementById('filter-system');
   const severity = document.getElementById('filter-severity');
+  const zoonotic = document.getElementById('filter-zoonotic');
   const clearAll = document.getElementById('clear-filters');
 
-  const update = ({ sync = false, feedback = false } = {}) => {
-    filters.page = 1;
+  const update = ({ sync = false, feedback = false, resetPage = true } = {}) => {
+    if (resetPage) filters.page = 1;
     if (sync) {
       if (search) search.value = filters.q;
       if (type) type.value = filters.type;
       if (system) system.value = filters.system;
       if (severity) severity.value = filters.severity;
+      if (zoonotic) zoonotic.value = filters.zoonotic;
     }
     if (clearSearch) clearSearch.hidden = !filters.q;
     if (clearAll) clearAll.disabled = !hasActiveFilters(filters);
     refreshListResults(animal);
+    updateListQuery(animal, filters);
     if (feedback) cueUpdate(document.getElementById('list-results-heading'));
   };
 
@@ -2191,6 +2468,7 @@ function setupListPage(animal) {
   type?.addEventListener('change', () => { filters.type = type.value; update({ feedback: true }); });
   system?.addEventListener('change', () => { filters.system = system.value; update({ feedback: true }); });
   severity?.addEventListener('change', () => { filters.severity = severity.value; update({ feedback: true }); });
+  zoonotic?.addEventListener('change', () => { filters.zoonotic = zoonotic.value; update({ feedback: true }); });
   clearSearch?.addEventListener('click', () => {
     filters.q = '';
     update({ sync: true, feedback: true });
@@ -2208,6 +2486,7 @@ function setupListPage(animal) {
     if (pageButton) {
       filters.page = Number(pageButton.dataset.listPage);
       refreshListResults(animal);
+      updateListQuery(animal, filters);
       const heading = document.getElementById('list-results-heading');
       cueUpdate(heading);
       heading?.focus();
@@ -2241,15 +2520,26 @@ function setupListPage(animal) {
     }
   });
 
-  update();
+  update({ resetPage: false });
+}
+
+function updateListQuery(animal, filters) {
+  if (parseRoute().animal !== animal || parseRoute().view !== 'list') return;
+  const params = new URLSearchParams();
+  for (const key of ['q', 'type', 'system', 'severity', 'zoonotic', 'sort']) {
+    const value = filters[key];
+    if (value && value !== 'all' && value !== 'relevance') params.set(key, value);
+  }
+  if (filters.page > 1) params.set('page', String(filters.page));
+  try { history.replaceState(null, '', '#/' + encodeURIComponent(animal) + (params.toString() ? '?' + params.toString() : '')); } catch {}
 }
 
 function hasActiveFilters(filters) {
-  return Boolean(filters.q || filters.type !== 'all' || filters.system !== 'all' || filters.severity !== 'all');
+  return Boolean(filters.q || filters.type !== 'all' || filters.system !== 'all' || filters.severity !== 'all' || filters.zoonotic === 'yes' || filters.zoonotic === 'no');
 }
 
 function resetListFilters(animal) {
-  Object.assign(state.listFilters[animal], { q: '', type: 'all', system: 'all', severity: 'all' });
+  Object.assign(state.listFilters[animal], { q: '', type: 'all', system: 'all', severity: 'all', zoonotic: 'all', sort: 'relevance' });
 }
 
 function refreshListResults(animal) {
@@ -2260,15 +2550,16 @@ function refreshListResults(animal) {
   }
   const filters = state.listFilters[animal];
   const all = state.data.diseases.filter(d => d.animal === animal);
-  const searchMatchIds = filters.q
-    ? new Set(searchDiseases(filters.q, animal).map(d => d.id))
-    : null;
+  const queryMatches = filters.q.trim() ? searchMatches(filters.q, animal) : null;
+  const searchRank = queryMatches ? new Map(queryMatches.map((match, i) => [match.disease.id, i])) : null;
   const filtered = all.filter(d =>
-    (!searchMatchIds || searchMatchIds.has(d.id)) &&
+    (!searchRank || searchRank.has(d.id)) &&
     (filters.type === 'all' || d.type === filters.type) &&
     (filters.system === 'all' || d.systems?.includes(filters.system)) &&
-    (filters.severity === 'all' || d.severity === filters.severity)
+    (filters.severity === 'all' || d.severity === filters.severity) &&
+    (filters.zoonotic !== 'yes' && filters.zoonotic !== 'no' || d.zoonotic === (filters.zoonotic === 'yes'))
   ).sort((a, b) => {
+    if (searchRank && filters.sort === 'relevance') return searchRank.get(a.id) - searchRank.get(b.id);
     const result = sortCollator().compare(localizedName(a), localizedName(b));
     return filters.sort === 'za' ? -result : result;
   });
@@ -2284,6 +2575,7 @@ function refreshListResults(animal) {
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   const active = [];
+  if (filters.zoonotic === 'yes' || filters.zoonotic === 'no') active.push({ key:'zoonotic', label:`${searchT('zoonotic')}: ${searchT(filters.zoonotic)}` });
   if (filters.q) active.push({ key: 'q', label: `${t('searchShort')}: ${filters.q}` });
   if (filters.type !== 'all') active.push({ key: 'type', label: `${t('typeShort')}: ${tr(typeMeta(filters.type))}` });
   if (filters.system !== 'all') active.push({ key: 'system', label: `${t('systemShort')}: ${tr(systemMeta(filters.system))}` });
@@ -2294,6 +2586,7 @@ function refreshListResults(animal) {
       <h2 id="list-results-heading" tabindex="-1">${esc(t('showingCount', { visible: formatNumber(filtered.length), total: formatNumber(all.length) }))}</h2>
       <label class="results-bar__sort">${icon('sort')} <span>${esc(t('sortBy'))}</span>
         <select id="list-sort" aria-label="${esc(t('sortBy'))}">
+          <option value="relevance"${filters.sort === 'relevance' ? ' selected' : ''}>${esc(searchT('relevance'))}</option>
           <option value="az"${filters.sort === 'az' ? ' selected' : ''}>${esc(t('sortAz'))}</option>
           <option value="za"${filters.sort === 'za' ? ' selected' : ''}>${esc(t('sortZa'))}</option>
         </select>
@@ -2302,14 +2595,16 @@ function refreshListResults(animal) {
     ${active.length ? `<div class="active-filters" aria-label="${esc(t('activeFilters'))}">${active.map(item => `
       <span class="filter-chip">${esc(item.label)} <button type="button" data-remove-filter="${esc(item.key)}" aria-label="${esc(t('removeFilter', { name: item.label }))}">${icon('x')}</button></span>
     `).join('')}</div>` : ''}
+    ${queryMatches?.[0]?.fuzzy ? `<p class="catalog-search-note">${esc(searchT('similar'))}</p>` : ''}
     ${visible.length ? `<ul class="disease-grid">${visible.map(d => {
-      try { return renderDiseaseCard(d); }
+      try { return renderDiseaseCard(d, filters.q); }
       catch (error) { console.error('Disease card could not render:', d?.id, error); return ''; }
     }).join('')}</ul>` : `
       <div class="empty-state">
         <span class="empty-state__icon">${icon('search')}</span>
         <h3>${esc(t(all.length ? 'noDiseasesTitle' : 'noPublishedTitle'))}</h3>
         <p>${esc(t(all.length ? 'noDiseasesBody' : 'noPublishedBody'))}</p>
+        ${filters.q ? `<p>${esc(searchT('refine'))}</p>` : ''}
         ${all.length ? `<button class="btn btn--secondary btn--small" type="button" data-reset-list>${esc(t('resetFilters'))}</button>` : ''}
       </div>`}
     ${pageCount > 1 ? `<div class="catalog-pagination">
@@ -2322,7 +2617,7 @@ function refreshListResults(animal) {
   refreshCompareButtons();
 }
 
-function renderDiseaseCard(d) {
+function renderDiseaseCard(d, query = '') {
   const other = altName(d);
   const href = diseasePath(d);
   const diseaseSystems = Array.isArray(d.systems) ? d.systems : (typeof d.systems === 'string' ? d.systems.split(',').map(value => value.trim()).filter(Boolean) : []);
@@ -2343,9 +2638,9 @@ function renderDiseaseCard(d) {
         ${d.notifiable ? `<span class="pill pill--reportable">${icon('alert')} ${esc(t('reportableShort'))}</span>` : ''}
       </div>
     </div>
-    <h3><a href="${href}">${esc(localizedName(d))}</a></h3>
+    <h3><a href="${href}">${searchHighlight(localizedName(d), query)}</a></h3>
     ${other ? `<p class="disease-card__alt-name" lang="${state.lang === 'en' ? 'ku' : 'en'}" dir="${state.lang === 'en' ? 'rtl' : 'ltr'}">${esc(other)}</p>` : '<span class="disease-card__alt-name"></span>'}
-    <p class="disease-card__summary">${esc(localizedSummary(d))}</p>
+    <p class="disease-card__summary">${searchHighlight(localizedSummary(d), query)}</p>
     <div class="disease-card__systems">${systems}</div>
     <div class="disease-card__footer">
       <span class="severity severity--${esc(d.severity)}">${esc(tr(severityMeta(d.severity)))}</span>
@@ -2823,8 +3118,22 @@ function renderComparePage(main, params) {
         </div>`;
       return;
     }
-    const sharedTags = (a.symptomTags || []).filter(tag => (b.symptomTags || []).includes(tag));
+    const aTags = [...new Set(a.symptomTags || [])], bTags = [...new Set(b.symptomTags || [])];
+    const sharedTags = aTags.filter(tag => bTags.includes(tag));
+    const onlyA = aTags.filter(tag => !bTags.includes(tag)), onlyB = bTags.filter(tag => !aTags.includes(tag));
+    const tags = list => list.length ? list.map(tag => esc(tr(symptomMeta(tag)))).join(' · ') : esc(searchT('noneRecorded'));
+    const row = d => `<article class="compare-key-row"><h3>${esc(localizedName(d))}</h3><dl>
+      <div><dt>${esc(searchT('compareSeverity'))}</dt><dd>${esc(tr(severityMeta(d.severity)))}</dd></div>
+      <div><dt>${esc(searchT('compareType'))}</dt><dd>${esc(tr(typeMeta(d.type)))}</dd></div>
+      <div><dt>${esc(searchT('zoonotic'))}</dt><dd>${d.zoonotic === true ? esc(searchT('yes')) : d.zoonotic === false ? esc(searchT('no')) : esc(searchT('noneRecorded'))}</dd></div>
+      <div><dt>${esc(searchT('recordedOnly'))}</dt><dd>${tags(d === a ? onlyA : onlyB)}</dd></div>
+    </dl></article>`;
     output.innerHTML = `
+      <section class="compare-key-differences" aria-labelledby="key-differences-heading">
+        <h2 id="key-differences-heading">${esc(searchT('compareDifferences'))}</h2>
+        <div class="compare-key-grid">${row(a)}${row(b)}</div>
+        <p class="muted">${esc(searchT('compareDifferent'))}</p>
+      </section>
       <div class="compare-grid">
         ${renderCompareColumn(a)}
         ${renderCompareColumn(b)}
@@ -2966,7 +3275,7 @@ function checkerMatches() {
   return state.data.diseases
     .filter(d => state.checker.animal === 'all' || d.animal === state.checker.animal)
     .map(d => {
-      const matched = (d.symptomTags || []).filter(tag => state.checker.selected.has(tag));
+      const matched = [...new Set(d.symptomTags || [])].filter(tag => state.checker.selected.has(tag));
       return { disease: d, matched };
     })
     .filter(item => item.matched.length > 0)
@@ -2974,7 +3283,7 @@ function checkerMatches() {
       if (b.matched.length !== a.matched.length) return b.matched.length - a.matched.length;
       const severityA = state.data.severities.findIndex(severity => severity.id === a.disease.severity);
       const severityB = state.data.severities.findIndex(severity => severity.id === b.disease.severity);
-      if (severityA !== severityB) return severityA - severityB;
+      if (severityA !== severityB) return (severityA < 0 ? Infinity : severityA) - (severityB < 0 ? Infinity : severityB);
       return sortCollator().compare(localizedName(a.disease), localizedName(b.disease));
     });
 }
@@ -3023,6 +3332,11 @@ function renderCheckerPage(main, params) {
 
           <h2 class="checker-signs-heading" id="checker-signs-heading">${esc(t('selectSignsTitle'))}</h2>
           <p class="checker-signs-hint">${esc(t('selectSignsHint'))}</p>
+          <div class="field checker-sign-filter">
+            <label for="checker-filter">${esc(searchT('filterSigns'))}</label>
+            <input type="search" class="input" id="checker-filter" maxlength="100" autocomplete="off" placeholder="${esc(searchT('filterSigns'))}">
+          </div>
+          <p class="muted" id="checker-no-signs" hidden role="status">${esc(searchT('noSignFilter'))}</p>
 
           <div class="symptom-groups" id="symptom-groups">
             ${checkerSymptomGroups(state.checker.animal).map(group => `
@@ -3062,6 +3376,30 @@ function setupCheckerPage() {
   const resultBody = document.getElementById('checker-results-body');
   if (!panel || !resultBody) return;
 
+  const filterInput = document.getElementById('checker-filter');
+  const filterSigns = () => {
+    const normal = window.VetAtlasSearch?.normalize || normalized;
+    const words = normal(filterInput?.value || '').split(' ').filter(Boolean);
+    let count = 0;
+    panel.querySelectorAll('.symptom-group').forEach(group => {
+      let inGroup = 0;
+      group.querySelectorAll('.symptom-option').forEach(option => {
+        const input = option.querySelector('[data-symptom]');
+        const value = input?.dataset.symptom;
+        const meta = symptomMeta(value);
+        const text = normal([value, ...Object.values(meta || {})].join(' '));
+        const show = input.checked || words.every(word => text.includes(word));
+        option.hidden = !show;
+        if (show) inGroup++;
+      });
+      group.hidden = inGroup === 0;
+      count += inGroup;
+    });
+    const empty = document.getElementById('checker-no-signs');
+    if (empty) empty.hidden = count > 0;
+  };
+  filterInput?.addEventListener('input', filterSigns);
+
   const updateCount = () => {
     const count = document.getElementById('checker-selected-count');
     if (count) count.textContent = t('signsSelected', { count: formatNumber(state.checker.selected.size) });
@@ -3099,6 +3437,7 @@ function setupCheckerPage() {
     else state.checker.selected.delete(input.getAttribute('data-symptom'));
     state.checker.showAll = false;
     updateCount();
+    filterSigns();
     updateResults();
   });
 
@@ -3115,6 +3454,7 @@ function setupCheckerPage() {
       pruneCheckerSelection();
       updateCount();
       redrawGroups();
+      filterSigns();
       cueUpdate(panel.querySelector('.symptom-group legend'));
       state.checker.showAll = false;
       updateResults();
@@ -3124,6 +3464,8 @@ function setupCheckerPage() {
       state.checker.selected.clear();
       state.checker.showAll = false;
       panel.querySelectorAll('[data-symptom]').forEach(input => { input.checked = false; });
+      if (filterInput) filterInput.value = '';
+      filterSigns();
       updateCount();
       updateResults();
     }
@@ -3144,6 +3486,8 @@ function setupCheckerPage() {
       state.checker.selected.clear();
       state.checker.showAll = false;
       panel.querySelectorAll('[data-symptom]').forEach(input => { input.checked = false; });
+      if (filterInput) filterInput.value = '';
+      filterSigns();
       updateCount();
       updateResults();
     }
@@ -3166,9 +3510,14 @@ function refreshCheckerResults() {
     return;
   }
 
+  const urgentIds = ['breathing-difficulty', 'bleeding', 'bloody-diarrhea', 'weakness-recumbency', 'straining-to-urinate', 'nervous-signs', 'sudden-death'];
+  const urgent = urgentIds.some(id => selected.has(id)) ? `<div class="checker-urgent-note" role="alert">
+    <strong>${icon('alert')} ${esc(searchT('urgent'))}</strong>
+    <a href="https://www.msdvetmanual.com/multimedia/table/when-to-see-a-veterinarian" target="_blank" rel="noopener noreferrer">MSD Veterinary Manual: ${esc(searchT('urgencySource'))}</a>
+  </div>` : '';
   const matches = checkerMatches();
   if (!matches.length) {
-    body.innerHTML = `
+    body.innerHTML = `${urgent}
       <div class="match-empty">
         ${icon('search')}
         <h3>${esc(t('noMatchTitle'))}</h3>
@@ -3181,7 +3530,8 @@ function refreshCheckerResults() {
   const limit = 6;
   const visible = state.checker.showAll ? matches : matches.slice(0, limit);
   const selectedCount = selected.size;
-  body.innerHTML = `
+  body.innerHTML = `${urgent}
+    <p class="catalog-search-note">${esc(searchT('checkerOverlap'))}</p>
     <div class="match-summary">
       <span>${esc(t('possibleResults'))}</span>
       <strong>${esc(t('searchMatches', { count: formatNumber(matches.length) }))}</strong>
@@ -3190,7 +3540,6 @@ function refreshCheckerResults() {
       ${visible.map(item => {
         const d = item.disease;
         const matched = item.matched;
-        const percent = Math.round((matched.length / selectedCount) * 100);
         return `<li>
           <a class="match-card" href="${diseasePath(d)}">
             <div class="match-card__top">
@@ -3199,11 +3548,10 @@ function refreshCheckerResults() {
                 <span class="match-card__animal">${icon(animalIcon(d.animal))} ${esc(tr(animalMeta(d.animal)))} · ${esc(tr(severityMeta(d.severity)))}</span>
               </div>
               <span class="match-score">
-                <strong>${esc(t('matchLabel', { percent: formatNumber(percent) }))}</strong>
-                <small>${esc(t('signsMatched', { matched: formatNumber(matched.length), selected: formatNumber(selectedCount) }))}</small>
+                <strong>${esc(formatNumber(matched.length))}/${esc(formatNumber(selectedCount))}</strong>
+                <small>${esc(searchT('matchedSigns'))}</small>
               </span>
             </div>
-            <span class="match-card__bar" aria-hidden="true"><span style="width:${Math.max(6, percent)}%"></span></span>
             <span class="match-card__signs">${matched.map(tag => `<span class="pill">${esc(tr(symptomMeta(tag)))}</span>`).join('')}</span>
           </a>
         </li>`;
@@ -3347,6 +3695,7 @@ function renderAccountPage(main) {
           <button class="btn btn--ghost" type="button" id="logout">${icon('logout')} ${esc(t('loginSignOut'))}</button>
         </div>
       </div>
+      <div data-admin-quality data-admin-only hidden></div>
     </div>`;
   document.querySelectorAll('[data-delete-animal]').forEach(button => {
     button.addEventListener('click', async () => {
@@ -4067,7 +4416,15 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     try {
       let imagePath = currentImage;
       if (imageFile) {
-        imagePath = await readFileAsDataURL(imageFile);
+        const selectedPhoto = imageFile;
+        const { validateRasterUpload } = await import('./upload-guard.js?v=20261224-1');
+        try { await validateRasterUpload(selectedPhoto); }
+        catch (error) {
+          throw new Error(t(error?.message === 'size' ? 'addImageTooLarge'
+            : error?.message === 'dimensions' ? 'addImageDimensions' : 'addImageBadType'));
+        }
+        if (!form.isConnected || !AUTH.user || imageFile !== selectedPhoto) throw new Error(t('invalidData'));
+        imagePath = await readFileAsDataURL(selectedPhoto);
       }
 
       const body = {
@@ -4217,6 +4574,12 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     });
 
     window.addEventListener('hashchange', () => renderCurrentRoute({ focus: true, scroll: true }));
+    window.addEventListener('online', () => {
+      if (cloudReady || cloudPending || isAdminView(state.route?.view)) return;
+      cloudPending = true;
+      cloudConnection = window.vetSupabase ? Promise.resolve(true) : connectCloud();
+      void syncCloud();
+    });
 
     document.getElementById('compare-clear')?.addEventListener('click', () => {
       state.compareKeys = [];
@@ -4247,6 +4610,11 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
     setTheme(state.theme, false);
     setLanguage(state.lang, false);
     bindGlobalEvents();
+    readPublicPreview();
+    const initialMain = document.getElementById('main');
+    if (initialMain && location.hash && !/^#\/(?:\?.*)?$/.test(location.hash)) {
+      initialMain.innerHTML = `<div class="container inner-page initial-route-loading" role="status"><p>${esc(t('loading'))}</p><div class="loading-line"></div><div class="loading-line loading-line--short"></div><div class="loading-panel"></div></div>`;
+    }
     cloudConnection = connectCloud();
     void syncCloud();
     await loadData();
