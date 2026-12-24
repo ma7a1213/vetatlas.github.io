@@ -2830,3 +2830,69 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
   #main,.site-footer { margin:0!important; }
   body { padding:0!important; }
 }
+
+/* Disease study export: an independent, read-only A4 study document.
+   The case worksheet has its own isolated print rules. */
+.study-print-label { display:none; }
+.study-guide { margin-block:1rem; }
+.study-guide .btn { min-height:44px; }
+.study-guide__hint { margin-block:.55rem 0; font-size:.84rem; }
+@media (max-width:760px) {
+  .detail-hero--atlas .detail-hero__actions [data-study-print] { grid-column:1/-1; }
+}
+@media print {
+  @page { size:A4; margin:12mm; }
+  #main .study-printable {
+    width:100%!important; max-width:none!important; margin:0!important; padding:0!important;
+    font:10.75pt/1.40 Arial,sans-serif; color:#162d34!important; background:white!important;
+    --ink:#162d34; --muted:#354c55; --card-foreground:#162d34; --border:#bbcacc;
+    --surface:#fff; --card:#fff; --surface-tinted:#f3f7f7; --primary:#125e60;
+  }
+  .study-printable .study-guide,.study-printable [data-case-sheet],.study-printable .detail-report,
+  .study-printable .detail-hero__actions,.study-printable .language-content-note,
+  .study-printable .catalog-image-placeholder { display:none!important; }
+  .study-printable .study-print-label { display:block!important; }
+  .study-printable .detail-hero > .study-print-label { color:#155c61!important;font-size:9pt; font-weight:bold; margin:0 0 2mm; }
+  .study-printable .detail-hero { padding:3mm 0 3mm!important; margin:0 0 3mm!important; border:0!important; border-bottom:1px solid #829d9f!important; background:white!important; }
+  .study-printable .detail-hero h1 { font-size:23pt!important; line-height:1.15; margin:0 0 2mm; }
+  .study-printable .detail-hero__alt { font-size:10pt!important; }
+  .study-printable .detail-layout, .study-printable .detail-main, .study-printable .detail-aside { display:block!important; width:100%!important; }
+  .study-printable .detail-card,.study-printable .quick-facts,.study-printable .safety-note,.study-printable .info-callout {
+    background:#fff!important;color:#162d34!important;border:0!important;
+    box-shadow:none!important;padding:1mm 0!important;margin:0 0 3mm!important;break-inside:auto!important;
+  }
+  .study-printable .detail-card__head,.study-printable .detail-disclosure__summary,.study-printable .quick-facts__head {
+    background:white!important; color:#155c61!important;padding:0!important; margin:0 0 1mm!important; border:0!important; break-after:avoid;
+  }
+  .study-printable .detail-card__icon,.study-printable .detail-card__head .icon,.study-printable .detail-disclosure__chevron { display:none!important; }
+  .study-printable h2,.study-printable h3 { color:#155c61!important; font-size:13pt!important; break-after:avoid; margin:0 0 1mm!important; }
+  .study-printable h3 { font-size:11pt!important; margin-top:2mm!important; }
+  .study-printable .detail-card__lead,.study-printable .detail-card__note,.study-printable .symptom-list,.study-printable .quick-fact dd { font-size:10.75pt!important; line-height:1.4!important; color:#162d34!important; }
+  .study-printable .detail-disclosure__content,.study-printable .quick-facts dl { padding:0!important; }
+  .study-printable .quick-fact { padding:1.5mm 0!important; break-inside:avoid; }
+  .study-printable .info-callout--danger { border-inline-start:2pt solid #a2302b!important; padding-inline-start:3mm!important; }
+  .study-printable .detail-figure { break-inside:avoid; margin:2mm 0 3mm!important; }
+  .study-printable .detail-figure img { display:block; max-width:100%!important; max-height:60mm!important; object-fit:contain; }
+  .study-printable a { color:#155c61!important; overflow-wrap:anywhere; }
+  .study-printable .detail-references a[href^="https:"]::after,.study-printable .detail-figure figcaption a[href^="https:"]::after {
+    content:" (" attr(href) ")"!important; font-size:8pt; font-weight:normal; overflow-wrap:anywhere;
+  }
+  .study-printable .print-disclaimer { display:none!important; }
+  .study-printable p,.study-printable li { orphans:2; widows:2; }
+}
+@media print {
+  .study-printable { color:#162d34!important; }
+  .study-printable .detail-card,.study-printable .quick-facts,.study-printable .safety-note,.study-printable .info-callout { margin-block-end:2mm!important; }
+  .study-printable .detail-card__lead,.study-printable .detail-card__note,.study-printable .symptom-list,.study-printable .quick-fact dd { font-size:10.25pt!important;line-height:1.31!important; }
+  .study-printable p,.study-printable li,.study-printable .muted,.study-printable .symptom-list li { color:#162d34!important;line-height:1.31!important; }
+  .study-printable .symptom-list li { padding-block:0!important;margin-block:0 .65mm!important; }
+  .study-printable .quick-fact { padding:1mm 0!important; }
+  .study-printable .detail-references li { border:0!important; padding:0!important; margin-bottom:1mm!important; }
+  .study-printable .safety-note p { font-size:10pt!important; }
+}
+@media print {
+  .study-printable .detail-references a { display:inline!important; padding:0!important; border:0!important; border-radius:0!important; box-shadow:none!important; min-height:0!important; }
+  .study-printable .detail-card,.study-printable .quick-facts,.study-printable .safety-note { border-radius:0!important; }
+  .study-printable .quick-fact .pill { min-height:0!important; padding:1mm 2mm!important; color:#162d34!important; }
+  .study-printable .detail-references { padding-block:0!important; margin-block-end:0!important; }
+}

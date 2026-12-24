@@ -611,6 +611,7 @@
       navDog: 'Dogs', navCat: 'Cats', brandTagline: 'Veterinary disease reference',
       mobileBrowse: 'Browse', mobileChecker: 'Checker', mobileCompare: 'Compare', mobileAI: 'AI', mobileNavigation: 'Mobile navigation',
       detailOverview: 'Overview', detailReport: 'Report an issue', detailReadMore: 'Read full clinical guidance',
+      studyTitle: 'Disease study guide', studyPrint: 'Print disease / PDF', studyDescription: 'Print the complete published disease information for studying, including clinical signs, diagnosis, differential diagnoses where recorded, treatment, prevention, safety notes and references. Separate from the clinical case sheet.', studyPrintHint: 'Choose a printer or save as PDF in your browser. Closed clinical sections are included automatically.', studyPrintError: 'Printing is unavailable in this browser.', studyDifferentialMissing: 'No separate differential list is recorded. See the diagnosis section for available diagnostic guidance.',
       caseSheet: 'Case Sheet', caseSheetUnavailable: 'Case Sheet could not load. Try reloading.',
       heroTitle: 'Find reliable veterinary information', heroLede: 'Explore diseases by animal or symptom.', browseTitle: 'Explore by species', homeTools: 'Explore our tools', homeAIDesc: 'Ask about veterinary conditions and learn from the guide.', statDiseases: 'diseases', statSpecies: 'species', homeDiseaseCount: '{count} diseases',
       companionList: '{animal} disease library', dogList: 'Dog disease library', catList: 'Cat disease library', companionIntro: 'Browse by condition, body system or severity.',
@@ -627,6 +628,7 @@
       navDog: 'سەگ', navCat: 'پشیلە', brandTagline: 'سەرچاوەی نەخۆشییە ئاژەڵییەکان',
       mobileBrowse: 'نەخۆشیەکان', mobileChecker: 'پشکنین', mobileCompare: 'بەراورد', mobileAI: 'AI', mobileNavigation: 'گەشتکردنی مۆبایل',
       detailOverview: 'پوختە', detailReport: 'ڕەخنە بنێرە', detailReadMore: 'ڕێنمایی کلینیکیی تەواو بخوێنەوە',
+      studyTitle: 'بەڵگەی نەخۆشی بۆ خوێندن', studyPrint: 'چاپی نەخۆشی / PDF', studyDescription: 'هەموو زانیارییە بڵاوکراوەکانی نەخۆشی بۆ خوێندن چاپ بکە؛ نیشانە کلینیکییەکان، دەستنیشانکردن، دەستنیشانە جیاکەرەوەکان ئەگەر تۆمار کرابن، چارەسەر، پێشگیری، سەلامەتی و سەرچاوەکان. جیا لە فۆڕمی کەیسە.', studyPrintHint: 'لە وێبگەڕەکەت چاپکەر هەڵبژێرە یان وەک PDF پاشەکەوتی بکە. بەشە داخراوە کلینیکییەکانیش چاپ دەکرێن.', studyPrintError: 'چاپکردن لەم وێبگەڕەدا بەردەست نییە.', studyDifferentialMissing: 'لیستی جیاوازیی دەستنیشانکردن بە جیا تۆمار نەکراوە؛ زانیاریی بەردەست لە بەشی دەستنیشانکردن ببینە.',
       caseSheet: 'Case Sheet / فۆڕمی کەیس', caseSheetUnavailable: 'فۆڕمی کەیس بار نەبوو. پەڕەکە نوێ بکەوە.',
       heroTitle: 'زانیاریی پزیشکیی ئاژەڵی متمانەپێکراو بدۆزەوە', heroLede: 'بەپێی جۆری ئاژەڵ یان نیشانە، نەخۆشییەکان بگەڕێ.', browseTitle: 'گەڕان بەپێی جۆری ئاژەڵ', homeTools: 'ئامرازەکان', homeAIDesc: 'دەربارەی نەخۆشییە ئاژەڵییەکان پرسیار بکە و فێر بە.', statDiseases: 'نەخۆشی', statSpecies: 'جۆری ئاژەڵ', homeDiseaseCount: '{count} نەخۆشی',
       companionList: 'کتێبخانەی نەخۆشییەکانی {animal}', companionIntro: 'بەپێی نەخۆشی، سیستەمی لەش یان توندی بگەڕێ.',
@@ -642,6 +644,7 @@
       navDog: 'الكلاب', navCat: 'القطط', brandTagline: 'مرجع الأمراض البيطرية',
       mobileBrowse: 'الأمراض', mobileChecker: 'الأعراض', mobileCompare: 'مقارنة', mobileAI: 'AI', mobileNavigation: 'التنقل على الهاتف',
       detailOverview: 'نظرة عامة', detailReport: 'الإبلاغ عن مشكلة', detailReadMore: 'اقرأ الإرشادات السريرية الكاملة',
+      studyTitle: 'دليل المرض للدراسة', studyPrint: 'طباعة المرض / PDF', studyDescription: 'اطبع جميع معلومات المرض المنشورة للدراسة، بما فيها العلامات السريرية والتشخيص والتشخيصات التفريقية المسجلة والعلاج والوقاية والسلامة والمراجع. منفصل عن استمارة الحالة السريرية.', studyPrintHint: 'اختر طابعة أو احفظ بصيغة PDF في متصفحك. تُدرج الأقسام السريرية المطوية تلقائيًا.', studyPrintError: 'الطباعة غير متاحة في هذا المتصفح.', studyDifferentialMissing: 'لم تُسجَّل قائمة تفريقية منفصلة. راجع قسم التشخيص للإرشادات المتوفرة.',
       caseSheet: 'استمارة الحالة', caseSheetUnavailable: 'تعذر تحميل الاستمارة. أعد تحميل الصفحة.',
       heroTitle: 'اعثر على معلومات بيطرية موثوقة', heroLede: 'استكشف الأمراض حسب الحيوان أو الأعراض.', browseTitle: 'استكشف حسب نوع الحيوان', homeTools: 'استكشف أدواتنا', homeAIDesc: 'اطرح أسئلة عن الأمراض البيطرية وتعلم من الدليل.', statDiseases: 'مرض', statSpecies: 'أنواع', homeDiseaseCount: '{count} مرض',
       companionList: 'مكتبة أمراض {animal}', companionIntro: 'تصفّح حسب المرض أو الجهاز أو درجة الشدة.',
@@ -2395,8 +2398,9 @@ function renderDetailPage(main, d) {
   document.title = `${localizedName(d)} — VetAtlas`;
 
   main.innerHTML = `
-    <div class="container inner-page">
+    <div class="container inner-page study-printable">
       <header class="detail-hero detail-hero--atlas">
+        <p class="study-print-label">VetAtlas · ${esc(t('studyTitle'))}</p>
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <a href="#/">${esc(t('navHome'))}</a>
           ${icon('chevron-down')}
@@ -2424,6 +2428,7 @@ function renderDetailPage(main, d) {
               ${icon(isComparing(d) ? 'check' : 'compare')} <span>${esc(isComparing(d) ? t('inComparison') : t('addToCompare'))}</span>
             </button>
             <a class="btn btn--secondary btn--small" href="#/assistant?${esc(new URLSearchParams({ animal: d.animal, disease: d.id }).toString())}">${icon('spark')} ${esc(t('askAI'))}</a>
+            <button class="btn btn--secondary btn--small" type="button" data-study-print>${icon('printer')} ${esc(t('studyPrint'))}</button>
             <button class="btn btn--secondary btn--small" type="button" data-case-sheet-open disabled>${icon('book')} ${esc(t('caseSheet'))}</button>
             <button class="btn btn--secondary btn--small" type="button" data-report-open>${icon('info')} ${esc(t('detailReport'))}</button>
             <a class="btn btn--ghost btn--small" data-admin-only hidden href="${diseasePath(d, 'edit')}">${icon('edit')} ${esc(t('editDisease'))}</a>
@@ -2467,7 +2472,7 @@ function renderDetailPage(main, d) {
             </div>
             <p class="detail-card__lead"${en}>${esc(d.diagnosis)}</p>
             ${d.diagnosisFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'diagnosisFooter'))}</em></p>` : ''}
-            ${differentials.length ? `<h3 class="catalog-subheading">${esc(t('differentials'))}</h3><ul class="symptom-list"${en}>${differentials.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : ''}
+            ${differentials.length ? `<h3 class="catalog-subheading">${esc(t('differentials'))}</h3><ul class="symptom-list"${en}>${differentials.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : `<div class="study-print-label"><h3 class="catalog-subheading">${esc(t('differentials'))}</h3><p>${esc(t('studyDifferentialMissing'))}</p></div>`}
           </section>
 
           ${d.postMortem ? `
@@ -2581,6 +2586,12 @@ function renderDetailPage(main, d) {
           </section>
         </aside>
       </div>
+      <section class="detail-card study-guide" aria-labelledby="study-guide-title">
+        <div class="detail-card__head"><span class="detail-card__icon">${icon('printer')}</span><h2 id="study-guide-title">${esc(t('studyTitle'))}</h2></div>
+        <p>${esc(t('studyDescription'))}</p>
+        <button class="btn btn--primary" type="button" data-study-print>${icon('printer')} ${esc(t('studyPrint'))}</button>
+        <p class="muted study-guide__hint">${esc(t('studyPrintHint'))}</p>
+      </section>
       <div data-case-sheet></div>
       ${referencesSection}
     </div>`;
@@ -2591,6 +2602,11 @@ function renderDetailPage(main, d) {
   });
   syncDetailCompareButton();
   setupAtlasDetailDisclosures(main);
+  for (const button of main.querySelectorAll('[data-study-print]')) {
+    button.addEventListener('click', () => {
+      try { window.print(); } catch { showToast(t('studyPrintError'), 'warning'); }
+    });
+  }
 }
 
 function setupAtlasDetailDisclosures(main) {
