@@ -3,7 +3,7 @@ import staticDiseases from './diseases.json' with { type: 'json' };
 
 const origin = 'https://vetatlas.dpdns.org';
 const actions = new Set(['submit','list','view','unread']);
-const animals = new Set(['dog','cat','cattle','sheep']);
+const animals = new Set(['dog','cat','cattle','sheep','poultry']);
 const catalog = new Set(staticDiseases);
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const slug = /^[a-z0-9][a-z0-9-]{0,149}$/;
