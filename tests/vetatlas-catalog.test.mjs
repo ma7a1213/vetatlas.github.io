@@ -99,13 +99,13 @@ test('photo queue limits concurrent requests and prioritizes the detail view', a
   });
   const pending = [0, 1, 2, 3, 4, 5].map(n => t.queueCloudPhoto(work(n), n === 5));
   const tick = () => new Promise(resolve => setImmediate(resolve));
-  await tick(); assert.deepEqual(started, [0, 1, 2]);
+  await tick(); assert.deepEqual(started, [0, 1, 2, 5]);
   releases[0](); await tick(); assert.deepEqual(started, [0, 1, 2, 5]);
   releases[1](); await tick(); releases[2](); await tick();
   assert.deepEqual(started, [0, 1, 2, 5, 3, 4]);
   releases[3](); releases[4](); releases[5]();
   assert.deepEqual(await Promise.all(pending), [0, 1, 2, 3, 4, 5]);
-  assert.equal(max, 3);
+  assert.equal(max, 4);
 });
 
 test('transient cloud metadata page gets exactly one retry, same query, fresh abort signal', async () => {
