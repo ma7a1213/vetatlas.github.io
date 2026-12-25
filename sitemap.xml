@@ -26,6 +26,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-corneal-ulcer/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-food-allergy/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-cutaneous-malignant-plasmacytoma-in-cats/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-cutaneous-squamous-cell-carcinoma-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-dermatophytosis-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-diabetes-mellitus/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-ear-mite-infestation-in-cats-otodectic-mange/</loc></url>
@@ -90,6 +91,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-primary-hyperparathyroidism-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-primary-intestinal-histiocytic-sarcoma/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-pyometra/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-pyothorax-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-retrocaval-ureter-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-roundworm-infection-in-cats-ascariasis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-segmental-aplasia-of-the-uterus-cervix-and-cranial-vagina-in-cats/</loc></url>
@@ -162,6 +164,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/omasal-impaction-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/open-metatarsal-fracture-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/ostertagiosis-brown-stomach-worm-in-cattle/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cattle/otitis-media-and-interna-in-calves/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/ovarian-teratoma-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/partial-corpus-callosum-agenesis-in-calves/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/perosomus-elumbis-in-calves/</loc></url>
@@ -305,6 +308,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-urolithiasis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-uveitis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-valvular-pulmonic-stenosis-in-dogs/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-whipworm-infection-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/ascites-syndrome-in-broiler-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/avian-colibacillosis-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/avian-infectious-bronchitis-in-chickens/</loc></url>
@@ -324,6 +328,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/scaly-leg-mite-infestation-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/spondylolisthesis-in-broiler-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/tibial-dyschondroplasia-in-broiler-chickens/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/poultry/visceral-gout-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/anthrax-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/atresia-ani-in-lambs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/bluetongue/</loc></url>
@@ -346,6 +351,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/cutaneous-fibroma-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/cutaneous-squamous-cell-carcinoma-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/cutaneous-trichoblastoma-in-sheep/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/sheep/dental-caries-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/dermatophilosis-lumpy-wool-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/dermatophytosis-ringworm-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/diffuse-alopecia-with-thyroid-atrophy-in-sheep/</loc></url>
@@ -378,6 +384,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/orf/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/ovine-interdigital-dermatitis-foot-scald/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/patellar-luxation-in-sheep/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/sheep/periodontitis-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/ppr/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/photosensitization-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/pneumonia-sheep/</loc></url>
