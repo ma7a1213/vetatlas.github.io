@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "cat",
+  "id": "cat-osteoarthritis",
+  "fields": {
+    "causativeAgent": {
+      "source": "d09559bd1bb3a52d7ea5c3d407ad63c6ded2e9e2d4daf9cb9b64abd5b4bfdfd6",
+      "text": "قد تسهم التغيرات المرتبطة بالعمر أو إصابة مفصلية سابقة."
+    },
+    "affected": {
+      "source": "8bfcca9967dff4c783575aed7601bb5891bbd2deadc47cfc316674a9a53774be",
+      "text": "خصوصاً القطط المسنة."
+    },
+    "diagnosis": {
+      "source": "d519881dc9a014f8a27c6e6c29557193f66271222d4afdb3999348054bbcb874",
+      "text": "تُناقش التغيرات الملحوظة في المنزل ويُجرى تقييم عظمي. قد يدعم التصوير التشخيص."
+    },
+    "treatment": {
+      "source": "2586a2199527cee6190b45181b35eb8fd66ac9763ec3faaec2829983817cfed0",
+      "text": "تسكين الألم باختيار الطبيب البيطري وضبط الوزن وتعديلات منزلية مثل الدرج أو صندوق فضلات بمدخل منخفض."
+    },
+    "prevention": {
+      "source": "55d3582e1d9b70cefb62509fce6382ba57f74e8ee9166a7a65a0fb28d302b7d9",
+      "text": "حافظ على حالة جسمية مناسبة للقطط وتقصّ أسباب تناقص الحركة التدريجي.\n\nصورة سريرية: أكّد فحص الأنسجة وجود فصال عظمي متوسط في مرفق هذه القطة. تُظهر لوحتا التصوير المقطعي (C وD) نتوءاً عظمياً لا يظهر بوضوح في الصور الشعاعية (A وB). مصدر الصورة: Charles J. Ley, Alexandra Leijon, Margareta Uhlhorn, Leticia Marcelino, Kerstin Hansson and Cecilia Ley (2021), Research in Veterinary Science 140:6–17, Figure 10, https://doi.org/10.1016/j.rvsc.2021.07.025. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)، مع الاحتفاظ بجميع اللوحات الأربع وتغيير الحجم والتحويل إلى WebP."
+    },
+    "prognosis": {
+      "source": "6ef21379fbf6b8411269e8382aec4e331804b2cd04ca75cc826a5ac4b0eca20a",
+      "text": "غالباً تتحسن الراحة على المدى الطويل مع الرعاية الفردية."
+    },
+    "symptoms": {
+      "source": "ba5feac4de22af6b7d1e26a3fb7b88a71071729966808a01e9e36739766d5ed9",
+      "text": [
+        "قلة القفز",
+        "تغير عادات تنظيف الفراء",
+        "صعوبة استخدام صندوق فضلات مرتفع الجوانب"
+      ]
+    },
+    "differentials": {
+      "source": "9e01067b3de20fef062d1f4e81df019e4a9bf1e5c6e53fb726b916adeb7bfd9d",
+      "text": [
+        "مرض عصبي",
+        "إصابة",
+        "مرض جهازي يحد من النشاط"
+      ]
+    },
+    "emergencySigns": {
+      "source": "06da09e7beb8648a7beffdd578ba47a818af489193ef67eeeae1684df3320f5f",
+      "text": [
+        "عجز مفاجئ عن تحريك أحد الأطراف",
+        "ألم شديد مع برودة الكفوف الخلفية"
+      ]
+    }
+  }
+}
