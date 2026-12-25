@@ -186,7 +186,7 @@ function clinicalFigure(d) {
   const license = safeURL(c.licenseUrl);
   if (/^CC /i.test(c.license) && !license) return '';
   const dimensions = Number.isInteger(c.width) && c.width > 0 && Number.isInteger(c.height) && c.height > 0 ? ` width="${c.width}" height="${c.height}"` : '';
-  return `<figure><img src="/${escape(src)}" alt="${escape(asText(d.imageAlt))}" loading="lazy" decoding="async"${dimensions}><figcaption>Photo: <a href="${escape(safeURL(c.source))}">${escape(asText(c.author))}</a> · ${license ? `<a href="${escape(license)}">${escape(asText(c.license))}</a>` : escape(asText(c.license))}${asText(c.changes) ? ' · ' + escape(asText(c.changes)) : ''}</figcaption></figure>`;
+  return `<details data-vet-static-photo><summary>Show clinical image</summary><template><figure><img data-vet-photo-src="/${escape(src)}" alt="${escape(asText(d.imageAlt))}" loading="lazy" decoding="async"${dimensions}><figcaption>Photo: <a href="${escape(safeURL(c.source))}">${escape(asText(c.author))}</a> · ${license ? `<a href="${escape(license)}">${escape(asText(c.license))}</a>` : escape(asText(c.license))}${asText(c.changes) ? ' · ' + escape(asText(c.changes)) : ''}</figcaption></figure></template><noscript><p><a href="/${escape(src)}">Open clinical image</a></p></noscript></details><script src="/static-photo.js?v=20261225-all-photo-gate" defer></script>`;
 }
 const section = (heading, body) => body ? `<section class="chapter"><h2>${escape(heading)}</h2>${body}</section>` : '';
 const list = values => values.length ? '<ul>' + values.map(v=>'<li>'+escape(v)+'</li>').join('') + '</ul>' : '';

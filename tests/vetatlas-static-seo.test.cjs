@@ -100,3 +100,14 @@ test('only duplicate meta descriptions are disambiguated, without changing visib
  assert.match(c,/<meta name="description" content="Unique clinical summary.".*?>/);
  for(const page of [a,b]) assert.match(page,/<p class="standfirst">Shared clinical summary.<\/p>/);
 });
+
+test('eligible static clinical photos are inert until opened; graphic photos remain excluded from static preview',()=>{
+ const picture={...fresh,image:'images/valid-photo.webp',imageAlt:'Verified clinical fixture',imageCredit:{graphic:false,source:'https://example.org/source',author:'Fixture Author',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/'}};
+ const get=d=>buildPages(base,[d]).pages.get('disease/poultry/example-new-record/index.html');
+ const nonGraphic=get(picture);
+ assert.match(nonGraphic,/<details data-vet-static-photo><summary>Show clinical image<\/summary><template><figure><img data-vet-photo-src="\/images\/valid-photo.webp"/);
+ assert.match(nonGraphic,/<\/figure><\/template><noscript><p><a href="\/images\/valid-photo.webp">Open clinical image<\/a>/);
+ assert.match(nonGraphic,/static-photo\.js\?v=20261225-all-photo-gate/);
+ assert.doesNotMatch(nonGraphic.replace(/<template>[\s\S]*?<\/template>/g,''),/<figure><img/);
+ assert.doesNotMatch(get({...picture,imageCredit:{...picture.imageCredit,graphic:true}}),/valid-photo\.webp|data-vet-static-photo/);
+});

@@ -1,7 +1,7 @@
 /* VetAtlas public offline shell. No authenticated API, private pages or writes are cached.
    Bump RELEASE for each change to shell/precache files. */
 'use strict';
-const RELEASE = '2026-12-25-photo-fix-1';
+const RELEASE = '2026-12-25-all-photo-gate-1';
 const PREFIX = 'vetatlas-public-';
 const SHELL = PREFIX + 'shell-' + RELEASE;
 const PAGES = PREFIX + 'pages-' + RELEASE;
@@ -11,7 +11,7 @@ const PAGE_LIMIT = 45;
 const MEDIA_LIMIT = 65;
 const CORE = [
   '/index.html', '/offline.html', '/404.html',
-  '/app.min.js', '/style.min.css', '/search-engine.js', '/search.css', '/static-seo.css', '/case-sheet.css', '/case-sheet.js', '/pwa.js', '/pwa.css',
+  '/app.min.js', '/style.min.css', '/search-engine.js', '/search.css', '/static-seo.css', '/static-photo.js', '/case-sheet.css', '/case-sheet.js', '/pwa.js', '/pwa.css',
   '/data.compact.json', '/manifest.webmanifest', '/favicon.png',
   '/diseases.html', '/dog-diseases.html', '/cat-diseases.html', '/cattle-diseases.html', '/sheep-diseases.html', '/poultry-diseases.html',
   '/images/app/icon-180.png', '/images/app/icon-192.png', '/images/app/icon-512.png',

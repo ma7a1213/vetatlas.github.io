@@ -587,7 +587,6 @@
   const state = {
     lang: ['en', 'ku', 'ar'].includes(PREF.get('vetatlas.lang', 'en')) ? PREF.get('vetatlas.lang', 'en') : 'en',
     theme: document.documentElement.dataset.theme,
-    showGraphicPhotos: PREF.get('vetatlas.showGraphicPhotos', 'false') === 'true',
     data: null,
     route: null,
     listFilters: Object.assign(Object.create(null), {
@@ -626,7 +625,7 @@
       references: 'Veterinary references', imageArticleReference: 'Image article', referencesEmpty: 'No verified veterinary references are listed yet.',
       addReferencesHint: 'One source per line: title | HTTPS URL or DOI. Put image credits in the photo attribution, not here.',
       addReferenceInvalid: 'Line {line}: use an HTTPS URL or a DOI, optionally preceded by a title and |.', imageSource: 'Image source', imageUnavailable: 'Verified image unavailable',
-      graphicImage: 'Show graphic clinical image', showGraphicPhotos: 'Show all clinical photos (may be graphic)', imageResized: 'Resized and converted to WebP',
+      clinicalImage: 'Show clinical image', graphicImage: 'Show graphic clinical image', imageResized: 'Resized and converted to WebP',
       previousPage: 'Previous', nextPage: 'Next', pageCount: 'Page {page} of {total}',
       compareFeatureDesc: 'Compare signs, causes and care for two conditions, including across species.',
       comparePromptBody: 'Choose two diseases to compare. You can select diseases from different species.'
@@ -644,7 +643,7 @@
       addReferencesHint: 'هەر سەرچاوەیەک لە هێڵێک بنووسە: ناونیشان | بەستەری HTTPS یان DOI. زانیاریی خاوەندارێتی وێنە لە بەشی وێنە بنووسە.',
       addReferenceInvalid: 'هێڵی {line}: بەستەری HTTPS یان DOI بنووسە؛ دەتوانیت ناونیشان و | لە پێشیدا زیاد بکەیت.',
       imageSource: 'سەرچاوەی وێنە', imageUnavailable: 'وێنەی پشتڕاستکراوە بەردەست نییە',
-      graphicImage: 'وێنەی کلینیکی توند پیشان بدە', showGraphicPhotos: 'هەموو وێنە کلینیکییەکان پیشان بدە (لەوانەیە توند بن)', imageResized: 'قەبارە گۆڕدراوە و کراوەتە WebP',
+      clinicalImage: 'وێنەی کلینیکی پیشان بدە', graphicImage: 'وێنەی کلینیکی توند پیشان بدە', imageResized: 'قەبارە گۆڕدراوە و کراوەتە WebP',
       previousPage: 'پێشوو', nextPage: 'دواتر', pageCount: 'پەڕەی {page} لە {total}'
     },
     ar: {
@@ -659,7 +658,7 @@
       references: 'مراجع بيطرية', imageArticleReference: 'المقال المصاحب للصورة', referencesEmpty: 'لم تُدرج مراجع بيطرية موثّقة بعد.',
       addReferencesHint: 'كل مصدر في سطر: العنوان | رابط HTTPS أو DOI. ضع نسبة الصور إلى أصحابها في قسم الصورة.',
       addReferenceInvalid: 'السطر {line}: استخدم رابط HTTPS أو DOI، ويمكن إضافة عنوان متبوعًا بالرمز | قبله.', imageSource: 'مصدر الصورة', imageUnavailable: 'لا تتوفر صورة موثوقة',
-      graphicImage: 'عرض صورة سريرية قد تكون مزعجة', showGraphicPhotos: 'عرض جميع الصور السريرية (قد تكون مزعجة)', imageResized: 'أُعيد تحجيم الصورة وتحويلها إلى WebP',
+      clinicalImage: 'عرض الصورة السريرية', graphicImage: 'عرض صورة سريرية قد تكون مزعجة', imageResized: 'أُعيد تحجيم الصورة وتحويلها إلى WebP',
       previousPage: 'السابق', nextPage: 'التالي', pageCount: 'الصفحة {page} من {total}'
     }
   };
@@ -1322,14 +1321,6 @@
     'emergencySigns', 'references', 'deleted', 'kind', 'en', 'ku', 'ar', '_vetatlas_rev'
   ];
   const cloudProjection = ['id', 'animal', ...cloudPhotoFields.map((key, i) => 'f' + i + ':data->' + key)].join(',');
-  const cloudPhotoObserver = typeof IntersectionObserver === 'function'
-    ? new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        cloudPhotoObserver.unobserve(entry.target);
-        const marker = entry.target.querySelector('[data-vet-cloud-photo]');
-        if (marker) void revealCloudPhoto(marker);
-      }
-    }, { rootMargin: '160px' }) : null;
   let diseaseIndex = new Map();
   let searchIndex = new WeakMap();
   let cleanupView;
@@ -1476,8 +1467,9 @@
       node.append(button);
     }
   }
-  function initCloudPhotos(root, isDetail = false) {
-    cloudPhotoObserver?.disconnect();
+  // Clinical images are private-to-the-view until explicitly disclosed. Neither
+  // list viewport visibility nor detail routing fetches any clinical photo.
+  function initCloudPhotos(root) {
     root.querySelectorAll('.catalog-graphic[data-vet-reveal]').forEach(details => {
       details.addEventListener('toggle', () => {
         if (!details.open) return;
@@ -1485,19 +1477,15 @@
         if (marker) void revealCloudPhoto(marker, true);
       });
     });
-    root.querySelectorAll('[data-vet-cloud-photo]').forEach(node => {
-      const disclosure = node.closest('.catalog-graphic[data-vet-reveal]');
-      if (disclosure && !disclosure.open) return;
-      if (isDetail || !cloudPhotoObserver) void revealCloudPhoto(node, isDetail);
-      else cloudPhotoObserver.observe(node.closest('.disease-card') || node);
-    });
   }
 
   async function revealCloudPhoto(node, clicked = false) {
-    if (!node.isConnected || node.dataset.loading) return;
+    const disclosure = node.closest('.catalog-graphic[data-vet-reveal]');
+    if (!node.isConnected || node.dataset.loading || !disclosure?.open) return;
     const key = node.getAttribute('data-vet-cloud-photo');
     const disease = byKey(key);
-    if (!disease || !hasCloudPhotoToLoad(disease)) {
+    const bundled = imageSrc(disease);
+    if (!disease || (!bundled && !hasCloudPhotoToLoad(disease))) {
       if (node.dataset.photoView === 'detail' && disease) setPhotoStatus(node, t('imageUnavailable'));
       else node.remove();
       return;
@@ -1505,14 +1493,15 @@
     node.dataset.loading = 'true';
     setPhotoStatus(node, t('loading'));
     try {
-      const src = await requestCloudPhoto(key, disease, clicked || node.dataset.photoView === 'detail');
+      const src = bundled || await requestCloudPhoto(key, disease, clicked || node.dataset.photoView === 'detail');
       if (!node.isConnected) return;
+      if (!disclosure.open) { delete node.dataset.loading; return; }
       if (!src) { setPhotoStatus(node, t('imageUnavailable')); return; }
       if (node.dataset.photoView === 'detail') {
-        node.outerHTML = renderClinicalImage({ ...disease, image: src }, Boolean(node.closest('.catalog-graphic[data-vet-reveal]')));
+        node.outerHTML = renderClinicalImage({ ...disease, image: src }, true);
       } else {
         const img = document.createElement('img');
-        img.alt = '';
+        img.alt = disease.imageAlt || localizedName(disease);
         img.decoding = 'async';
         img.addEventListener('load', () => { if (node.isConnected) node.classList.remove('photo-status'); }, { once: true });
         img.addEventListener('error', () => {
@@ -1800,7 +1789,6 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
     if (!main) return;
     main.classList.remove('initial-route-loading');
     cleanupView?.();
-    cloudPhotoObserver?.disconnect();
     cleanupView = undefined;
     state.routeWaiting = cloudPending && (route.view === 'notfound' ||
       (['detail', 'edit'].includes(route.view) && !route.disease) || (AUTH.user && isAdminView(route.view)));
@@ -1881,7 +1869,7 @@ python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.messag
         main.querySelector(".journal-cover").after(notice);
       } else main.prepend(notice);
     }
-    if (route.view === 'detail') initCloudPhotos(main, true);
+    if (route.view === 'detail') initCloudPhotos(main);
     applyAuthUI();
     renderCompareTray();
     if (scroll) {
@@ -2628,13 +2616,6 @@ function setupListPage(animal) {
     }
   });
   results?.addEventListener('change', event => {
-    if (event.target.id === 'show-graphic-photos') {
-      state.showGraphicPhotos = event.target.checked;
-      PREF.set('vetatlas.showGraphicPhotos', String(state.showGraphicPhotos));
-      refreshListResults(animal);
-      document.getElementById('show-graphic-photos')?.focus();
-      return;
-    }
     if (event.target.id === 'list-sort') {
       filters.sort = event.target.value;
       update({ feedback: true });
@@ -2714,7 +2695,6 @@ function refreshListResults(animal) {
         </select>
       </label>
     </div>
-    <label class="clinical-photo-preference"><input type="checkbox" id="show-graphic-photos"${state.showGraphicPhotos ? ' checked' : ''}> ${esc(t('showGraphicPhotos'))}</label>
     ${active.length ? `<div class="active-filters" aria-label="${esc(t('activeFilters'))}">${active.map(item => `
       <span class="filter-chip">${esc(item.label)} <button type="button" data-remove-filter="${esc(item.key)}" aria-label="${esc(t('removeFilter', { name: item.label }))}">${icon('x')}</button></span>
     `).join('')}</div>` : ''}
@@ -2746,12 +2726,10 @@ function renderDiseaseCard(d, query = '') {
   const diseaseSystems = Array.isArray(d.systems) ? d.systems : (typeof d.systems === 'string' ? d.systems.split(',').map(value => value.trim()).filter(Boolean) : []);
   const primarySystem = diseaseSystems[0] || 'systemic';
   const systems = diseaseSystems.slice(0, 3).map(systemChip).join('');
-  const image = imageSrc(d);
-  const photo = image ? `<div class="disease-card__media"><img src="${esc(image)}" alt="" loading="lazy" decoding="async"></div>`
-    : hasCloudPhotoToLoad(d) ? `<div class="disease-card__media photo-status" data-vet-cloud-photo="${esc(compareKey(d))}" role="status"><span>${esc(t('loading'))}</span></div>` : '';
-  const gated = photo && d.imageCredit?.graphic && !state.showGraphicPhotos;
+  const photo = imageSrc(d) || hasCloudPhotoToLoad(d)
+    ? photoDisclosure(d, `<div class="disease-card__media photo-status" data-vet-cloud-photo="${esc(compareKey(d))}" role="status"><span>${esc(t('loading'))}</span></div>`, true) : '';
   return `<li class="disease-card card-focus">
-    ${gated ? `<details class="catalog-graphic catalog-graphic--card" data-vet-reveal><summary>${esc(t('graphicImage'))} ${icon('chevron-down', 'disclosure-chevron')}</summary>${photo}</details>` : photo}
+    ${photo}
     <div class="disease-card__top">
       <span class="disease-card__icon">${icon(SYSTEM_ICONS[primarySystem] || 'pulse')}</span>
       <div class="disease-card__badges">
@@ -2780,23 +2758,25 @@ function renderDiseaseCard(d, query = '') {
    VetAtlas — disease detail page
    ========================================================= */
 
+function photoDisclosure(d, content, card = false) {
+  return `<details class="catalog-graphic${card ? ' catalog-graphic--card' : ''}" data-vet-reveal><summary>${esc(t(d.imageCredit?.graphic === true ? 'graphicImage' : 'clinicalImage'))} ${icon('chevron-down', 'disclosure-chevron')}</summary>${content}</details>`;
+}
+
 function renderClinicalImage(d, alreadyGated = false) {
-  const gate = Boolean(d.imageCredit?.graphic && !state.showGraphicPhotos && !alreadyGated);
-  const wrap = content => gate ? `<details class="catalog-graphic" data-vet-reveal><summary>${esc(t('graphicImage'))} ${icon('chevron-down', 'disclosure-chevron')}</summary>${content}</details>` : content;
   const src = imageSrc(d);
-  if (!src && hasCloudPhotoToLoad(d) && d.image == null) {
-    return wrap(`<p class="catalog-image-placeholder photo-status" data-vet-cloud-photo="${esc(compareKey(d))}" data-photo-view="detail" role="status">${esc(t('loading'))}</p>`);
+  if (!alreadyGated && (src || (hasCloudPhotoToLoad(d) && d.image == null))) {
+    return photoDisclosure(d, `<p class="catalog-image-placeholder photo-status" data-vet-cloud-photo="${esc(compareKey(d))}" data-photo-view="detail" role="status">${esc(t('loading'))}</p>`);
   }
-  if (!src) return `<p class="catalog-image-placeholder">${icon('info')} ${esc(t('imageUnavailable'))}</p>`;
+  if (!src || !alreadyGated) return `<p class="catalog-image-placeholder">${icon('info')} ${esc(t('imageUnavailable'))}</p>`;
   const credit = d.imageCredit;
   const source = referenceLink(credit?.source);
   const license = referenceLink(credit?.licenseUrl);
   const sized = Number.isInteger(credit?.width) && credit.width > 0 && Number.isInteger(credit?.height) && credit.height > 0;
   const figure = `<figure class="detail-figure">
-    <img src="${esc(src)}" alt="${esc(d.imageAlt || localizedName(d))}"${sized ? ` width="${credit.width}" height="${credit.height}"` : ''} loading="${gate ? 'lazy' : 'eager'}" fetchpriority="${gate ? 'auto' : 'high'}" decoding="async">
+    <img src="${esc(src)}" alt="${esc(d.imageAlt || localizedName(d))}"${sized ? ` width="${credit.width}" height="${credit.height}"` : ''} loading="eager" fetchpriority="high" decoding="async">
     ${source ? `<figcaption><a href="${esc(source)}" rel="noreferrer">${esc(t('imageSource'))}</a>${credit.title ? ' · <bdi>' + esc(credit.title) + '</bdi>' : ''} · <bdi>${esc(credit.author)}</bdi> · ${license ? `<a href="${esc(license)}" rel="noreferrer"><bdi>${esc(credit.license)}</bdi></a>` : `<bdi>${esc(credit.license)}</bdi>`}${credit.changes ? ` · ${esc(t('imageResized'))}` : ''}</figcaption>` : ''}
   </figure>`;
-  return wrap(figure);
+  return figure;
 }
 
 // Only link an unambiguous exact catalog title or recorded alias for the same
