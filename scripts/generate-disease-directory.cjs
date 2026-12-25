@@ -191,16 +191,59 @@ function clinicalFigure(d) {
 const section = (heading, body) => body ? `<section class="chapter"><h2>${escape(heading)}</h2>${body}</section>` : '';
 const list = values => values.length ? '<ul>' + values.map(v=>'<li>'+escape(v)+'</li>').join('') + '</ul>' : '';
 const diseaseLink = d => '<a href="'+localURL(d.animal,d.id)+'">'+escape(en(d.name))+'</a>';
+// Match exact, recorded titles or aliases only. Species and uniqueness are
+// part of the identity: partial labels, ambiguous matches and self-links stay text.
+const exactLabel = value => asText(value).normalize('NFKC').toLowerCase().replace(/\s+/g,' ');
+const catalogLinkIndex = records => {
+  const index = new Map();
+  for (const d of records) {
+    const names = typeof d.name === 'string' ? [d.name] : Object.values(d.name || {});
+    for (const label of [...names,...textList(d.aliases)]) {
+      const key = exactLabel(label);
+      if (!key) continue;
+      const composite = d.animal + '/' + key;
+      if (!index.has(composite)) index.set(composite,new Set());
+      index.get(composite).add(d);
+    }
+  }
+  return index;
+};
+function differentialLinks(d,index) {
+  const labels = textList(d.differentials);
+  if (!labels.length) return '';
+  return '<ul>' + labels.map(label => {
+    const matches = index.get(d.animal + '/' + exactLabel(label));
+    const target = matches?.size === 1 ? [...matches][0] : null;
+    return '<li>' + (target && target.id !== d.id
+      ? '<a href="' + escape(localURL(target.animal,target.id)) + '">' + escape(label) + '</a>'
+      : escape(label)) + '</li>';
+  }).join('') + '</ul>';
+}
+function descriptionsByKey(records) {
+  const counts = new Map();
+  for (const d of records) {
+    const meta = desc(en(d.summary));
+    counts.set(meta,(counts.get(meta)||0)+1);
+  }
+  return new Map(records.map(d => {
+    const original = desc(en(d.summary));
+    // Disambiguate actual duplicates only; do not modify published summaries.
+    const description = counts.get(original)>1
+      ? desc(en(d.name) + ' · ' + speciesMap.get(d.animal).label + ': ' + en(d.summary))
+      : original;
+    return [d.animal+'/'+d.id,description];
+  }));
+}
 function languageSection(d, lang, label) {
   const name = asText(d.name?.[lang]);
   const summary = asText(d.summary?.[lang]);
   if (!name || !summary) return '';
   return `<section class="chapter translation" lang="${lang}" dir="rtl"><h2>${escape(label)} </h2><h3>${escape(name)}</h3>${textParagraph(summary)}</section>`;
 }
-function article(d, base) {
+function article(d, base, index, descriptions) {
   const s = speciesMap.get(d.animal), title = en(d.name);
   const localizedTitle = `${title} · ${s.label}`;
-  const meta = desc(en(d.summary));
+  const meta = descriptions.get(d.animal+'/'+d.id);
   const facts = [
     ['Species',s.label],
     ['Category',base.types.find(x=>x.id===d.type)?.en],
@@ -220,7 +263,7 @@ ${clinicalFigure(d)}
 ${facts.length ? section('At a glance','<dl>'+facts.map(([k,v])=>'<div><dt>'+escape(k)+'</dt><dd>'+escape(v)+'</dd></div>').join('')+'</dl>') : ''}
 ${section('Clinical signs',list(textList(d.symptoms)))}
 ${section('Affected animals',textParagraph(d.affected))}
-${section('Differential diagnoses',list(textList(d.differentials)))}
+${section('Differential diagnoses',differentialLinks(d,index))}
 ${section('When to seek emergency care',list(textList(d.emergencySigns)))}
 ${section('Prognosis',textParagraph(d.prognosis))}
 ${references}
@@ -247,7 +290,8 @@ function directories(records) {
 function buildPages(base,records) {
   const selected = selectPublicRecords(base,records);
   const pages = directories(selected);
-  for (const d of selected) pages.set(pageFile(d.animal,d.id),article(d,base));
+  const index = catalogLinkIndex(selected), descriptions = descriptionsByKey(selected);
+  for (const d of selected) pages.set(pageFile(d.animal,d.id),article(d,base,index,descriptions));
   const locations = ['/',...Array.from(pages.keys()).map(file=>'/'+file.replace(/\/index\.html$/,'/'))];
   pages.set('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+locations.map(path=>'  <url><loc>'+escape(canonical(path))+'</loc></url>').join('\n')+'\n</urlset>\n');
   return { pages, selected };

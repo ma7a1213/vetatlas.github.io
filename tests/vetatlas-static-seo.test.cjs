@@ -72,3 +72,31 @@ test('network uses only public projected fields, rejects privileged key and fail
  await assert.rejects(fetchPublicRows(cfg.replace('sb_publishable_example',privileged),()=>assert.fail('Never fetch')),/anon role/);
  assert.equal(safeURL('doi:10.1000/example'),'https://doi.org/10.1000/example');
 });
+
+test('static differential links use only unique same-species exact titles and aliases',()=>{
+ const mk=(id,animal,name,aliases=[])=>({...fresh,id,animal,name:{en:name},aliases,summary:{en:'Clinical overview of '+name}});
+ const current={...mk('current','dog','Current disease'),differentials:[' Target disorder ','Known Alias','Cat-only disorder','Shared alias','Current disease','Target','<img src=x onerror=alert(1)>','Long name']};
+ const records=[current,mk('target','dog','Target disorder',['Known Alias']),mk('cat-only','cat','Cat-only disorder'),
+   mk('cat-target','cat','Target disorder'),mk('a','dog','Different diagnosis A',['Shared alias']),
+   mk('b','dog','Different diagnosis B',['Shared alias']),mk('long-name','dog','Long name (special form)')];
+ const {pages}=buildPages(base,records);
+ const html=pages.get('disease/dog/current/index.html');
+ const body=html.match(/<h2>Differential diagnoses<\/h2>([\s\S]*?)<\/section>/)[1];
+ assert.match(body,/<a href="\/disease\/dog\/target\/">Target disorder<\/a>/);
+ assert.match(body,/<a href="\/disease\/dog\/target\/">Known Alias<\/a>/);
+ for(const label of ['Cat-only disorder','Shared alias','Current disease','Target','Long name']) assert(body.includes('<li>'+label+'</li>'));
+ assert.equal((body.match(/<a href=/g)||[]).length,2);
+ assert.match(body,/&lt;img src=x onerror=alert\(1\)&gt;/);
+ assert.doesNotMatch(body,/<img src=x/);
+ for(const href of [...body.matchAll(/href="([^"]+)"/g)].map(m=>m[1])) assert(pages.has(href.slice(1)+'index.html'));
+});
+test('only duplicate meta descriptions are disambiguated, without changing visible summaries',()=>{
+ const mk=(id,animal,name,summary)=>({...fresh,id,animal,name:{en:name},summary:{en:summary}});
+ const rows=[mk('shared-one','dog','Dog example','Shared clinical summary.'),mk('shared-two','cat','Cat example','Shared clinical summary.'),mk('unique','dog','Unique example','Unique clinical summary.')];
+ const {pages}=buildPages(base,rows);
+ const a=pages.get('disease/dog/shared-one/index.html'), b=pages.get('disease/cat/shared-two/index.html'), c=pages.get('disease/dog/unique/index.html');
+ assert.match(a,/<meta name="description" content="Dog example · Dogs: Shared clinical summary.".*?>/);
+ assert.match(b,/<meta name="description" content="Cat example · Cats: Shared clinical summary.".*?>/);
+ assert.match(c,/<meta name="description" content="Unique clinical summary.".*?>/);
+ for(const page of [a,b]) assert.match(page,/<p class="standfirst">Shared clinical summary.<\/p>/);
+});
