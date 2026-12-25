@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "cat",
+  "id": "cat-chronic-kidney-disease",
+  "fields": {
+    "causativeAgent": {
+      "source": "f5add8b10883e4e3931270eeea1e9014dc80887a7f184f0671414156ad7b7b82",
+      "text": "غالباً لا يُحدد سبب واحد. وقد تسهم إصابة كلوية سابقة واضطرابات أخرى."
+    },
+    "affected": {
+      "source": "6c41f7aa1203ae58170acc1ce1b459dc55914ecd9094a5281b30e5ba57b83742",
+      "text": "شائع في القطط المتقدمة في السن."
+    },
+    "symptoms": {
+      "source": "5ea3ed9e30295a79ec5c61bd1311c0e835f053a9bf299743b3805366daf21146",
+      "text": [
+        "زيادة شرب الماء",
+        "فقدان الوزن",
+        "انخفاض الشهية",
+        "غثيان"
+      ]
+    },
+    "diagnosis": {
+      "source": "70ac12444e28a86d4084d76e02dbb4ec134c4291604dbb6ae6bef907057c87d9",
+      "text": "تفسير نتائج تحاليل الدم والبول المتكررة وحالة الترطيب وضغط الدم وغيرها من الفحوص حسب الحاجة قبل تحديد المرحلة.\n\nإرشادات بيطرية إضافية: 2026 iCatCare consensus guidelines on the diagnosis and management of chronic kidney disease in cats, https://doi.org/10.1177/1098612X261466553."
+    },
+    "differentials": {
+      "source": "faf2759dc078067688cb96f152f3caf31a8edec301dec0a04c7c1685b9b78cb6",
+      "text": [
+        "الإصابة الكلوية الحادة",
+        "انسداد المسالك البولية",
+        "فرط نشاط الغدة الدرقية",
+        "داء السكري"
+      ]
+    },
+    "treatment": {
+      "source": "5621a610a271091fdc618cc90b09ba5abde860492155a34e748c5136999546bd",
+      "text": "اتباع تغذية كلوية فردية ودعم الترطيب وتدبير المضاعفات مثل ارتفاع ضغط الدم أو الغثيان."
+    },
+    "prevention": {
+      "source": "0601fbbbdb1524c624577dfa37194b2f4be5b4a8ac65a63a8009e81c4c1a0950",
+      "text": "قد تساعد الفحوص المنتظمة للقطط الأكبر سناً على اكتشاف المرض مبكراً. تجنب التعرض للسموم الكلوية الممكن تفاديها.\n\nمصدر الصورة: Brans et al., Journal of Veterinary Internal Medicine (2026), Figure 1B, https://doi.org/10.1093/jvimsj/aalag274. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)؛ اقتصت اللوحة وغير حجمها. هذا التصوير مثال لحالة موثقة ولا يثبت التشخيص أو المرحلة بمفرده."
+    },
+    "prognosis": {
+      "source": "1144d4f3a8075c9d31ec7eae68b57c50ad59b148ed4399688e3667af5d211299",
+      "text": "غالباً يمكن تدبيره لمدة متفاوتة. تؤثر المرحلة والمضاعفات في المآل."
+    },
+    "emergencySigns": {
+      "source": "ec345524a7f0d692e45e3aeb5d6d26a180b5fef6e6ee4c50f3f39c3c71211291",
+      "text": [
+        "القيء المتكرر",
+        "ضعف شديد جداً",
+        "قلة البول أو انعدامه"
+      ]
+    }
+  }
+}
