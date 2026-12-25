@@ -22,13 +22,13 @@
   <meta property="og:url" content="https://vetatlas.dpdns.org/">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VetAtlas","alternateName":"VetAtlas Veterinary Disease Guide","url":"https://vetatlas.dpdns.org/"}</script>
   <title>VetAtlas — Veterinary Disease Guide</title>
-  <link rel="stylesheet" href="style.min.css?v=20261225-all-photo-gate">
+  <link rel="stylesheet" href="style.min.css?v=20261225-clinical-locales">
   <link rel="preload" href="data.compact.json" as="fetch" crossorigin="anonymous">
   <link rel="stylesheet" href="search.css?v=20261224">
   <link rel="stylesheet" href="case-sheet.css?v=20261224-case">
   <script defer src="supabase-config.js"></script>
   <script src="search-engine.js?v=20261224" defer></script>
-  <script src="app.min.js?v=20261225-all-photo-gate" defer></script>
+  <script src="app.min.js?v=20261225-clinical-locales" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skipLink">Skip to content</a>
@@ -148,18 +148,18 @@
       <section class="journal-cover container" aria-labelledby="journal-title">
         <div class="journal-intro">
           <p class="eyebrow">VETATLAS</p>
-          <h1 id="journal-title">The Veterinary Disease Encyclopedia</h1>
-          <p class="journal-deck">A field journal for the health of companion, farm and poultry animals.</p>
-          <p class="journal-promise">Clear, practical, evidence-informed veterinary knowledge.</p>
+          <h1 id="journal-title" data-i18n="uiJournalTitle">The Veterinary Disease Encyclopedia</h1>
+          <p class="journal-deck" data-i18n="uiJournalIntro">A field journal for the health of companion, farm and poultry animals.</p>
+          <p class="journal-promise" data-i18n="uiJournalPromise">Clear, practical, evidence-informed veterinary knowledge.</p>
         </div>
-        <section class="home-species journal-species" aria-label="Browse by species">
-          <div class="journal-species-heading"><h2>Browse by species</h2><a href="diseases.html">View all articles</a></div>
+        <section class="home-species journal-species" aria-label="Browse by species" data-i18n-aria="uiJournalSpecies">
+          <div class="journal-species-heading"><h2 data-i18n="uiJournalSpecies">Browse by species</h2><a href="diseases.html" data-i18n="uiJournalAll">View all articles</a></div>
           <div class="animal-grid journal-species-grid">
-            <a class="animal-card" data-species="dog" href="dog-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Dogs</h3><span class="shell-count" aria-hidden="true"></span></div></a>
-            <a class="animal-card" data-species="cat" href="cat-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Cats</h3><span class="shell-count" aria-hidden="true"></span></div></a>
-            <a class="animal-card" data-species="cattle" href="cattle-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Cattle</h3><span class="shell-count" aria-hidden="true"></span></div></a>
-            <a class="animal-card" data-species="sheep" href="sheep-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Sheep</h3><span class="shell-count" aria-hidden="true"></span></div></a>
-            <a class="animal-card" data-species="poultry" href="poultry-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3>Poultry</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+            <a class="animal-card" data-species="dog" href="dog-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3 data-i18n="navDog">Dogs</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+            <a class="animal-card" data-species="cat" href="cat-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3 data-i18n="navCat">Cats</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+            <a class="animal-card" data-species="cattle" href="cattle-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3 data-i18n="navCattle">Cattle</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+            <a class="animal-card" data-species="sheep" href="sheep-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3 data-i18n="navSheep">Sheep</h3><span class="shell-count" aria-hidden="true"></span></div></a>
+            <a class="animal-card" data-species="poultry" href="poultry-diseases.html"><span class="animal-card__photo" aria-hidden="true"></span><div class="animal-card__copy"><h3 data-i18n="navPoultry">Poultry</h3><span class="shell-count" aria-hidden="true"></span></div></a>
           </div>
         </section>
         <div class="journal-search">
@@ -168,13 +168,13 @@
           </div>
         </div>
       </section>
-      <section class="container journal-tools-section journal-shell-tools" aria-label="Clinical study tools">
-        <h2>Clinical study tools</h2>
+      <section class="container journal-tools-section journal-shell-tools" aria-label="Clinical study tools" data-i18n-aria="uiJournalTools">
+        <h2 data-i18n="uiJournalTools">Clinical study tools</h2>
         <div class="feature-strip journal-tools">
-          <a class="feature-strip__item" href="diseases.html"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span><span><h3>Disease directory</h3><p>Explore the disease encyclopedia</p></span></a>
-          <a class="feature-strip__item" href="#/compare"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-compare"></use></svg></span><span><h3>Compare diseases</h3><p>Compare signs, causes and care for two conditions.</p></span></a>
-          <a class="feature-strip__item" href="#/checker"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-stethoscope"></use></svg></span><span><h3>Symptom checker</h3><p>Explore possible conditions. Educational only.</p></span></a>
-          <a class="feature-strip__item" href="#/assistant"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span><span><h3>AI Assistant</h3><p>Learn from the guide.</p></span></a>
+          <a class="feature-strip__item" href="diseases.html"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span><span><h3 data-i18n="navDirectory">Disease directory</h3><p data-i18n="uiJournalDirectory">Explore the disease encyclopedia</p></span></a>
+          <a class="feature-strip__item" href="#/compare"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-compare"></use></svg></span><span><h3 data-i18n="compareFeatureTitle">Compare diseases</h3><p data-i18n="compareFeatureDesc">Compare signs, causes and care for two conditions.</p></span></a>
+          <a class="feature-strip__item" href="#/checker"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-stethoscope"></use></svg></span><span><h3 data-i18n="checkerFeatureTitle">Symptom checker</h3><p data-i18n="checkerFeatureDesc">Explore possible conditions. Educational only.</p></span></a>
+          <a class="feature-strip__item" href="#/assistant"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span><span><h3 data-i18n="navAI">AI Assistant</h3><p data-i18n="homeAIDesc">Learn from the guide.</p></span></a>
         </div>
       </section>
       <noscript><p class="container">Interactive search and tools require JavaScript. <a href="diseases.html">Browse the disease directory</a> without JavaScript.</p></noscript>
@@ -194,7 +194,7 @@
         <span class="footer-disclaimer__icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
         <div>
           <h2 data-i18n="footerAlertTitle">A field companion, not a diagnosis</h2>
-          <p class="disclaimer-english" lang="en" dir="ltr">For education only. Consult a licensed veterinarian.</p>
+          <p class="disclaimer-english" data-i18n="eduStrip">For education only. Consult a licensed veterinarian.</p>
           <p class="footer-disclaimer__body" data-i18n="footerAlertBody">Disease signs overlap and treatments depend on local rules, drug availability and the individual animal. Always involve a licensed veterinarian before treating, moving or culling animals. In a notifiable-disease emergency, contact the relevant veterinary authority.</p>
         </div>
       </div>

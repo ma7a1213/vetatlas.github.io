@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "cat",
+  "id": "cat-obesity",
+  "fields": {
+    "causativeAgent": {
+      "source": "7ac2bc6cc5704cd0dcb1df5c82257c69d1c08d6da092ddcb418d7579161bc0aa",
+      "text": "يشيع تناول طاقة تتجاوز الاحتياجات، بما في ذلك السعرات من المكافآت الغذائية أو التغذية غير المقيدة."
+    },
+    "affected": {
+      "source": "d587fdfc6b7b9acb150a9a813fcdcf4d7a4052040713298c8c5b4f5a2f45cc6b",
+      "text": "غالباً القطط البالغة المنزلية الأقل نشاطاً، مع أن أي قطة قد تصاب."
+    },
+    "symptoms": {
+      "source": "7f1723ba91c18fb47cd73e9ef5ed7c969be052bfba265fd477ba9a9eabd44222",
+      "text": [
+        "ارتفاع درجة حالة الجسم (زيادة السمنة)",
+        "صعوبة تنظيف الفراء ذاتياً",
+        "انخفاض النشاط"
+      ]
+    },
+    "diagnosis": {
+      "source": "1de63c79d702faccd8491c6e5131aa002e610d2d81a98d1c9e3b91a354baac48",
+      "text": "قيّم حالة الجسم والعضلات، وكرر قياس الوزن على فترات، وقيّم التغيرات في الشهية والصحة."
+    },
+    "differentials": {
+      "source": "4f83e4940d601b1250e9cfd4d6121760b5e31551f5d677517086dcef04cae717",
+      "text": [
+        "تراكم السوائل في البطن",
+        "الحمل",
+        "انخفاض الكتلة العضلية مع تراكم الدهون"
+      ]
+    },
+    "treatment": {
+      "source": "c681fcaad8d716247abbc819d77f5eaec0febb310fda4847753d7bebeceba0cd",
+      "text": "اتبع خطة تدريجية لإنقاص الوزن بإشراف بيطري مع غذاء متكامل العناصر وإثراء البيئة والنشاط. لا تقيد الطعام فجأة إلى حد التجويع؛ فالقطة زائدة الوزن التي تتوقف عن الأكل معرضة لخطر التشحم الكبدي وتحتاج إلى رعاية بيطرية سريعة."
+    },
+    "prevention": {
+      "source": "a436c4e9f5db40a1eb216e815f2806423e3f4067f4b0ffc2b0897f1dbf19b362",
+      "text": "قس حصص الطعام وتابع الوزن. تجنب الخفض المفاجئ للسعرات الحرارية.\n\nصورة سريرية: Okada et al., “Diagnostic Criteria for Obesity Disease in Cats,” Frontiers in Veterinary Science (2019), Figure 1B. اقتصت لإظهار اللوحة المختارة دون علامات المسح التصويري. https://doi.org/10.3389/fvets.2019.00284 ; CC BY 4.0: https://creativecommons.org/licenses/by/4.0/"
+    },
+    "prognosis": {
+      "source": "78fe2e0eccab05b5de3a9718b7f5b50695e9a0491d93522ed3a6802c47dde837",
+      "text": "يمكن التحسن مع التغييرات التدريجية واستمرار المتابعة."
+    },
+    "emergencySigns": {
+      "source": "48c9eb1db6ecd97e9dc7ae0390fc3af44de4261be05eab458dedd2c3132056f2",
+      "text": [
+        "رفض الطعام",
+        "اصفرار العينين أو اللثة",
+        "التنفس بصعوبة"
+      ]
+    }
+  }
+}

@@ -30,6 +30,22 @@
   /* ---------- Interface translations ---------- */
   const STRINGS = {
     en: {
+      uiJournalDirectory: "Explore the disease encyclopedia",
+      uiJournalTools: "Clinical study tools",
+      uiJournalAll: "View all articles",
+      uiJournalSpecies: "Browse by species",
+      uiJournalPromise: "Clear, practical, evidence-informed veterinary knowledge.",
+      uiJournalIntro: "A field journal for the health of companion, farm and poultry animals.",
+      uiJournalTitle: "The Veterinary Disease Encyclopedia",
+      uiStaticServer: "Open this site through a static web server, such as Vercel, Netlify, or GitHub Pages.",
+      uiDiseaseDeleteFailed: "Disease deletion failed.",
+      uiDiseaseDeleted: "Disease deleted.",
+      uiAnimalDeleteFailed: "Animal deletion failed.",
+      uiAnimalDeleted: "Animal deleted.",
+      uiDeleteAnimalConfirm: "Delete {name} and all its diseases?",
+      uiDeleteDiseaseConfirm: "Delete {name}?",
+      uiDeleteDisease: "Delete disease",
+      uiBreadcrumb: "Breadcrumb navigation",
       siteTitle: 'VetAtlas — Veterinary Disease Guide',
       navDirectory: 'Disease directory',
       askAI: 'Ask AI',
@@ -37,7 +53,7 @@
       navAI: 'AI Assistant', aiSettings: 'AI Settings', aiUnavailable: 'The AI assistant is currently unavailable.',
       skipLink: 'Skip to content',
       eduStrip: 'For education only. Consult a licensed veterinarian.',
-      brandTagline: 'Field guide for cattle & sheep',
+      brandTagline: "Veterinary Disease Encyclopedia",
       navHome: 'Home', navCattle: 'Cattle', navSheep: 'Sheep', navCompare: 'Compare', navChecker: 'Symptom checker', navAdd: 'Add disease',
       language: 'Language', themeToggle: 'Toggle dark mode', themeDark: 'Use dark mode', themeLight: 'Use light mode',
       menuOpen: 'Open menu', menuClose: 'Close menu', loading: 'Loading the field guide…',
@@ -50,7 +66,7 @@
 
       heroEyebrow: 'A field-ready veterinary reference',
       heroTitle: 'Veterinary disease guide',
-      heroLede: 'A clear, practical disease guide for veterinary students, farmers and field workers — covering cattle and sheep, from first signs to prevention.',
+      heroLede: "A clear, practical disease guide for veterinary students, farmers and field workers, from first signs to prevention.",
       heroSearchLabel: 'Search the field guide',
       heroSearchPlaceholder: 'Search diseases or symptoms…',
       heroQuickLabel: 'Try a search:',
@@ -62,7 +78,7 @@
       sheepDesc: 'From foot rot and fly strike to pregnancy toxaemia, PPR and other flock-threatening diseases.',
       conditionsCount: '{count} conditions', exploreCattle: 'Explore cattle diseases', exploreSheep: 'Explore sheep diseases',
       featuresEyebrow: 'Practical tools', featuresTitle: 'Go beyond a list', featuresLead: 'Search by symptom, compare two conditions side by side, or start with the signs in front of you.',
-      compareFeatureTitle: 'Compare diseases', compareFeatureDesc: 'Put two cattle or sheep diseases side by side and see the differences in signs, cause and control.',
+      compareFeatureTitle: 'Compare diseases', compareFeatureDesc: "Compare signs, causes and care for two conditions, including across species.",
       checkerFeatureTitle: 'Symptom checker', checkerFeatureDesc: 'Tick the signs you see to explore possible diseases. Educational only — never a diagnosis.',
       guideFeatureDesc: 'Browse an alphabetical list of diseases grouped by animal.',
       ctaEyebrow: 'Start with what you see', ctaTitle: 'Not sure where to begin?',
@@ -101,14 +117,14 @@
       addToCompare: 'Add to comparison', inComparison: 'In comparison',
       reportAlert: 'Notifiable / reportable disease. Do not move animals or samples. Contact your veterinary authority immediately.',
       fieldSafetyTitle: 'Field safety', fieldSafetyBody: 'Wear clean gloves and wash hands after handling sick animals, birth fluids or carcasses. Keep children, pregnant women and immunosuppressed people away from high-risk material.',
-      languageContentNote: 'Clinical descriptions are shown in English. Interface labels and disease names are available in all three languages.',
-      updatedNote: 'Reference updated 30 October 2026',
+      languageContentNote: 'Clinical sections without a current translation are identified as original English. Veterinary source names and scientific aliases may remain in their original language.',
+      updatedNote: "See the cited sources for publication dates.",
       animalLabel: 'Animal',
 
       compareTitle: 'Compare two diseases', compareIntro: 'Select two conditions to see their causes, signs, post-mortem findings, meat safety, treatment and prevention side by side.',
       firstDisease: 'First disease', secondDisease: 'Second disease', chooseDisease: 'Choose a disease…',
       swapSides: 'Swap sides', comparePromptTitle: 'Choose two diseases to begin',
-      comparePromptBody: 'Use the two selectors above. You can compare any cattle or sheep diseases, including across species.',
+      comparePromptBody: "Choose two diseases to compare. You can select diseases from different species.",
       compareDisclaimer: 'This comparison is for education only. It does not replace a clinical examination, local veterinary advice or official disease reporting rules.',
       sharedSigns: 'Signs shared by both diseases', noSharedSigns: 'No matching symptom tags in this reference.',
       compareClear: 'Clear comparison', sameDisease: 'Please choose two different diseases.',
@@ -130,7 +146,7 @@
 
       addEyebrow: 'Contribute to the reference',
       addTitle: 'Add a disease entry',
-      addIntro: 'Fill in the fields below to create a new entry. The local server saves it to data.json and stores any photo in the images folder.',
+      addIntro: "Fill in the fields below to create a new entry. The live catalog is saved through Supabase and changes become available to visitors.",
       addServerChecking: 'Checking Supabase…',
       addServerOk: 'Connected to Supabase. Disease changes are shared with all visitors.',
       addServerDown: 'Supabase is unavailable. Editing is disabled.',
@@ -179,7 +195,7 @@
       loginTitle: 'Sign in to manage diseases',
       adminEmail: 'Email',
       loginIntro: 'Only the administrator can add or edit disease entries. The rest of the reference stays open to everyone.',
-      loginUser: 'Username', loginPassword: 'Password',
+      loginUser: "Email address", loginPassword: 'Password',
       loginSubmit: 'Sign in', loginSaving: 'Signing in…',
       loginEmpty: 'Enter your administrator email address and password.',
       loginEmailFormat: 'Enter your full administrator email address, including the @ and domain.',
@@ -220,24 +236,43 @@
       notFoundBack: 'Return home'
     },
     ku: {
-      siteTitle: 'VetAtlas — ڕێنمایی نەخۆشییەکانی سەگ، پشیلە، مانگا و مەڕ',
+      catList: "کتێبخانەی نەخۆشییەکانی پشیلە",
+      dogList: "کتێبخانەی نەخۆشییەکانی سەگ",
+      uiJournalDirectory: "ئینسایکڵۆپیدیای نەخۆشییەکان ببینە",
+      uiJournalTools: "ئامرازەکانی خوێندنی کلینیکی",
+      uiJournalAll: "هەموو بابەتەکان ببینە",
+      uiJournalSpecies: "گەڕان بەپێی جۆری ئاژەڵ",
+      uiJournalPromise: "زانیاریی پزیشکی ئاژەڵان، ڕوون و کرداری و پشتبەستوو بە بەڵگە.",
+      uiJournalIntro: "گۆڤارێکی مەیدانی بۆ تەندروستی ئاژەڵە ماڵییەکان، ئاژەڵانی کێڵگە و باڵندە ماڵییەکان.",
+      uiJournalTitle: "ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان",
+      uiStaticServer: "ئەم ماڵپەڕە بە سێرڤەری وێبی ستاتیکی بکەرەوە، وەک Vercel، Netlify یان GitHub Pages.",
+      uiDiseaseDeleteFailed: "سڕینەوەی نەخۆشییەکە سەرکەوتوو نەبوو.",
+      uiDiseaseDeleted: "نەخۆشییەکە سڕایەوە.",
+      uiAnimalDeleteFailed: "سڕینەوەی ئاژەڵەکە سەرکەوتوو نەبوو.",
+      uiAnimalDeleted: "ئاژەڵەکە سڕایەوە.",
+      uiDeleteAnimalConfirm: "دەتەوێت {name} و هەموو نەخۆشییەکانی بسڕیتەوە؟",
+      uiDeleteDiseaseConfirm: "دەتەوێت {name} بسڕیتەوە؟",
+      uiDeleteDisease: "سڕینەوەی نەخۆشی",
+      uiBreadcrumb: "ڕێڕەوی گەشتکردن",
+      loading: "ڕێنماییەکە بار دەکرێت…",
+      siteTitle: "VetAtlas — ڕێنمایی نەخۆشییە ئاژەڵییەکان",
       navDirectory: 'فەرهەنگی نەخۆشییەکان',
       askAI: 'لە AI بپرسە',
       feedbackInbox: 'ڕاپۆرتەکانی نەخۆشی', feedbackUnavailable: 'بەشی ڕاپۆرت ئێستا بەردەست نییە.',
       navAI: 'یاریدەدەری ژیری دەستکرد', aiSettings: 'ڕێکخستنەکانی ژیری دەستکرد', aiUnavailable: 'یاریدەدەر ئێستا بەردەست نییە.',
       skipLink: 'بازدان بۆ ناوەڕۆک',
       eduStrip: 'تەنها بۆ فێربوون. پرسیار لە ڤێتەرینەرێکی مۆڵەتدار بکە.',
-      brandTagline: 'ڕێنمایی مەیدانی بۆ مانگا و مەڕ',
+      brandTagline: "ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان",
       navHome: 'سەرەتا', navCattle: 'مانگا', navSheep: 'مەڕ', navCompare: 'بەراورد', navChecker: 'پشکنینی نیشانە', navAdd: 'زیادکردنی نەخۆشی',
       language: 'زمان', themeToggle: 'گۆڕینی ڕووکار', themeDark: 'دۆخی تاریک بەکاربهێنە', themeLight: 'دۆخی ڕووناک بەکاربهێنە',
-      menuOpen: 'مێنیو بکەرەوە', menuClose: 'مێنیو ب داخستن',
-      footerAlertTitle: 'هاوڕێی مەیدان، نەک دەستنیشانکردن',
-      footerAlertBody: 'نیشانەکانی نەخۆشی لە یەک دەچن و چارەسەر بەپێی یاسای ناوچە، بەردەستی دەرمان و بارودۆخی ئاژەڵ دەگۆڕێت. پێش چارەسەر، گواستنەوە یان سەربڕین هەمیشە ڤێتەرینەرێکی مۆڵەتدار لەگەڵ بکە. لە نەخۆشییەکی راپۆرتکراودا، دەستبەجێ پەیوەندی بە دەسەڵاتی ڤێتەرینەری بکە.',
+      menuOpen: "لیستەکە بکەرەوە", menuClose: "لیستەکە دابخە",
+      footerAlertTitle: "ڕێنمایی مەیدانییە، نەک دەستنیشانکردن",
+      footerAlertBody: "نیشانەکانی نەخۆشی لە یەک دەچن و چارەسەر بەپێی یاسای ناوچە، بەردەستبوونی دەرمان و بارودۆخی ئاژەڵ دەگۆڕێت. پێش چارەسەر، گواستنەوە یان لەنێوبردنی ئاژەڵ هەمیشە ڕاوێژ بە پزیشکی ئاژەڵانی مۆڵەتپێدراو بکە. لە حاڵەتی پەلەی نەخۆشییەک کە پێویستە ڕابگەیەنرێت، دەستبەجێ پەیوەندی بە دەسەڵاتی پزیشکی ئاژەڵان بکە.",
       footerTagline: 'زانیاری نەخۆشی ڕوون و کرداری بۆ چاودێری باشتر.',
       retry: 'دووبارە هەوڵبدە', backHome: 'گەڕانەوە بۆ سەرەتا',
       heroEyebrow: 'سەرچاوەیەکی ڤێتەرینەری بۆ مەیدان',
       heroTitle: 'ڕێنمایی نەخۆشییە ئاژەڵییەکان',
-      heroLede: 'ڕێنماییەکی ڕوون و کرداری نەخۆشی بۆ خوێندکارانی ڤێتەرینەری، جوتیاران و کارکەرانی مەیدان — بۆ مانگا و مەڕ، لە یەکەمین نیشانەوە تا خۆپارێزی.',
+      heroLede: "ڕێنماییەکی ڕوون و کرداری بۆ خوێندکارانی پزیشکی ئاژەڵان، جوتیاران و کارکەرانی مەیدان؛ لە نیشانە سەرەتاییەکانەوە تا پێشگیری.",
       heroSearchLabel: 'گەڕان لە ڕێنماییەکە',
       heroSearchPlaceholder: 'ناوی نەخۆشی، نیشانە یان ئازارێک بنووسە…',
       heroQuickLabel: 'بەم شێوەیەش تاقیبکەرەوە:',
@@ -249,8 +284,8 @@
       sheepDesc: 'لە نەخۆشی پێ و هێرشی مێشەوە تا تۆکسیمی دووگیانی، PPR و نەخۆشییەکانی دیکەی مەترسیدار بۆ ڕەو.',
       conditionsCount: '{count} حاڵەت', exploreCattle: 'نەخۆشییەکانی مانگا ببینە', exploreSheep: 'نەخۆشییەکانی مەڕ ببینە',
       featuresEyebrow: 'ئامرازی کرداری', featuresTitle: 'زیاتر لە لیست', featuresLead: 'بە نیشانە بگەڕێ، دوو نەخۆشی بەراورد بکە، یان لە نیشانەکانی بەرچاوت دەست پێبکە.',
-      compareFeatureTitle: 'بەراوردکردنی نەخۆشی', compareFeatureDesc: 'دوو نەخۆشی مانگا یان مەڕ بەراورد بکە و جیاوازی نیشانە، هۆکار و کۆنترۆڵ ببینە.',
-      checkerFeatureTitle: 'پشکنینی نیشانە', checkerFeatureDesc: 'ئەو نیشانانەی دەیبینیت هەڵبژێرە بۆ دۆزینەوەی نەخۆشییە گەرمەکان. تەنها بۆ فێربوونە — هەرگیز دەستنیشانکردن نییە.',
+      compareFeatureTitle: 'بەراوردکردنی نەخۆشی', compareFeatureDesc: "نیشانە، هۆکار و چاودێری دوو نەخۆشی بەراورد بکە، تەنانەت لە دوو جۆری جیاوازی ئاژەڵدا.",
+      checkerFeatureTitle: 'پشکنینی نیشانە', checkerFeatureDesc: "ئەو نیشانانەی دەیبینیت هەڵبژێرە بۆ دۆزینەوەی نەخۆشییە ئەگەرییەکان. تەنها بۆ فێربوونە، نەک دەستنیشانکردنی نەخۆشی.",
       guideFeatureDesc: 'لیستی نەخۆشییەکان بە ڕیزی پیتەکان و بەپێی جۆری ئاژەڵ ببینە.',
       ctaEyebrow: 'لەوەوە دەست پێبکە کە دەیبینیت', ctaTitle: 'نازانیت لە کوێوە دەست پێبکەیت؟',
       ctaBody: 'پشکنینی نیشانە بەکاربهێنە بۆ گەڕان بەدوای حاڵەتەکان، پاشان تۆمارێکی تەواو بکەرەوە و لەگەڵ ڤێتەرینەر دڵنیابەرەوە.',
@@ -270,26 +305,26 @@
       noDiseasesTitle: 'هیچ حاڵەتێک لەگەڵ ئەم فلتەرانە ناگونجێت',
       noDiseasesBody: 'گەڕانێکی فراوانتر تاقیبکەرەوە، فلتەرێک لابەرە، یان ڕێنووسی نەخۆشی یان نیشانەکە بپشکنە.',
       resetFilters: 'ڕێکخستنەوەی فلتەرەکان', compareShort: 'بەراورد', comparedShort: 'لە بەراورددا',
-      viewDetails: 'تۆمارەکە ببینە', zoonoticShort: 'بۆ مرۆڤ', reportableShort: 'ڕاپۆرتکراو',
+      viewDetails: 'تۆمارەکە ببینە', zoonoticShort: "دەگوازرێتەوە بۆ مرۆڤ", reportableShort: "ڕاگەیاندنی پێویست",
       animalCattle: 'مانگا', animalSheep: 'مەڕ', removeFilter: 'لابردنی فلتەری {name}',
       backToCattle: 'هەموو نەخۆشییەکانی مانگا', backToSheep: 'هەموو نەخۆشییەکانی مەڕ',
       quickFacts: 'بە کورتی', causativeAgent: 'هۆکاری نەخۆشی', affectedAnimals: 'ئاژەڵ و تەمەنی تووشبوو',
       bodySystems: 'سیستەمەکانی لەش', diseaseType: 'جۆری نەخۆشی', severityLabel: 'توندی',
-      zoonoticRisk: 'مەترسی بۆ مرۆڤ', meatSafety: 'سەلامەتی گۆشت بۆ خواردن دوای پشکنین', meatSafetyShort: 'سەلامەتی گۆشت', meatInspection: 'بە پشکنین بەستراوە', reportingStatus: 'ڕاپۆرتکردن', yes: 'بەڵێ', no: 'نەخێر',
-      reportable: 'ڕاپۆرتکراو', notUsuallyReportable: 'زۆرجار ڕاپۆرت ناکرێت',
-      symptomsHeading: 'نیشانەکان', diagnosisHeading: 'دەستنیشانکردن', treatmentHeading: 'چارەسەر',
+      zoonoticRisk: "مەترسیی گواستنەوە بۆ مرۆڤ", meatSafety: 'سەلامەتی گۆشت بۆ خواردن دوای پشکنین', meatSafetyShort: 'سەلامەتی گۆشت', meatInspection: 'بە پشکنین بەستراوە', reportingStatus: "دۆخی ڕاگەیاندن", yes: 'بەڵێ', no: 'نەخێر',
+      reportable: "پێویستە ڕابگەیەنرێت", notUsuallyReportable: "بە گشتی ڕاگەیاندنی پێویست نییە",
+      symptomsHeading: "نیشانە کلینیکییەکان", diagnosisHeading: "دەستنیشانکردنی نەخۆشی", treatmentHeading: 'چارەسەر',
       preventionHeading: 'خۆپارێزی و پێدانی ڤاکسین', aliasesLabel: 'بە ناوەکانی دیکەش ناسراوە',
       postMortemHeading: 'پشکنینی دوای مردن',
       postMortemNote: 'دۆزینەوەکانی پشکنینی دوای مردن پشتگیری دەستنیشانکردن دەکەن بەڵام جێگەی تاقیکردنەوەی تاقیگە ناگرنەوە. کەرەستەی پاراستن بەکاربهێنە و یاساکانی ناوچە پەیڕەو بکە؛ هەرگیز تەرمێکی گومانلەسەر بە ئەنتراکس مەکەرەوە.',
       addToCompare: 'زیادکردن بۆ بەراورد', inComparison: 'لە بەراورددا',
-      reportAlert: 'نەخۆشییەکی ڕاپۆرتکراوە. ئاژەڵ یان نموونە مەگوازەوە. دەستبەجێ پەیوەندی بە دەسەڵاتی ڤێتەرینەری بکە.',
+      reportAlert: "ئەم نەخۆشییە پێویستە ڕابگەیەنرێت. ئاژەڵ یان نموونە مەگوازەوە. دەستبەجێ پەیوەندی بە دەسەڵاتی پزیشکی ئاژەڵان بکە.",
       fieldSafetyTitle: 'سەلامەتی مەیدان', fieldSafetyBody: 'دەستکێشی پاک بپۆشە و دوای دەستلەکارکێشانەوە لە ئاژەڵی نەخۆش، شلەکانی منداڵبوون یان تەرم دەست بشۆ. منداڵان و ژنانی دووگیان و کەسانی نەخۆش لە مادەی مەترسیدار دوور بهێڵەرەوە.',
-      languageContentNote: 'وەسفە کلینیکییەکان بە ئینگلیزی نیشان دراون. ناوی نەخۆشی و نیشانەکانی ڕووکار بە سێ زمان بەردەستن.',
-      updatedNote: 'نوێکردنەوەی سەرچاوە: ٣٠ی تشرینی یەکەمی ٢٠٢٦', animalLabel: 'ئاژەڵ',
+      languageContentNote: 'بەشە کلینیکییە بێ وەرگێڕانی نوێ بە دەقی ڕەسەنی ئینگلیزی دیاری کراون. ناوی سەرچاوە و ناوە زانستییەکان لەوانەیە بە زمانی خۆیان بمێننەوە.',
+      updatedNote: "بۆ بەرواری بڵاوکردنەوە سەرچاوە ئاماژەپێکراوەکان ببینە.", animalLabel: 'ئاژەڵ',
       compareTitle: 'بەراوردکردنی دوو نەخۆشی', compareIntro: 'دوو حاڵەت هەڵبژێرە بۆ بینینی هۆکار، نیشانە، دۆزینەوەی دوای مردن، سەلامەتی گۆشت، چارەسەر و خۆپارێزی بە شێوەیەکی بەراورد.',
       firstDisease: 'نەخۆشی یەکەم', secondDisease: 'نەخۆشی دووەم', chooseDisease: 'نەخۆشییەک هەڵبژێرە…',
       swapSides: 'جێگۆڕینی لایەکان', comparePromptTitle: 'دوو نەخۆشی هەڵبژێرە بۆ دەستپێکردن',
-      comparePromptBody: 'دوو لیستی سەرەوە بەکاربهێنە. دەتوانیت نەخۆشییەکانی مانگا و مەڕیش بەراورد بکەیت.',
+      comparePromptBody: "دوو نەخۆشی هەڵبژێرە بۆ بەراوردکردن. دەتوانیت نەخۆشیی دوو جۆری جیاوازی ئاژەڵیش بەراورد بکەیت.",
       compareDisclaimer: 'ئەم بەراوردە تەنها بۆ فێربوونە. جێگەی پشکنینی کلینیکی، ڕێنمایی ڤێتەرینەری ناوچە یان یاساکانی ڕاپۆرتکردن ناگرێتەوە.',
       sharedSigns: 'نیشانەکانی هاوبەش', noSharedSigns: 'هیچ نیشانەیەکی هاوبەش نییە.',
       compareClear: 'سڕینەوەی بەراورد', sameDisease: 'تکایە دوو نەخۆشی جیاواز هەڵبژێرە.',
@@ -310,7 +345,7 @@
 
       addEyebrow: 'بەشداریکردن لە ڕێنماییەکە',
       addTitle: 'زیادکردنی تۆمارێکی نەخۆشی',
-      addIntro: 'خانەکانی خوارەوە پڕبکەرەوە بۆ دروستکردنی تۆمارێکی نوێ. سێرڤەری ناوخۆیی تۆمارەکە لە data.json پاشەکەوت دەکات و وێنەکە لە فۆڵدەری images دادەنێت.',
+      addIntro: "خانەکانی خوارەوە پڕ بکەرەوە بۆ دروستکردنی تۆمارێکی نوێ. تۆمارەکە لە ڕێگەی Supabase پاشەکەوت دەکرێت و گۆڕانکارییەکان بۆ سەردانکەران بەردەست دەبن.",
       addServerChecking: 'پشکنینی Supabase…',
       addServerOk: 'پەیوەندی بە Supabase هەیە. گۆڕانکارییەکان بۆ هەمووان دەردەکەون.',
       addServerDown: 'Supabase بەردەست نییە. دەستکاری ناچالاکە.',
@@ -330,8 +365,8 @@
       addSymptomTags: 'تاگەکانی پشکنینی نیشانە', addSymptomTagsHint: 'ئەو نیشانانە هەڵبژێرە کە پشکنینی نیشانە بەکاریدەهێنێت.',
       addTagFilter: 'فلتەری نیشانەکان…', addTagsSelected: '{count} هەڵبژێردراو',
       addDiagnosis: 'دەستنیشانکردن', addPostMortem: 'پشکنینی دوای مردن', addTreatment: 'چارەسەر', addPrevention: 'خۆپارێزی و ڤاکسین',
-      addZoonotic: 'مەترسی بۆ مرۆڤ', addZoonoticNote: 'تێبینی مەترسی بۆ مرۆڤ',
-      addNotifiable: 'ڕاپۆرتکردن', addNotifiableNote: 'تێبینی ڕاپۆرتکردن',
+      addZoonotic: "مەترسیی گواستنەوە بۆ مرۆڤ", addZoonoticNote: "تێبینی مەترسیی گواستنەوە بۆ مرۆڤ",
+      addNotifiable: "پێویستە ڕابگەیەنرێت", addNotifiableNote: 'تێبینی ڕاپۆرتکردن',
       addMeatSafe: 'سەلامەتی گۆشت دوای پشکنین', addMeatNote: 'تێبینی سەلامەتی گۆشت',
       addImage: 'وێنە', addImageHint: 'JPG، PNG، WebP یان GIF، تا ٥ مێگابایت. ئارەزوومەندانە.',
       addImageChoose: 'وێنەیەک هەڵبژێرە', addImageRemove: 'وێنە لابەرە',
@@ -359,7 +394,7 @@
       loginTitle: 'بچۆ ژوورەوە بۆ بەڕێوەبردنی نەخۆشیەکان',
       adminEmail: 'ئیمەیڵ',
       loginIntro: 'تەنها بەڕێوەبەر دەتوانێت تۆماری نەخۆشی زیاد بکات یان دەستکاری بکات. باقی ڕێنماییەکە بۆ هەمووان کراوەیە.',
-      loginUser: 'ناوی بەکارهێنەر', loginPassword: 'وشەی نهێنی',
+      loginUser: "ناونیشانی ئیمەیڵ", loginPassword: "وشەی نهێنی",
       loginSubmit: 'چوونەژوورەوە', loginSaving: 'دەچێتە ژوورەوە…',
       loginEmpty: 'ئیمەیڵ و وشەی نهێنیی بەڕێوەبەر بنووسە.',
       loginEmailFormat: 'ناونیشانی تەواوی ئیمەیڵی بەڕێوەبەر بنووسە، لەگەڵ @ و دۆمەینەکە.',
@@ -397,18 +432,37 @@
       errorChoose: 'data.json لە خوارەوە هەڵبژێرە بۆ کردنەوەی ڕێنماییەکە بە ڕاستەوخۆ:',
       chooseDataFile: 'data.json هەڵبژێرە',
       notFoundTitle: 'ئەم لاپەڕە لە ڕێنماییەکەدا نییە',
-      notFoundBody: 'لەوانەیە بەستەرەکە کۆن یان هەڵە بێت. بگەڕێوە بۆ سەرەتا یان بەشەکانی مانگا و مەڕ ببینە.',
+      notFoundBody: "لەوانەیە بەستەرەکە کۆن یان هەڵە بێت. بگەڕێوە بۆ سەرەتا یان کتێبخانەی نەخۆشییەکان ببینە.",
       notFoundBack: 'گەڕانەوە بۆ سەرەتا'
     },
     ar: {
-      siteTitle: 'VetAtlas — دليل أمراض الكلاب والقطط والأبقار والأغنام',
+      catList: "مكتبة أمراض القطط",
+      dogList: "مكتبة أمراض الكلاب",
+      uiJournalDirectory: "استكشف موسوعة الأمراض",
+      uiJournalTools: "أدوات الدراسة السريرية",
+      uiJournalAll: "عرض جميع المقالات",
+      uiJournalSpecies: "تصفّح حسب نوع الحيوان",
+      uiJournalPromise: "معرفة بيطرية واضحة وعملية مبنية على الأدلة.",
+      uiJournalIntro: "مجلة ميدانية لصحة الحيوانات الأليفة وحيوانات المزرعة والدواجن.",
+      uiJournalTitle: "موسوعة الأمراض البيطرية",
+      uiStaticServer: "افتح هذا الموقع عبر خادم ويب ثابت، مثل Vercel أو Netlify أو GitHub Pages.",
+      uiDiseaseDeleteFailed: "تعذّر حذف المرض.",
+      uiDiseaseDeleted: "تم حذف المرض.",
+      uiAnimalDeleteFailed: "تعذّر حذف الحيوان.",
+      uiAnimalDeleted: "تم حذف الحيوان.",
+      uiDeleteAnimalConfirm: "هل تريد حذف {name} وجميع أمراضه؟",
+      uiDeleteDiseaseConfirm: "هل تريد حذف {name}؟",
+      uiDeleteDisease: "حذف المرض",
+      uiBreadcrumb: "مسار التنقل",
+      loading: "جارٍ تحميل الدليل…",
+      siteTitle: "VetAtlas — دليل الأمراض البيطرية",
       navDirectory: 'دليل الأمراض',
       askAI: 'اسأل الذكاء الاصطناعي',
       feedbackInbox: 'بلاغات الأمراض', feedbackUnavailable: 'البلاغات غير متاحة مؤقتًا.',
       navAI: 'مساعد الذكاء الاصطناعي', aiSettings: 'إعدادات الذكاء الاصطناعي', aiUnavailable: 'المساعد غير متاح حاليًا.',
       skipLink: 'تخطَّ إلى المحتوى',
       eduStrip: 'للتعليم فقط. استشر طبيباً بيطرياً مرخّصاً.',
-      brandTagline: 'دليل ميداني للأبقار والأغنام',
+      brandTagline: "موسوعة الأمراض البيطرية",
       navHome: 'الرئيسية', navCattle: 'الأبقار', navSheep: 'الأغنام', navCompare: 'مقارنة', navChecker: 'فاحص الأعراض', navAdd: 'إضافة مرض',
       language: 'اللغة', themeToggle: 'تبديل المظهر', themeDark: 'استخدام الوضع الداكن', themeLight: 'استخدام الوضع الفاتح',
       menuOpen: 'فتح القائمة', menuClose: 'إغلاق القائمة',
@@ -418,7 +472,7 @@
       retry: 'إعادة المحاولة', backHome: 'العودة إلى الرئيسية',
       heroEyebrow: 'مرجع بيطري جاهز للميدان',
       heroTitle: 'دليل الأمراض البيطرية',
-      heroLede: 'دليل واضح وعملي لأمراض الأبقار والأغنام لطلاب الطب البيطري والمزارعين والعاملين في الميدان — من أول علامة إلى الوقاية.',
+      heroLede: "دليل واضح وعملي لطلاب الطب البيطري والمزارعين والعاملين في الميدان، من العلامات الأولى إلى الوقاية.",
       heroSearchLabel: 'ابحث في الدليل',
       heroSearchPlaceholder: 'ابحث عن مرض أو علامة أو عرض…',
       heroQuickLabel: 'جرّب البحث:',
@@ -430,7 +484,7 @@
       sheepDesc: 'من تعفن القدم وإصابة الذباب إلى تسمم الحمل وطاعون المجترات الصغيرة وأمراض القطيع الخطيرة.',
       conditionsCount: '{count} حالة', exploreCattle: 'استكشف أمراض الأبقار', exploreSheep: 'استكشف أمراض الأغنام',
       featuresEyebrow: 'أدوات عملية', featuresTitle: 'أكثر من مجرد قائمة', featuresLead: 'ابحث حسب العلامة، وقارن مرضين جنباً إلى جنب، أو ابدأ من العلامات التي تراها.',
-      compareFeatureTitle: 'مقارنة الأمراض', compareFeatureDesc: 'قارن مرضين للأبقار أو الأغنام واعرف الفروق في العلامات والسبب والسيطرة.',
+      compareFeatureTitle: 'مقارنة الأمراض', compareFeatureDesc: "قارن علامات مرضين وأسبابهما والرعاية اللازمة لهما، حتى بين أنواع مختلفة من الحيوانات.",
       checkerFeatureTitle: 'فاحص الأعراض', checkerFeatureDesc: 'حدد العلامات التي تراها لاستكشاف أمراض محتملة. للتعليم فقط — وليس تشخيصاً.',
       guideFeatureDesc: 'تصفّح قائمة الأمراض مرتبة أبجديًا ومقسّمة حسب الحيوان.',
       ctaEyebrow: 'ابدأ مما تراه', ctaTitle: 'لست متأكداً من أين تبدأ؟',
@@ -451,26 +505,26 @@
       noDiseasesTitle: 'لا توجد حالات مطابقة',
       noDiseasesBody: 'جرّب بحثاً أوسع أو احذف عامل تصفية أو تحقق من تهجئة المرض أو العلامة.',
       resetFilters: 'إعادة ضبط التصفية', compareShort: 'مقارنة', comparedShort: 'في المقارنة',
-      viewDetails: 'عرض المدخل كاملاً', zoonoticShort: 'ممرض للإنسان', reportableShort: 'واجب الإبلاغ',
+      viewDetails: 'عرض المدخل كاملاً', zoonoticShort: "قابل للانتقال إلى الإنسان", reportableShort: 'واجب الإبلاغ',
       animalCattle: 'الأبقار', animalSheep: 'الأغنام', removeFilter: 'إزالة عامل التصفية {name}',
       backToCattle: 'كل أمراض الأبقار', backToSheep: 'كل أمراض الأغنام',
       quickFacts: 'نظرة سريعة', causativeAgent: 'العامل المسبب', affectedAnimals: 'الحيوانات والفئة العمرية المصابة',
       bodySystems: 'أجهزة الجسم', diseaseType: 'نوع المرض', severityLabel: 'الخطورة',
-      zoonoticRisk: 'خطر حيواني المنشأ', meatSafety: 'سلامة اللحم للأكل بعد الفحص', meatSafetyShort: 'سلامة اللحم', meatInspection: 'يتوقف على نتيجة الفحص', reportingStatus: 'الإبلاغ / الإشعار', yes: 'نعم', no: 'لا',
+      zoonoticRisk: "خطر الانتقال إلى الإنسان", meatSafety: 'سلامة اللحم للأكل بعد الفحص', meatSafetyShort: 'سلامة اللحم', meatInspection: 'يتوقف على نتيجة الفحص', reportingStatus: 'الإبلاغ / الإشعار', yes: 'نعم', no: 'لا',
       reportable: 'واجب الإبلاغ', notUsuallyReportable: 'لا يُبلَّغ عنه عادةً',
-      symptomsHeading: 'الأعراض التي يجب ملاحظتها', diagnosisHeading: 'التشخيص', treatmentHeading: 'العلاج',
+      symptomsHeading: "العلامات السريرية والأعراض", diagnosisHeading: 'التشخيص', treatmentHeading: 'العلاج',
       preventionHeading: 'الوقاية والتطعيم', aliasesLabel: 'يُعرف أيضاً بـ',
       postMortemHeading: 'فحص ما بعد الوفاة',
       postMortemNote: 'تدعم نتائج فحص ما بعد الوفاة التشخيص لكنها لا تغني عن الفحوص المخبرية. استخدم معدات الحماية واتبع القواعد المحلية؛ لا تفتح جثة يُشتبه في إصابتها بالجمرة الخبيثة.',
       addToCompare: 'أضف إلى المقارنة', inComparison: 'في المقارنة',
       reportAlert: 'مرض واجب الإبلاغ. لا تنقل الحيوانات أو العينات. اتصل بالجهة البيطرية المختصة فوراً.',
       fieldSafetyTitle: 'سلامة الميدان', fieldSafetyBody: 'ارتدِ قفازات نظيفة واغسل يديك بعد التعامل مع الحيوانات المريضة أو سوائل الولادة أو الجثث. أبعِد الأطفال والحوامل ومضعفي المناعة عن المواد عالية الخطورة.',
-      languageContentNote: 'الوصف السريري معروض بالإنجليزية. واجهة الموقع وأسماء الأمراض متاحة باللغات الثلاث.',
-      updatedNote: 'آخر تحديث للمرجع: 30 أكتوبر 2026', animalLabel: 'الحيوان',
+      languageContentNote: 'تُميّز الأقسام السريرية التي لا تتوفر لها ترجمة حديثة بأنها النص الإنجليزي الأصلي. وقد تبقى أسماء المصادر والمصطلحات العلمية بلغتها الأصلية.',
+      updatedNote: "راجع المراجع المذكورة للاطلاع على تواريخ النشر.", animalLabel: 'الحيوان',
       compareTitle: 'قارن بين مرضين', compareIntro: 'اختر حالتين لعرض الأسباب والعلامات ونتائج فحص ما بعد الوفاة وسلامة اللحم والعلاج والوقاية جنباً إلى جنب.',
       firstDisease: 'المرض الأول', secondDisease: 'المرض الثاني', chooseDisease: 'اختر مرضاً…',
       swapSides: 'تبديل الجانبين', comparePromptTitle: 'اختر مرضين للبدء',
-      comparePromptBody: 'استخدم القائمتين أعلاه. يمكنك مقارنة أمراض الأبقار والأغنام، حتى بين الأنواع.',
+      comparePromptBody: "اختر مرضين للمقارنة. ويمكنك اختيار مرضين من نوعين مختلفين من الحيوانات.",
       compareDisclaimer: 'هذه المقارنة للتعليم فقط. لا تغني عن الفحص السريري أو المشورة البيطرية المحلية أو قواعد الإبلاغ الرسمية.',
       sharedSigns: 'علامات مشتركة بين المرضين', noSharedSigns: 'لا توجد علامات مشتركة في هذا المرجع.',
       compareClear: 'مسح المقارنة', sameDisease: 'يرجى اختيار مرضين مختلفين.',
@@ -491,7 +545,7 @@
 
       addEyebrow: 'ساهم في المرجع',
       addTitle: 'إضافة مدخل مرض جديد',
-      addIntro: 'املأ الحقول أدناه لإنشاء مدخل جديد. يحفظه الخادم المحلي في data.json ويضع الصورة في مجلد images.',
+      addIntro: "املأ الحقول التالية لإنشاء سجل جديد. يُحفظ السجل في قاعدة البيانات عبر Supabase وتصبح التغييرات متاحة للزوار.",
       addServerChecking: 'جارٍ التحقق من Supabase…',
       addServerOk: 'تم الاتصال بـ Supabase. تظهر التغييرات لجميع الزوار.',
       addServerDown: 'Supabase غير متاح. التعديل معطّل.',
@@ -511,7 +565,7 @@
       addSymptomTags: 'وسوم فاحص الأعراض', addSymptomTagsHint: 'اختر العلامات التي يستخدمها فاحص الأعراض.',
       addTagFilter: 'تصفية العلامات…', addTagsSelected: '{count} محدد',
       addDiagnosis: 'التشخيص', addPostMortem: 'فحص ما بعد الوفاة', addTreatment: 'العلاج', addPrevention: 'الوقاية والتحصين',
-      addZoonotic: 'خطر حيواني المنشأ', addZoonoticNote: 'ملاحظة الخطر الحيواني المنشأ',
+      addZoonotic: "خطر الانتقال إلى الإنسان", addZoonoticNote: "ملاحظة حول خطر الانتقال إلى الإنسان",
       addNotifiable: 'واجب الإبلاغ', addNotifiableNote: 'ملاحظة الإبلاغ',
       addMeatSafe: 'سلامة اللحم بعد الفحص', addMeatNote: 'ملاحظة سلامة اللحم',
       addImage: 'صورة', addImageHint: 'JPG أو PNG أو WebP أو GIF، حتى 5 ميغابايت. اختياري.',
@@ -540,7 +594,7 @@
       loginTitle: 'سجّل الدخول لإدارة الأمراض',
       adminEmail: 'البريد الإلكتروني',
       loginIntro: 'يمكن للمسؤول فقط إضافة مداخل الأمراض أو تعديلها. يبقى بقية المرجع متاحاً للجميع.',
-      loginUser: 'اسم المستخدم', loginPassword: 'كلمة المرور',
+      loginUser: "البريد الإلكتروني", loginPassword: 'كلمة المرور',
       loginSubmit: 'تسجيل الدخول', loginSaving: 'جارٍ تسجيل الدخول…',
       loginEmpty: 'أدخل عنوان البريد الإلكتروني للمسؤول وكلمة المرور.',
       loginEmailFormat: 'أدخل عنوان البريد الإلكتروني الكامل للمسؤول، بما في ذلك علامة @ والنطاق.',
@@ -578,7 +632,7 @@
       errorChoose: 'اختر data.json أدناه لتحميل الدليل مباشرة:',
       chooseDataFile: 'اختر data.json',
       notFoundTitle: 'هذه الصفحة غير موجودة في الدليل',
-      notFoundBody: 'قد يكون الرابط قديماً أو غير صحيح. عد إلى الرئيسية أو تصفح أقسام الأبقار والأغنام.',
+      notFoundBody: "قد يكون الرابط قديماً أو غير صحيح. عد إلى الصفحة الرئيسية أو تصفّح مكتبة الأمراض.",
       notFoundBack: 'العودة إلى الرئيسية'
     }
   };
@@ -632,7 +686,7 @@
     },
     ku: {
       navDog: 'سەگ', navCat: 'پشیلە', navPoultry: 'باڵندەی ماڵی', poultryListTitle: 'نەخۆشییەکانی باڵندەی ماڵی', poultryListIntro: 'کتێبخانەی نەخۆشییەکانی مریشک و باڵندە ماڵییەکانی دیکە ببینە.', noPublishedTitle: 'هێشتا هیچ نەخۆشییەک بڵاو نەکراوەتەوە', noPublishedBody: 'بابەتە پشتڕاستکراوەکان لێرە دەردەکەون بە فراوانبوونی کتێبخانەکە.', brandTagline: 'ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان',
-      mobileBrowse: 'نەخۆشیەکان', mobileChecker: 'پشکنین', mobileCompare: 'بەراورد', mobileAI: 'AI', mobileNavigation: 'گەشتکردنی مۆبایل',
+      mobileBrowse: 'نەخۆشیەکان', mobileChecker: 'پشکنین', mobileCompare: 'بەراورد', mobileAI: 'ژیری دەستکرد', mobileNavigation: 'گەشتکردنی مۆبایل',
       detailOverview: 'پوختە', detailReport: 'ڕەخنە بنێرە', detailReadMore: 'ڕێنمایی کلینیکیی تەواو بخوێنەوە',
       studyTitle: 'بەڵگەی نەخۆشی بۆ خوێندن', studyPrint: 'چاپی نەخۆشی / PDF', studyDescription: 'هەموو زانیارییە بڵاوکراوەکانی نەخۆشی بۆ خوێندن چاپ بکە؛ نیشانە کلینیکییەکان، دەستنیشانکردن، دەستنیشانە جیاکەرەوەکان ئەگەر تۆمار کرابن، چارەسەر، پێشگیری، سەلامەتی و سەرچاوەکان. جیا لە فۆڕمی کەیسە.', studyPrintHint: 'لە وێبگەڕەکەت چاپکەر هەڵبژێرە یان وەک PDF پاشەکەوتی بکە. بەشە داخراوە کلینیکییەکانیش چاپ دەکرێن.', studyPrintError: 'چاپکردن لەم وێبگەڕەدا بەردەست نییە.', studyDifferentialMissing: 'لیستی جیاوازیی دەستنیشانکردن بە جیا تۆمار نەکراوە؛ زانیاریی بەردەست لە بەشی دەستنیشانکردن ببینە.',
       caseSheet: 'Case Sheet / فۆڕمی کەیس', caseSheetUnavailable: 'فۆڕمی کەیس بار نەبوو. پەڕەکە نوێ بکەوە.',
@@ -648,7 +702,7 @@
     },
     ar: {
       navDog: 'الكلاب', navCat: 'القطط', navPoultry: 'الدواجن', poultryListTitle: 'أمراض الدواجن', poultryListIntro: 'تصفح مكتبة أمراض الدجاج والطيور المنزلية الأخرى.', noPublishedTitle: 'لا توجد مقالات أمراض منشورة بعد', noPublishedBody: 'ستظهر المقالات الموثقة هنا مع توسع المكتبة.', brandTagline: 'موسوعة الأمراض البيطرية',
-      mobileBrowse: 'الأمراض', mobileChecker: 'الأعراض', mobileCompare: 'مقارنة', mobileAI: 'AI', mobileNavigation: 'التنقل على الهاتف',
+      mobileBrowse: 'الأمراض', mobileChecker: 'الأعراض', mobileCompare: 'مقارنة', mobileAI: 'الذكاء الاصطناعي', mobileNavigation: 'التنقل على الهاتف',
       detailOverview: 'نظرة عامة', detailReport: 'الإبلاغ عن مشكلة', detailReadMore: 'اقرأ الإرشادات السريرية الكاملة',
       studyTitle: 'دليل المرض للدراسة', studyPrint: 'طباعة المرض / PDF', studyDescription: 'اطبع جميع معلومات المرض المنشورة للدراسة، بما فيها العلامات السريرية والتشخيص والتشخيصات التفريقية المسجلة والعلاج والوقاية والسلامة والمراجع. منفصل عن استمارة الحالة السريرية.', studyPrintHint: 'اختر طابعة أو احفظ بصيغة PDF في متصفحك. تُدرج الأقسام السريرية المطوية تلقائيًا.', studyPrintError: 'الطباعة غير متاحة في هذا المتصفح.', studyDifferentialMissing: 'لم تُسجَّل قائمة تفريقية منفصلة. راجع قسم التشخيص للإرشادات المتوفرة.',
       caseSheet: 'استمارة الحالة', caseSheetUnavailable: 'تعذر تحميل الاستمارة. أعد تحميل الصفحة.',
@@ -981,12 +1035,72 @@
     if (typeof value === 'string') return value;
     return tr(value) || value?.en || '';
   }
+  // Clinical overlays are presentation-only. Source validation runs lazily and
+  // patches text nodes in place: no route rebuild, no photo or form reset.
+  const clinicalFallbackText = {
+    ku:'دەقی ڕەسەنی ئینگلیزی (وەرگێڕان هێشتا بەردەست نییە یان سەرچاوە گۆڕاوە)',
+    ar:'النص الإنجليزي الأصلي (الترجمة غير متاحة بعد أو تغير المصدر)'
+  };
+  let clinicalLocaleModule;
+  function clinicalNative(d, field) {
+    const value = d?.[field];
+    return value && !Array.isArray(value) && typeof value === 'object' &&
+      typeof value[state.lang] === 'string' && Boolean(value[state.lang].trim());
+  }
+  function clinicalAttrs(d, field) {
+    const native = field.endsWith('Footer') && clinicalNative(d, field);
+    const lang = native ? state.lang : 'en';
+    return ` data-clinical-field="${esc(field)}" data-clinical-key="${esc(compareKey(d))}"${native ? ' data-clinical-native="true"' : ''} lang="${lang}" dir="${langDir(lang)}"`;
+  }
+  function applyClinicalLocale(root) {
+    const lang=state.lang;
+    if (lang === 'en' || !root) return;
+    const groups=new Map();
+    for (const element of root.querySelectorAll('[data-clinical-field][data-clinical-key]:not([data-clinical-native])')) {
+      const field=element.dataset.clinicalField, key=element.dataset.clinicalKey;
+      const disease=byKey(key);
+      if (!disease || !element.textContent.trim() || element.dataset.clinicalPending) continue;
+      element.dataset.clinicalPending='true';
+      const note=document.createElement('small');
+      note.className='clinical-translation-note';
+      note.lang=lang;note.dir=langDir(lang);note.textContent=clinicalFallbackText[lang];
+      if (element.tagName === 'UL') element.before(note); else element.append(note);
+      if (!groups.has(key)) groups.set(key,{disease,elements:[]});
+      groups.get(key).elements.push({field,element,note});
+    }
+    if (!groups.size) return;
+    clinicalLocaleModule ||= import('./clinical-localization.js?v=20261225-clinical-locales').catch(error => { clinicalLocaleModule=undefined; throw error; });
+    void clinicalLocaleModule.then(module => Promise.all([...groups.values()].map(async ({disease,elements}) => {
+      const translated=await module.loadClinicalLocale(disease,lang);
+      // Navigation, language changes and metadata refresh replace old data/nodes.
+      if (lang!==state.lang || byKey(compareKey(disease))!==disease) return;
+      for (const {field,element,note} of elements) {
+        if (!element.isConnected || !Object.hasOwn(translated,field)) continue;
+        const value=translated[field];
+        if (Array.isArray(value)) {
+          const rows=[...element.children].filter(node=>node.tagName==='LI');
+          if (element.tagName!=='UL' || rows.length!==value.length) continue;
+          // Differential targets use original recorded names, not translated labels.
+          rows.forEach((row,index)=>(row.querySelector('[data-clinical-label]') || row).textContent=value[index]);
+        } else {
+          if (typeof value!=='string' || element.tagName==='UL') continue;
+          element.textContent=value;
+        }
+        element.lang=lang;element.dir=langDir(lang);note.remove();
+        element.dataset.clinicalTranslated='true';
+      }
+    }))).catch(()=>{/* The visible English-source label remains truthful. */});
+  }
+
   function altName(d) {
     if (!d?.name || typeof d.name !== 'object') return '';
     const current = tr(d.name);
     const candidates = ['en', 'ku', 'ar'].filter(lang => lang !== state.lang && typeof d.name[lang] === 'string');
-    const alternate = candidates.map(lang => repairText(d.name[lang])).find(value => value && value !== current);
-    return alternate || '';
+    const lang = candidates.find(lang => {
+      const value = repairText(d.name[lang]);
+      return value && value !== current;
+    });
+    return lang ? { lang, value: repairText(d.name[lang]) } : null;
   }
 
   function systemChip(id) {
@@ -1117,6 +1231,9 @@
       const key = el.getAttribute('data-i18n');
       const value = t(key);
       if (value) el.textContent = value;
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
     });
     const langSelect = document.getElementById('language-select');
     if (langSelect) {
@@ -1683,14 +1800,14 @@
         <p class="eyebrow">VetAtlas</p>
         <h1>${esc(t('errorTitle'))}</h1>
         <p>${esc(t('errorBody'))}</p>
-        ${isFile ? `<p>Open this site through a static web server, such as Vercel, Netlify, or GitHub Pages.</p><pre><code>python -m http.server 8000
+        ${isFile ? `<p>${esc(t('uiStaticServer'))}</p><pre><code>python -m http.server 8000
 # or, if Python is installed:
 python -m http.server 8000</code></pre>` : `<p class="muted">${esc(error?.message || '')}</p>`}
         <button class="btn btn--secondary" id="choose-data-file" type="button">${icon('book')} ${esc(t('chooseDataFile'))}</button>
         <input id="data-file-input" type="file" accept=".json,application/json" hidden>
         <p class="muted" style="margin-top:.8rem;font-size:.8rem">${esc(t('errorChoose'))}</p>
         <button class="btn btn--primary" type="button" id="retry-data">${icon('pulse')} ${esc(t('retry'))}</button>
-        <div class="info-callout info-callout--warning" style="margin-top:1.2rem">${icon('alert')} <span lang="en" dir="ltr">For education only. Consult a licensed veterinarian.</span></div>
+        <div class="info-callout info-callout--warning" style="margin-top:1.2rem">${icon('alert')} <span>${esc(t('eduStrip'))}</span></div>
       </div>`;
     const retry = document.getElementById('retry-data');
     if (retry) retry.addEventListener('click', () => {
@@ -2186,7 +2303,9 @@ function renderHome(main, { preserveSearch = false } = {}) {
     ku: { title:'ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان', intro:'گۆڤارێکی زانستی بۆ تەندروستی ئاژەڵە ماڵییەکان، کێڵگە و باڵندەکان.', promise:'زانیاریی ڤێتەرنەری ڕوون و کرداری، پشتبەستوو بە بەڵگە.', species:'گەڕان بەپێی جۆری ئاژەڵ', search:'گەڕان', tools:'ئامرازەکانی خوێندنی کلینیکی', featured:'نەخۆشییە باوەکان', featuredIntro:'نەخۆشییە گرنگەکان بۆ خوێندن و کاری ڤێتەرنەری.', all:'هەموو بابەتەکان', directory:'ئینسایکڵۆپیدیا ببینە', photo:'وێنەی جۆری ئاژەڵ دروستکراو بە AI، نەک وێنەی کلینیکی' },
     ar: { title:'موسوعة الأمراض البيطرية', intro:'مجلة ميدانية لصحة الحيوانات الأليفة وحيوانات المزرعة والدواجن.', promise:'معرفة بيطرية واضحة وعملية مبنية على الأدلة.', species:'تصفح حسب نوع الحيوان', search:'بحث', tools:'أدوات الدراسة السريرية', featured:'أمراض شائعة', featuredIntro:'حالات أساسية للدراسة والممارسة البيطرية.', all:'عرض كل المقالات', directory:'استكشف موسوعة الأمراض', photo:'صور توضيحية للأنواع مولدة بالذكاء الاصطناعي وليست صوراً سريرية' }
   };
-  const j = copy[state.lang] || copy.en;
+  const j = { ...(copy[state.lang] || copy.en), title:t('uiJournalTitle'), intro:t('uiJournalIntro'),
+    promise:t('uiJournalPromise'), species:t('uiJournalSpecies'), all:t('uiJournalAll'),
+    tools:t('uiJournalTools'), directory:t('uiJournalDirectory') };
   // The editorial reading list points only to existing, published catalog records.
   // Order is intentional, not a numerical or geographic prevalence ranking.
   const featuredIds = [
@@ -2460,7 +2579,7 @@ function renderListPage(main, animal) {
 
   main.innerHTML = `
     <div class="container inner-page">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <nav class="breadcrumbs" aria-label="${esc(t('uiBreadcrumb'))}">
         <a href="#/">${esc(t('navHome'))}</a>
         ${icon('chevron-down')}
         <span aria-current="page">${esc(tr(animalData))}</span>
@@ -2740,7 +2859,7 @@ function renderDiseaseCard(d, query = '') {
       </div>
     </div>
     <h3><a href="${href}">${searchHighlight(localizedName(d), query)}</a></h3>
-    ${other ? `<p class="disease-card__alt-name" lang="${state.lang === 'en' ? 'ku' : 'en'}" dir="${state.lang === 'en' ? 'rtl' : 'ltr'}">${esc(other)}</p>` : '<span class="disease-card__alt-name"></span>'}
+    ${other ? `<p class="disease-card__alt-name" lang="${other.lang}" dir="${langDir(other.lang)}">${esc(other.value)}</p>` : '<span class="disease-card__alt-name"></span>'}
     <p class="disease-card__summary">${searchHighlight(localizedSummary(d), query)}</p>
     <div class="disease-card__systems">${systems}</div>
     <div class="disease-card__footer">
@@ -2798,7 +2917,7 @@ function differentialDiseaseMatch(label, current) {
 
 function renderDifferential(item, current) {
   const match = differentialDiseaseMatch(item, current);
-  return match ? `<li dir="auto"><a class="differential-link" href="${esc(diseasePath(match))}">${esc(item)} ${icon('arrow-right','icon-flow')}</a></li>` : `<li dir="auto">${esc(item)}</li>`;
+  return match ? `<li><a class="differential-link" href="${esc(diseasePath(match))}"><span data-clinical-label>${esc(item)}</span> ${icon('arrow-right','icon-flow')}</a></li>` : `<li><span data-clinical-label>${esc(item)}</span></li>`;
 }
 
 function renderDetailPage(main, d) {
@@ -2830,7 +2949,7 @@ function renderDetailPage(main, d) {
     <div class="container inner-page study-printable">
       <header class="detail-hero detail-hero--atlas">
         <p class="study-print-label">VetAtlas · ${esc(t('studyTitle'))}</p>
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <nav class="breadcrumbs" aria-label="${esc(t('uiBreadcrumb'))}">
           <a href="#/">${esc(t('navHome'))}</a>
           ${icon('chevron-down')}
           <a href="#/${encodeURIComponent(d.animal)}">${esc(tr(animal))}</a>
@@ -2870,7 +2989,7 @@ function renderDetailPage(main, d) {
         <div class="detail-main">
           ${emergency.length ? `<section class="info-callout info-callout--danger catalog-emergency" aria-labelledby="emergency-title">
             ${icon('alert')} <div><h2 id="emergency-title">${esc(t('emergencySigns'))}</h2>
-            <ul class="symptom-list"${en}>${emergency.map(sign => `<li>${esc(sign)}</li>`).join('')}</ul></div>
+            <ul class="symptom-list"${clinicalAttrs(d, 'emergencySigns')}>${emergency.map(sign => `<li>${esc(sign)}</li>`).join('')}</ul></div>
           </section>` : ''}
           <section class="detail-card detail-overview" aria-labelledby="overview-title">
             <div class="detail-card__head"><span class="detail-card__icon">${icon('book')}</span><h2 id="overview-title">${esc(t('detailOverview'))}</h2></div>
@@ -2883,7 +3002,7 @@ function renderDetailPage(main, d) {
               <span class="detail-card__icon">${icon('stethoscope')}</span>
               <h2 id="symptoms-title">${esc(t('symptomsHeading'))}</h2>
             </div>
-            <ul class="symptom-list"${en}>
+            <ul class="symptom-list"${clinicalAttrs(d, 'symptoms')}>
               ${(d.symptoms || []).map(symptom => `<li>${esc(symptom)}</li>`).join('')}
             </ul>
           </section>
@@ -2891,7 +3010,7 @@ function renderDetailPage(main, d) {
           ${d.zoonotic ? `
           <div class="info-callout info-callout--danger">
             ${icon('alert')}
-            <div><strong>${esc(t('zoonoticRisk'))}: ${esc(t('yes'))}.</strong> <span${en}>${esc(d.zoonoticNote || '')}</span></div>
+            <div><strong>${esc(t('zoonoticRisk'))}: ${esc(t('yes'))}.</strong> <span${clinicalAttrs(d, 'zoonoticNote')}>${esc(d.zoonoticNote || '')}</span></div>
           </div>` : ''}
 
           <section class="detail-card" aria-labelledby="diagnosis-title">
@@ -2899,8 +3018,8 @@ function renderDetailPage(main, d) {
               <span class="detail-card__icon">${icon('search')}</span>
               <h2 id="diagnosis-title">${esc(t('diagnosisHeading'))}</h2>
             </div>
-            <p class="detail-card__lead"${en}>${esc(d.diagnosis)}</p>
-            ${d.diagnosisFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'diagnosisFooter'))}</em></p>` : ''}
+            <p class="detail-card__lead"${clinicalAttrs(d, 'diagnosis')}>${esc(d.diagnosis)}</p>
+            ${d.diagnosisFooter ? `<p class="detail-card__note muted"><em${clinicalAttrs(d, 'diagnosisFooter')}>${esc(localizedClinicalFooter(d, 'diagnosisFooter'))}</em></p>` : ''}
           </section>
 
           <section class="detail-card" aria-labelledby="differentials-title">
@@ -2908,7 +3027,7 @@ function renderDetailPage(main, d) {
               <span class="detail-card__icon">${icon('compare')}</span>
               <h2 id="differentials-title">${esc(t('differentials'))}</h2>
             </div>
-            ${differentials.length ? `<ul class="symptom-list">${differentials.map(item => renderDifferential(item, d)).join('')}</ul>` : `<p class="muted detail-card__lead">${esc(t('studyDifferentialMissing'))}</p>`}
+            ${differentials.length ? `<ul class="symptom-list"${clinicalAttrs(d, 'differentials')}>${differentials.map(item => renderDifferential(item, d)).join('')}</ul>` : `<p class="muted detail-card__lead">${esc(t('studyDifferentialMissing'))}</p>`}
           </section>
 
           ${d.postMortem ? `
@@ -2917,8 +3036,8 @@ function renderDetailPage(main, d) {
               <span class="detail-card__icon">${icon('microscope')}</span>
               <h2 id="postmortem-title">${esc(t('postMortemHeading'))}</h2>
             </div>
-            <p class="detail-card__lead"${en}>${esc(d.postMortem)}</p>
-            <p class="detail-card__note muted"><em>${esc(d.postMortemFooter ? localizedClinicalFooter(d, 'postMortemFooter') : t('postMortemNote'))}</em></p>
+            <p class="detail-card__lead"${clinicalAttrs(d, 'postMortem')}>${esc(d.postMortem)}</p>
+            <p class="detail-card__note muted"><em${d.postMortemFooter ? clinicalAttrs(d, 'postMortemFooter') : ''}>${esc(d.postMortemFooter ? localizedClinicalFooter(d, 'postMortemFooter') : t('postMortemNote'))}</em></p>
           </section>` : ''}
 
           <section class="detail-card" aria-labelledby="treatment-title">
@@ -2926,9 +3045,9 @@ function renderDetailPage(main, d) {
               <span class="detail-card__icon">${icon('pill')}</span>
               <h2 id="treatment-title">${esc(t('treatmentHeading'))}</h2>
             </div>
-            <p class="detail-card__lead"${en}>${esc(d.treatment)}</p>
-            ${d.treatmentFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'treatmentFooter'))}</em></p>` : ''}
-            ${d.prognosis ? `<h3 class="catalog-subheading">${esc(t('prognosis'))}</h3><p${en}>${esc(d.prognosis)}</p>` : ''}
+            <p class="detail-card__lead"${clinicalAttrs(d, 'treatment')}>${esc(d.treatment)}</p>
+            ${d.treatmentFooter ? `<p class="detail-card__note muted"><em${clinicalAttrs(d, 'treatmentFooter')}>${esc(localizedClinicalFooter(d, 'treatmentFooter'))}</em></p>` : ''}
+            ${d.prognosis ? `<h3 class="catalog-subheading">${esc(t('prognosis'))}</h3><p${clinicalAttrs(d, 'prognosis')}>${esc(d.prognosis)}</p>` : ''}
           </section>
 
           <section class="detail-card" aria-labelledby="prevention-title">
@@ -2936,8 +3055,8 @@ function renderDetailPage(main, d) {
               <span class="detail-card__icon">${icon('syringe')}</span>
               <h2 id="prevention-title">${esc(t('preventionHeading'))}</h2>
             </div>
-            <p class="detail-card__lead"${en}>${esc(d.prevention)}</p>
-            ${d.preventionFooter ? `<p class="detail-card__note muted"><em>${esc(localizedClinicalFooter(d, 'preventionFooter'))}</em></p>` : ''}
+            <p class="detail-card__lead"${clinicalAttrs(d, 'prevention')}>${esc(d.prevention)}</p>
+            ${d.preventionFooter ? `<p class="detail-card__note muted"><em${clinicalAttrs(d, 'preventionFooter')}>${esc(localizedClinicalFooter(d, 'preventionFooter'))}</em></p>` : ''}
           </section>
 
           ${d.notifiable ? `
@@ -2955,7 +3074,7 @@ function renderDetailPage(main, d) {
             <summary class="detail-report__summary">${icon('info')} <strong>${esc(t('detailReport'))}</strong> ${icon('chevron-down','disclosure-chevron')}</summary>
             <div data-disease-feedback></div>
           </details>
-          <p class="print-disclaimer" lang="en" dir="ltr">For education only. Consult a licensed veterinarian. — VetAtlas</p>
+          <p class="print-disclaimer">${esc(t('eduStrip'))} — <bdi>VetAtlas</bdi></p>
         </div>
 
         <aside class="detail-aside" aria-label="${esc(t('quickFacts'))}">
@@ -2968,11 +3087,11 @@ function renderDetailPage(main, d) {
               </div>
               <div class="quick-fact">
                 <dt>${esc(t('causativeAgent'))}</dt>
-                <dd${en}>${esc(d.causativeAgent)}</dd>
+                <dd${clinicalAttrs(d, 'causativeAgent')}>${esc(d.causativeAgent)}</dd>
               </div>
               <div class="quick-fact">
                 <dt>${esc(t('affectedAnimals'))}</dt>
-                <dd${en}>${esc(d.affected)}</dd>
+                <dd${clinicalAttrs(d, 'affected')}>${esc(d.affected)}</dd>
               </div>
               <div class="quick-fact">
                 <dt>${esc(t('bodySystems'))}</dt>
@@ -2992,7 +3111,7 @@ function renderDetailPage(main, d) {
                   ${d.zoonotic
                     ? `<span class="pill pill--zoonotic">${icon('alert')} ${esc(t('yes'))}</span>`
                     : `<span class="pill pill--safe">${icon('shield')} ${esc(t('no'))}</span>`}
-                  ${d.zoonoticNote ? `<p class="muted"${en} style="margin:.45rem 0 0;font-size:.76rem">${esc(d.zoonoticNote)}</p>` : ''}
+                  ${d.zoonoticNote ? `<p class="muted"${clinicalAttrs(d, 'zoonoticNote')} style="margin:.45rem 0 0;font-size:.76rem">${esc(d.zoonoticNote)}</p>` : ''}
                 </dd>
               </div>
               ${meatStatus(d) ? `
@@ -3000,14 +3119,14 @@ function renderDetailPage(main, d) {
                 <dt>${esc(t('meatSafety'))}</dt>
                 <dd>
                   ${meatBadge(d)}
-                  ${d.meatNote ? `<p class="muted"${en} style="margin:.45rem 0 0;font-size:.76rem">${esc(d.meatNote)}</p>` : ''}
+                  ${d.meatNote ? `<p class="muted"${clinicalAttrs(d, 'meatNote')} style="margin:.45rem 0 0;font-size:.76rem">${esc(d.meatNote)}</p>` : ''}
                 </dd>
               </div>` : ''}
               <div class="quick-fact">
                 <dt>${esc(t('reportingStatus'))}</dt>
                 <dd>
                   <span class="pill ${d.notifiable ? 'pill--reportable' : 'pill--safe'}">${icon(d.notifiable ? 'alert' : 'shield')} ${esc(d.notifiable ? t('reportable') : t('notUsuallyReportable'))}</span>
-                  ${d.notifiableNote ? `<p class="muted"${en} style="margin:.45rem 0 0;font-size:.76rem">${esc(d.notifiableNote)}</p>` : ''}
+                  ${d.notifiableNote ? `<p class="muted"${clinicalAttrs(d, 'notifiableNote')} style="margin:.45rem 0 0;font-size:.76rem">${esc(d.notifiableNote)}</p>` : ''}
                 </dd>
               </div>
               ${aliases ? `<div class="quick-fact"><dt>${esc(t('aliasesLabel'))}</dt><dd${en}>${esc(aliases)}</dd></div>` : ''}
@@ -3038,6 +3157,7 @@ function renderDetailPage(main, d) {
   });
   syncDetailCompareButton();
   setupAtlasDetailDisclosures(main);
+  applyClinicalLocale(main);
   for (const button of main.querySelectorAll('[data-study-print]')) {
     button.addEventListener('click', () => {
       try { window.print(); } catch { showToast(t('studyPrintError'), 'warning'); }
@@ -3070,7 +3190,7 @@ function setupAtlasDetailDisclosures(main) {
     // Preview only one complete, original sentence (never a truncated dose or rule).
     const lead = section.querySelector('.detail-card__lead')?.textContent?.trim() || '';
     const first = lead.split(/(?<=[.!?])\s+(?=[A-Z])/)[0] || '';
-    const canPreview = first.length <= 180 && first.length > 12 && /[.!?]$/.test(first)
+    const canPreview = state.lang === 'en' && first.length <= 180 && first.length > 12 && /[.!?]$/.test(first)
       && !/\b(?:mg|ml|mcg|µg)\s*(?:\/|per|kg|$)/i.test(first);
     hint.textContent = canPreview ? first : t('detailReadMore');
     if (canPreview) { hint.lang = 'en'; hint.dir = 'ltr'; }
@@ -3160,7 +3280,7 @@ function renderComparePage(main, params) {
 
   main.innerHTML = `
     <div class="container inner-page">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <nav class="breadcrumbs" aria-label="${esc(t('uiBreadcrumb'))}">
         <a href="#/">${esc(t('navHome'))}</a>
         ${icon('chevron-down')}
         <span aria-current="page">${esc(t('navCompare'))}</span>
@@ -3253,6 +3373,7 @@ function renderComparePage(main, params) {
       <div class="compare-actions">
         <button class="btn btn--ghost btn--small" type="button" data-clear-compare>${icon('x')} ${esc(t('compareClear'))}</button>
       </div>`;
+    applyClinicalLocale(output);
   };
 
   left?.addEventListener('change', syncFromSelects);
@@ -3317,19 +3438,19 @@ function renderCompareColumn(d) {
       </header>
       <div class="compare-body">
         <dl>
-          <div class="compare-row"><dt>${esc(t('causativeAgent'))}</dt><dd${en}>${esc(d.causativeAgent)}</dd></div>
-          <div class="compare-row"><dt>${esc(t('affectedAnimals'))}</dt><dd${en}>${esc(d.affected)}</dd></div>
+          <div class="compare-row"><dt>${esc(t('causativeAgent'))}</dt><dd${clinicalAttrs(d, 'causativeAgent')}>${esc(d.causativeAgent)}</dd></div>
+          <div class="compare-row"><dt>${esc(t('affectedAnimals'))}</dt><dd${clinicalAttrs(d, 'affected')}>${esc(d.affected)}</dd></div>
           <div class="compare-row"><dt>${esc(t('bodySystems'))}</dt><dd>${systems}</dd></div>
           <div class="compare-row"><dt>${esc(t('diseaseType'))}</dt><dd>${esc(tr(typeMeta(d.type)))}</dd></div>
           <div class="compare-row"><dt>${esc(t('severityLabel'))}</dt><dd>${severityBadge(d)}</dd></div>
-          <div class="compare-row"><dt>${esc(t('zoonoticRisk'))}</dt><dd>${esc(d.zoonotic ? t('yes') : t('no'))}${d.zoonotic && d.zoonoticNote ? ` <span${en}>— ${esc(d.zoonoticNote)}</span>` : ''}</dd></div>
-          <div class="compare-row"><dt>${esc(t('meatSafety'))}</dt><dd>${meatStatus(d) ? `${esc(t(meatStatus(d) === 'inspection' ? 'meatInspection' : meatStatus(d)))}${d.meatNote ? ` <span${en}>— ${esc(d.meatNote)}</span>` : ''}` : '—'}</dd></div>
+          <div class="compare-row"><dt>${esc(t('zoonoticRisk'))}</dt><dd>${esc(d.zoonotic ? t('yes') : t('no'))}${d.zoonotic && d.zoonoticNote ? ` — <span${clinicalAttrs(d, 'zoonoticNote')}>${esc(d.zoonoticNote)}</span>` : ''}</dd></div>
+          <div class="compare-row"><dt>${esc(t('meatSafety'))}</dt><dd>${meatStatus(d) ? `${esc(t(meatStatus(d) === 'inspection' ? 'meatInspection' : meatStatus(d)))}${d.meatNote ? ` — <span${clinicalAttrs(d, 'meatNote')}>${esc(d.meatNote)}</span>` : ''}` : '—'}</dd></div>
           <div class="compare-row"><dt>${esc(t('reportingStatus'))}</dt><dd>${esc(d.notifiable ? t('reportable') : t('notUsuallyReportable'))}</dd></div>
-          <div class="compare-row"><dt>${esc(t('symptomsHeading'))}</dt><dd><ul class="symptom-list"${en}>${(d.symptoms || []).map(symptom => `<li>${esc(symptom)}</li>`).join('')}</ul></dd></div>
-          <div class="compare-row"><dt>${esc(t('diagnosisHeading'))}</dt><dd${en}>${esc(d.diagnosis)}</dd></div>
-          <div class="compare-row"><dt>${esc(t('postMortemHeading'))}</dt><dd${en}>${d.postMortem ? esc(d.postMortem) : '—'}</dd></div>
-          <div class="compare-row"><dt>${esc(t('treatmentHeading'))}</dt><dd${en}>${esc(d.treatment)}</dd></div>
-          <div class="compare-row"><dt>${esc(t('preventionHeading'))}</dt><dd${en}>${esc(d.prevention)}</dd></div>
+          <div class="compare-row"><dt>${esc(t('symptomsHeading'))}</dt><dd><ul class="symptom-list"${clinicalAttrs(d, 'symptoms')}>${(d.symptoms || []).map(symptom => `<li>${esc(symptom)}</li>`).join('')}</ul></dd></div>
+          <div class="compare-row"><dt>${esc(t('diagnosisHeading'))}</dt><dd${clinicalAttrs(d, 'diagnosis')}>${esc(d.diagnosis)}</dd></div>
+          <div class="compare-row"><dt>${esc(t('postMortemHeading'))}</dt><dd${d.postMortem ? clinicalAttrs(d, 'postMortem') : ''}>${d.postMortem ? esc(d.postMortem) : '—'}</dd></div>
+          <div class="compare-row"><dt>${esc(t('treatmentHeading'))}</dt><dd${clinicalAttrs(d, 'treatment')}>${esc(d.treatment)}</dd></div>
+          <div class="compare-row"><dt>${esc(t('preventionHeading'))}</dt><dd${clinicalAttrs(d, 'prevention')}>${esc(d.prevention)}</dd></div>
         </dl>
         <a class="btn btn--secondary btn--small btn--wide" href="${href}" style="margin-top:.9rem">${esc(t('fullEntry'))} ${icon('arrow-right')}</a>
       </div>
@@ -3405,7 +3526,7 @@ function renderCheckerPage(main, params) {
 
   main.innerHTML = `
     <div class="container inner-page">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <nav class="breadcrumbs" aria-label="${esc(t('uiBreadcrumb'))}">
         <a href="#/">${esc(t('navHome'))}</a>
         ${icon('chevron-down')}
         <span aria-current="page">${esc(t('navChecker'))}</span>
@@ -3806,15 +3927,15 @@ function renderAccountPage(main) {
     button.addEventListener('click', async () => {
       const animalId = button.getAttribute('data-delete-animal');
       const animal = animalMeta(animalId);
-      if (!window.confirm(`Delete ${tr(animal)} and all its diseases?`)) return;
+      if (!window.confirm(t('uiDeleteAnimalConfirm', { name: tr(animal) }))) return;
       try {
         button.disabled = true;
         await writeCatalogRow({ id: 'animal:' + animalId, animal: animalId, data: { ...animal, kind: 'animal', deleted: true } }, 'edit');
         if (button.isConnected) renderCurrentRoute({ focus: false, scroll: false });
-        showToast('Animal deleted.', 'success');
+        showToast(t('uiAnimalDeleted'), 'success');
       } catch (error) {
         button.disabled = false;
-        showToast(error?.message || 'Animal delete failed', 'error');
+        showToast(error?.message || t('uiAnimalDeleteFailed'), 'error');
       }
     });
   });
@@ -4193,7 +4314,7 @@ function renderDiseaseForm(main, { mode = 'add', disease = null } = {}) {
         </section>
 
         <div class="add-actions">
-          ${isEdit ? '<button class="btn btn--danger" type="button" id="delete-disease-button">Delete disease</button>' : ''}
+          ${isEdit ? `<button class="btn btn--danger" type="button" id="delete-disease-button">${esc(t('uiDeleteDisease'))}</button>` : ''}
           <button class="btn btn--primary" type="submit" id="add-submit" disabled>
             ${icon('check')} <span>${esc(t(isEdit ? 'editSubmit' : 'addSubmit'))}</span>
           </button>
@@ -4220,15 +4341,15 @@ function setupDiseaseForm({ mode = 'add', disease = null } = {}) {
   document.getElementById('delete-disease-button')?.addEventListener('click', async event => {
     const button = event.currentTarget;
     if (!(button instanceof HTMLButtonElement) || button.disabled) return;
-    if (!window.confirm(`Delete ${disease.name?.en || 'this disease'}?`)) return;
+    if (!window.confirm(t('uiDeleteDiseaseConfirm', { name: localizedName(disease) }))) return;
     try {
       button.disabled = true;
       await writeCatalogRow({ id: disease.id, animal: disease.animal, data: { ...disease, deleted: true } }, 'edit');
-      showToast('Disease deleted.', 'success');
+      showToast(t('uiDiseaseDeleted'), 'success');
       if (button.isConnected) navigateTo('#/');
     } catch (error) {
       button.disabled = false;
-      showErrors([error?.message || 'Delete failed']);
+      showErrors([error?.message || t('uiDiseaseDeleteFailed')]);
     }
   });
   if (!form) return;

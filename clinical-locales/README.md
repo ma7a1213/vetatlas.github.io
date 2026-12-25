@@ -1,0 +1,7 @@
+# Reviewed public clinical translations
+One file per language (ku/ar), species and profile ID:
+`clinical-locales/{lang}/{species}/{id}.json`
+
+`{"version":1,"lang":"ku","animal":"dog","id":"dog-example","fields":{"diagnosis":{"source":"<sha256>","text":"..."}}}`
+
+Each source digest is SHA-256 of UTF-8 `JSON.stringify(original exact English field value)`. Python equivalent `hashlib.sha256(json.dumps(value,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()`. Arrays preserve length/order. Clinical translation fields: causativeAgent, affected, diagnosis, postMortem, treatment, prevention, prognosis, zoonoticNote, meatNote, notifiableNote, optional string diagnosisFooter/postMortemFooter/treatmentFooter/preventionFooter, symptoms[], differentials[], emergencySigns[]. Only translate source-backed existing content; preserve clinical caution, uncertainty, medicine names and quantities, scientific names, references and image attribution. For original source with separate citation-only clauses, retain clinical meaning; no added claims. Any unreviewed or changed field is explicitly displayed in English. Native existing multilingual footers are preserved, aliases and reference titles remain their original scientific/source form. Manifest index lists published overlay keys (species/id) per locale. The app fetches manifest and only selected detail/compare overlays for KU/AR, never on English startup. Overlays are public presentation only; admin writes, search index and database records remain original.

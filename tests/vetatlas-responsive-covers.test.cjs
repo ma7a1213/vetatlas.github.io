@@ -10,5 +10,5 @@ test('decorative narrow-screen species covers use smaller matching WebPs without
   assert(!html.includes(`href="${small}"`));assert(!html.includes(`href="${orig}"`));
   assert(css.includes(small));assert(min.includes(small));assert(worker.includes(`'/${small}'`));assert(worker.includes(`'/${orig}'`));
  }
- assert(worker.includes("2026-12-25-all-photo-gate-1"));assert(html.includes('20261225-all-photo-gate'));
+ assert(worker.includes("2026-12-25-clinical-locales-1"));assert(html.includes('20261225-clinical-locales'));
 });

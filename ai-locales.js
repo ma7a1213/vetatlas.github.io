@@ -7,7 +7,7 @@ const en = {
   personalKey: "Your API key",
   personalOnly: "Use your own provider key to start chatting. Shared access is awaiting setup.",
   personalPrivacy: "Your key is used for this open page only. The selected provider bills requests to your account.",
-  chat: 'AI Assistant', settings: 'AI Settings', intro: 'Ask about dog and cat symptoms, prevention, and everyday care.',
+  chat: 'AI Assistant', settings: 'AI Settings', intro: 'Ask general questions about dogs and cats. For other species, open a reviewed disease topic from its article.',
   disclaimer: 'This assistant provides general information. It cannot confirm a diagnosis or replace a veterinarian.',
   urgent: 'For breathing trouble, collapse, severe bleeding, suspected poisoning, or inability to urinate, contact an emergency veterinarian immediately.',
   privacy: 'Your question and any attached photo are sent to the configured AI provider. Leave out identifying information.',
@@ -52,10 +52,10 @@ const ar = {
   keyMode: "طريقة استخدام الذكاء الاصطناعي",
   siteKeyMode: "مفتاح VetAtlas المشترك",
   personalKeyMode: "استخدام مفتاحي الخاص",
-  personalKey: "مفتاح واجهتك",
+  personalKey: "مفتاح API الخاص بك",
   personalOnly: "استخدم مفتاحك للبدء. الوصول المشترك بانتظار الإعداد.",
   personalPrivacy: "يُستخدم مفتاحك على هذه الصفحة المفتوحة فقط. يحسب المزود الطلبات على حسابك.",
-  chat: 'مساعد الذكاء الاصطناعي', settings: 'إعدادات الذكاء الاصطناعي', intro: 'اسأل عن أعراض الكلاب والقطط والوقاية والرعاية اليومية.',
+  chat: 'مساعد الذكاء الاصطناعي', settings: 'إعدادات الذكاء الاصطناعي', intro: 'اطرح أسئلة عامة عن الكلاب والقطط. للأنواع الأخرى، افتح موضوع مرض خضع للمراجعة من صفحة المرض.',
   disclaimer: 'يقدم المساعد معلومات عامة. لا يمكنه تأكيد التشخيص أو أن يحل محل الطبيب البيطري.',
   urgent: 'عند صعوبة التنفس أو الانهيار أو النزيف الحاد أو الاشتباه في التسمم أو تعذر التبول، اتصل بطبيب بيطري للطوارئ فورًا.',
   privacy: 'يُرسل سؤالك وأي صورة ترفقها إلى مزود الذكاء الاصطناعي المُعدّ. تجنب معلومات التعريف الشخصية.',
@@ -102,12 +102,12 @@ const ku = {
   personalKey: "کلیلی API ی تۆ",
   personalOnly: "بۆ دەستپێکردن کلیلی خۆت بەکاربهێنە. دەستگەیشتنی هاوبەش چاوەڕێی ڕێکخستنە.",
   personalPrivacy: "کلیلەکەت تەنها بۆ ئەم پەڕە کراوەیە بەکار دێت. دابینکەر داواکارییەکان لە هەژمارەکەت حیساب دەکات.",
-  chat: 'یاریدەدەری ژیری دەستکرد', settings: 'ڕێکخستنەکانی ژیری دەستکرد', intro: 'دەربارەی نیشانەکان، پێشگیری و چاودێری سەگ و پشیلە بپرسە.',
+  chat: 'یاریدەدەری ژیری دەستکرد', settings: 'ڕێکخستنەکانی ژیری دەستکرد', intro: 'پرسیاری گشتی دەربارەی سەگ و پشیلە بکە. بۆ جۆرەکانی دیکە، بابەتی نەخۆشییەکی پێداچوونەوەکراو لە پەڕەی نەخۆشییەکە بکەرەوە.',
   disclaimer: 'یاریدەدەر زانیاری گشتی دەدات. ناتوانێت دەستنیشان پشتڕاست بکاتەوە یان جێی پزیشکی ڤێتێرنەری بگرێتەوە.',
   urgent: 'بۆ هەناسەدانی قورس، لەهۆشچوون، خوێنبەربوونی زۆر، گومانی ژەهراویبوون یان نەتوانینی میزکردن، دەستبەجێ پەیوەندی بە پزیشکی ڤێتێرنەری فریاکەوتنەوە بکە.',
   privacy: 'پرسیار و وێنە بۆ دابینکەری هەڵبژێردراو دەنێردرێن. ناو و زانیاری ناسێنەر مەنووسە.',
   disabled: 'یاریدەدەر ئێستا بەردەست نییە. دەتوانیت VetAtlas و پشکنەری نیشانەکان بەکاربهێنیت.',
-  retry: 'دووبارە ناردنی پەیام', retryHint: 'دووبارە هەوڵدان پرسیارەکە دەنێرێتەوە و ڕەنگە باڵانسی دابینکەر بەکاربهێنێت. بۆ پرسیارێکی تر دەقەکە دەستکاری بکە.', retryConnection: 'دووبارە هەوڵی پەیوەندی', connectionError: 'ڕێکخستنی پەیوەندی بار نەبوو. دوای پەیوەستبوون هەوڵ بدەوە.', networkError: 'پەیوەندیی ئینتەرنێت سەرکەوتوو نەبوو. پەیوەندییەکە بپشکنە و هەوڵ بدەوە.', offline: 'ئۆفلاینی. پێش ناردن پەیوەست بە ئینتەرنێتەوە.', online: 'پەیوەندی گەڕایەوە. دەتوانیت بنێریت یان هەوڵ بدەیتەوە.', send: 'ناردن', stop: 'وەستاندن', clear: 'سڕینەوەی گفتوگۆ', remember: 'هەڵگرتنی دەق لەم تابەدا', cleared: 'گفتوگۆ سڕایەوە.',
+  retry: 'دووبارە ناردنی پەیام', retryHint: 'دووبارە هەوڵدان پرسیارەکە دەنێرێتەوە و ڕەنگە باڵانسی دابینکەر بەکاربهێنێت. بۆ پرسیارێکی تر دەقەکە دەستکاری بکە.', retryConnection: 'دووبارە هەوڵی پەیوەندی', connectionError: 'ڕێکخستنی پەیوەندی بار نەبوو. دوای پەیوەستبوون هەوڵ بدەوە.', networkError: 'پەیوەندیی ئینتەرنێت سەرکەوتوو نەبوو. پەیوەندییەکە بپشکنە و هەوڵ بدەوە.', offline: 'ئۆفلاینی. پێش ناردن پەیوەست بە ئینتەرنێتەوە.', online: 'پەیوەندی گەڕایەوە. دەتوانیت بنێریت یان هەوڵ بدەیتەوە.', send: 'ناردن', stop: 'وەستاندن', clear: 'سڕینەوەی گفتوگۆ', remember: 'هەڵگرتنی مێژووی دەق لەم پەڕەیەی وێبگەڕدا', cleared: 'گفتوگۆ سڕایەوە.',
   responseReady: 'وەڵام ئامادەیە.', working: 'وەڵام ئامادە دەکرێت…', verifying: 'داواکارییەکە دەپشکنرێت…', photo: 'هاوپێچکردنی وێنەی ئاژەڵ',
   photoHint: 'JPEG، PNG یان WebP تا ٨ مێگابایت. وێنە بچووک دەکرێتەوە و لە مێژوودا هەڵناگیرێت.',
   photoReady: 'وێنە هاوپێچ کرا', preparing: 'وێنە ئامادە دەکرێت…', removePhoto: 'لابردنی وێنە', human: 'پشتڕاستکردنەوە',
@@ -139,7 +139,7 @@ const ku = {
   provider_credits: 'باڵانسی دابینکەر بەس نییە یان سنووری پارەدان پڕە.', provider_rate: 'سنووری داواکاریی دابینکەر پڕ بووە.',
   provider_model: 'مۆدێلەکە بەردەست نییە یان کلیلەکە دەسەڵاتی نییە.', provider_request: 'دابینکەر مۆدێل یان شێوازی داواکارییەکەی ڕەت کردەوە.',
   provider_response: 'دابینکەر وەڵامێکی ناتەواوی نارد.', provider_filtered: 'دابینکەر داواکارییەکەی ڕەت کردەوە.',
-  provider_unavailable: 'دابینکەر کاتییەکی بەردەست نییە.'
+  provider_unavailable: 'دابینکەر بۆ ماوەیەکی کاتی بەردەست نییە.'
 };
 const translations = { ar, ku };
 export function translate(lang, key) {

@@ -1,14 +1,16 @@
 /* VetAtlas public offline shell. No authenticated API, private pages or writes are cached.
    Bump RELEASE for each change to shell/precache files. */
 'use strict';
-const RELEASE = '2026-12-25-all-photo-gate-1';
+const RELEASE = '2026-12-25-clinical-locales-1';
 const PREFIX = 'vetatlas-public-';
 const SHELL = PREFIX + 'shell-' + RELEASE;
 const PAGES = PREFIX + 'pages-' + RELEASE;
 const MEDIA = PREFIX + 'media-' + RELEASE;
+const LOCALES = PREFIX + 'locales-' + RELEASE;
 const ORIGIN = self.location.origin;
 const PAGE_LIMIT = 45;
 const MEDIA_LIMIT = 65;
+const LOCALE_LIMIT = 50;
 const CORE = [
   '/index.html', '/offline.html', '/404.html',
   '/app.min.js', '/style.min.css', '/search-engine.js', '/search.css', '/static-seo.css', '/static-photo.js', '/case-sheet.css', '/case-sheet.js', '/pwa.js', '/pwa.css',
@@ -53,6 +55,9 @@ function classify(request) {
       : path.endsWith('.css') ? 'style' : path.endsWith('.json') || path.endsWith('.webmanifest') ? 'json' : 'image';
     if (kind !== 'html') return { bucket: SHELL, key: path, kind };
   }
+  // Lazy public locale data only; no locale files added to the English shell precache.
+  if (validAssetQuery(url) && path === '/clinical-localization.js') return { bucket: LOCALES, key:path, kind:'script' };
+  if (!url.search && (path === '/clinical-locales/index.json' || /^\/clinical-locales\/(?:ku|ar)\/(?:dog|cat|cattle|sheep|poultry)\/[a-z0-9][a-z0-9-]{0,159}\.json$/.test(path))) return { bucket:LOCALES,key:path,kind:'json' };
   if (validAssetQuery(url) && path === '/static-seo.css') return { bucket: SHELL, key: path, kind: 'style' };
   if (!url.search && publicImage(path)) return { bucket: MEDIA, key: path, kind: 'image' };
   return null;
@@ -107,7 +112,7 @@ self.addEventListener('install', event => {
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const keep = new Set([SHELL, PAGES, MEDIA]);
+    const keep = new Set([SHELL, PAGES, MEDIA, LOCALES]);
     await Promise.all((await caches.keys()).filter(key => key.startsWith(PREFIX) && !keep.has(key))
       .map(key => caches.delete(key)));
     await self.clients.claim();
@@ -127,6 +132,7 @@ async function remember(info, response) {
   await cache.put(info.key, response);
   if (info.bucket === PAGES) await trimCache(cache, PAGE_LIMIT);
   else if (info.bucket === MEDIA) await trimCache(cache, MEDIA_LIMIT);
+  else if (info.bucket === LOCALES) await trimCache(cache, LOCALE_LIMIT);
 }
 async function servePublic(request, info) {
   const requestedPath = new URL(request.url).pathname;

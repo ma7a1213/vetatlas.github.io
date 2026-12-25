@@ -3189,3 +3189,7 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
   .photo-status { display:flex; flex-direction:column; gap:.5rem; align-items:center; justify-content:center; color:var(--muted); text-align:center; font-size:.8rem; }
   .photo-status > .btn { position:relative; z-index:1; flex:none; }
 }
+
+/* Reviewed clinical translations keep missing/stale sections explicitly English. */
+.clinical-translation-note { display:block; color:var(--muted); font-size:.72rem; font-style:normal; font-weight:500; line-height:1.45; margin:.3rem 0; }
+[data-clinical-field][lang="en"] { text-align:start; }
