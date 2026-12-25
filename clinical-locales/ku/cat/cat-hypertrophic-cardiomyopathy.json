@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lang": "ku",
+  "animal": "cat",
+  "id": "cat-hypertrophic-cardiomyopathy",
+  "fields": {
+    "causativeAgent": {
+      "source": "0e70f5a42f80ad82454fb90bd63a1c5f672c7e1cb0a43c2334422d71a41fc6aa",
+      "text": "زۆرجار نەخۆشیی سەرەتایی ماسولکەی دڵە. فشاری خوێنی بەرز و پڕکاریی ڕژێنی دەرەقی دەتوانن ئەستووربوونێکی هاوشێوە دروست بکەن."
+    },
+    "affected": {
+      "source": "5bc864e710a897080b7306e45f6677687fc6ea5d89d1d10b5e97822236ab2c55",
+      "text": "پشیلەی هەر نەژادێک؛ لە هەندێک هێڵی بۆماوەییدا مەترسیی میراتی هەیە."
+    },
+    "diagnosis": {
+      "source": "db139d80d1a22b555962253406d628901f366591dd93df13674a7ec41fb34ced",
+      "text": "ئیکۆکاردیۆگرافی تایبەتمەندییەکانی دڵ دەستنیشان دەکات. کاتێک پێویست بێت فشاری خوێن و دۆخی ڕژێنی دەرەقی هەڵبسەنگێنرێن."
+    },
+    "treatment": {
+      "source": "be81527ec322d92d34a9a9f3bc5015eeefdbebcfc4cf760db3fda7b3dbd3c255",
+      "text": "چاودێری بەپێی قۆناغی نەخۆشی، چارەسەری شکستی دڵ ئەگەر پێویست بێت و هەڵسەنگاندنی مەترسیی لختەی خوێن."
+    },
+    "prevention": {
+      "source": "47b5c6fbce0d776e3c9bca84d5017a14fa513f863d1be7786bbe6d2ec7989bc6",
+      "text": "هیچ پێشگیرییەکی گشتیی سەلمێنراو نییە. کاتێک مەترسیی خێزانی یان نەژادی هەبێت، دەربارەی پشکنینی سەرەتایی پرسیار بکە.\n\nImage credit: Sukumolanan et al., Frontiers in Veterinary Science (2021), Fig. 1A, https://doi.org/10.3389/fvets.2021.771408. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); panel cropped and resized. This is a clinical example, not a stand-alone diagnosis."
+    },
+    "prognosis": {
+      "source": "d6d7303f9750458021fb8d23dcc6ea95f3298be8438bc6998d303f4288981651",
+      "text": "گۆڕاوە. هەندێک پشیلە بۆ ساڵانێک جێگیر دەمێننەوە، بەڵام شکستی دڵ یان لختەکانی خوێن پێشبینیی نەخۆشی خراپتر دەکەن."
+    },
+    "symptoms": {
+      "source": "d8bd7721eff7c36b7e2c450d426227a36be0591d26b82491948abb88046b664c",
+      "text": [
+        "لە زۆر پشیلەدا هیچ نیشانەیەکی دیار نییە",
+        "هەناسەدانی بە زەحمەت ئەگەر خوێن و شلە کۆببنەوە",
+        "ئازار یان لاوازیی لاقەکانی دواوە بەناکاو لەگەڵ لختەی خوێن"
+      ]
+    },
+    "differentials": {
+      "source": "e00d17feac8734b937969775b578094ed4f9e1bca66c5f02948ad43a87b81270",
+      "text": [
+        "بەرزیی فشاری خوێنی سیستەمی",
+        "پڕکاریی ڕژێنی دەرەقی",
+        "نەخۆشییەکانی تری ماسولکەی دڵ"
+      ]
+    },
+    "emergencySigns": {
+      "source": "646cd13eeb91fce441c0ca17862feea2de840c5d6e505a9fd0f960fbc1cc0bdf",
+      "text": [
+        "هەناسەدان بە دەمی کراوە",
+        "لاوازیی بەناکاو و ئازارناکی لاقەکانی دواوە یان شەلەل"
+      ]
+    }
+  }
+}

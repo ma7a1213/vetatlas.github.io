@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "cat",
+  "id": "cat-hypertrophic-cardiomyopathy",
+  "fields": {
+    "causativeAgent": {
+      "source": "0e70f5a42f80ad82454fb90bd63a1c5f672c7e1cb0a43c2334422d71a41fc6aa",
+      "text": "غالباً مرض أولي في عضلة القلب. وقد يؤدي ارتفاع ضغط الدم وفرط نشاط الغدة الدرقية إلى تثخن مماثل."
+    },
+    "affected": {
+      "source": "5bc864e710a897080b7306e45f6677687fc6ea5d89d1d10b5e97822236ab2c55",
+      "text": "القطط من أي سلالة، مع وجود خطر وراثي في بعض الخطوط الوراثية."
+    },
+    "diagnosis": {
+      "source": "db139d80d1a22b555962253406d628901f366591dd93df13674a7ec41fb34ced",
+      "text": "يحدد تخطيط صدى القلب خصائص القلب. يُقيَّم ضغط الدم وحالة الغدة الدرقية عند الحاجة."
+    },
+    "treatment": {
+      "source": "be81527ec322d92d34a9a9f3bc5015eeefdbebcfc4cf760db3fda7b3dbd3c255",
+      "text": "المتابعة بحسب مرحلة المرض، وعلاج قصور القلب عند الحاجة، وتقييم خطر الجلطات."
+    },
+    "prevention": {
+      "source": "47b5c6fbce0d776e3c9bca84d5017a14fa513f863d1be7786bbe6d2ec7989bc6",
+      "text": "لا توجد وقاية عامة مثبتة. استفسر عن التحري المبكر عند وجود خطر عائلي أو مرتبط بالسلالة.\n\nImage credit: Sukumolanan et al., Frontiers in Veterinary Science (2021), Fig. 1A, https://doi.org/10.3389/fvets.2021.771408. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); panel cropped and resized. This is a clinical example, not a stand-alone diagnosis."
+    },
+    "prognosis": {
+      "source": "d6d7303f9750458021fb8d23dcc6ea95f3298be8438bc6998d303f4288981651",
+      "text": "متفاوت. تبقى بعض القطط مستقرة لسنوات، بينما يؤدي قصور القلب أو الجلطات إلى سوء الإنذار."
+    },
+    "symptoms": {
+      "source": "d8bd7721eff7c36b7e2c450d426227a36be0591d26b82491948abb88046b664c",
+      "text": [
+        "لا توجد علامات مرئية لدى كثير من القطط",
+        "صعوبة التنفس عند وجود احتقان",
+        "ألم أو ضعف مفاجئ في الطرفين الخلفيين مع وجود جلطة"
+      ]
+    },
+    "differentials": {
+      "source": "e00d17feac8734b937969775b578094ed4f9e1bca66c5f02948ad43a87b81270",
+      "text": [
+        "ارتفاع ضغط الدم الجهازي",
+        "فرط نشاط الغدة الدرقية",
+        "اعتلالات عضلة القلب الأخرى"
+      ]
+    },
+    "emergencySigns": {
+      "source": "646cd13eeb91fce441c0ca17862feea2de840c5d6e505a9fd0f960fbc1cc0bdf",
+      "text": [
+        "التنفس بفم مفتوح",
+        "ضعف مفاجئ مؤلم في الطرفين الخلفيين أو شلل"
+      ]
+    }
+  }
+}
