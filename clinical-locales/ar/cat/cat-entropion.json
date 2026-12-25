@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "cat",
+  "id": "cat-entropion",
+  "fields": {
+    "causativeAgent": {
+      "source": "1d2a7a994b380a8638fffb8d39d03363a0bfbabea0ca048ae622f0cb4f406aab",
+      "text": "قد ينتج عن شكل الجفن أو التندب أو التشنج الناجم عن ألم العين المزمن."
+    },
+    "affected": {
+      "source": "779bf9cc8b500c092be69f33dc806301a81df285b5bcff85514d25f233059fd4",
+      "text": "القطط المصابة بتهيج العين أو مرض سابق في الجفن أو ذات الاستعداد بسبب بنيتها التشريحية."
+    },
+    "diagnosis": {
+      "source": "3dd427e1586efe764d83702cb8bbf4dd8e45a15b0ece91536e1011b1be7f8b7a",
+      "text": "يُفحص وضع الجفن وتُصبغ القرنية عند الحاجة. يُبحث عن مرض مؤلم ربما سبق انقلاب الجفن."
+    },
+    "treatment": {
+      "source": "0ffeeb2c38075da40654467fe98b12310e89c83a2a21164608b4d9123163ae8e",
+      "text": "يُقدّم تسكين الألم بإشراف بيطري ويُعالج السبب الأساسي. وقد تحتاج الحالات البنيوية المستمرة إلى تصحيح جراحي."
+    },
+    "prevention": {
+      "source": "20a3a31237864ec075d26a6a537a44045c43e8e08b8d3abcedbea9bf6f96ee4f",
+      "text": "يُقيّم تضييق العين المستمر أو تغيرات الجفن مبكراً.\n\nالصورة السريرية: “Feline Entropion OS.jpeg” بواسطة Oleg*vet eye*Yastrebov، Wikimedia Commons. عُدّل الحجم وحُوّلت إلى WebP. CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ؛ الأصل: https://commons.wikimedia.org/wiki/File:Feline_Entropion_OS.jpeg"
+    },
+    "prognosis": {
+      "source": "47089a4b81e6e6250f8b5329f46c2e5aa4aef885e76c314fdb46d17a27d125ec",
+      "text": "تتحسن الحالة غالباً بعد معالجة السبب. وقد تؤثر الإصابة العميقة للقرنية في الرؤية."
+    },
+    "symptoms": {
+      "source": "9a04a3b13ba17ec7565604900d6912a098959f64ca7eba9e9d5ae1cdf14f88c2",
+      "text": [
+        "تضييق العين",
+        "الدماع",
+        "الاحمرار",
+        "عكارة القرنية في الحالات المعقدة"
+      ]
+    },
+    "differentials": {
+      "source": "24aa46d616c8b9446cc1dbc597afffdf21eaa3579c50bf000d4e84a737b4abff",
+      "text": [
+        "قرحة القرنية",
+        "مرض الملتحمة",
+        "جسم غريب"
+      ]
+    },
+    "emergencySigns": {
+      "source": "e316f8f4920a601ce3900de36a1fe03205334699dec4f3d80c28562524341cfd",
+      "text": [
+        "تضييق شديد للعين أو عكارة مفاجئة",
+        "إصابة ظاهرة أو فقدان البصر"
+      ]
+    }
+  }
+}
