@@ -7,6 +7,7 @@
       "cat/cat-dermatophytosis-in-cats",
       "cat/cat-diabetes-mellitus",
       "cat/cat-entropion",
+      "cat/cat-feline-aural-hematoma",
       "cat/cat-hypertrophic-cardiomyopathy",
       "cat/cat-obesity",
       "cat/cat-osteoarthritis",
@@ -30,6 +31,7 @@
       "cattle/ostertagiosis-brown-stomach-worm-in-cattle",
       "cattle/photosensitization-in-cattle",
       "cattle/sole-ulcer-in-cattle",
+      "cattle/white-line-disease-in-cattle",
       "dog/dog-anal-sac-disease-in-dogs",
       "dog/dog-canine-demodicosis-demodectic-mange",
       "dog/dog-cataract",
@@ -41,6 +43,7 @@
       "dog/dog-obesity",
       "dog/dog-osteoarthritis",
       "dog/dog-otitis-externa",
+      "dog/dog-patellar-luxation",
       "dog/dog-roundworm-infection-in-dogs",
       "dog/dog-tibial-and-fibular-fractures-in-dogs",
       "dog/dog-tick-infestation-in-dogs",
@@ -59,6 +62,7 @@
       "poultry/newcastle-disease-in-chickens",
       "poultry/oviduct-prolapse-in-laying-hens",
       "poultry/riboflavin-deficiency-in-chickens",
+      "poultry/spondylolisthesis-in-broiler-chickens",
       "poultry/tibial-dyschondroplasia-in-broiler-chickens",
       "sheep/contagious-ovine-digital-dermatitis-codd",
       "sheep/dental-caries-in-sheep",
@@ -71,7 +75,8 @@
       "sheep/ovine-interdigital-dermatitis-foot-scald",
       "sheep/pneumonia-sheep",
       "sheep/septic-arthritis-joint-ill-in-sheep-and-lambs",
-      "sheep/sheep-nasal-bot-myiasis-oestrosis"
+      "sheep/sheep-nasal-bot-myiasis-oestrosis",
+      "sheep/white-line-disease-in-sheep"
     ],
     "ar": [
       "cat/cat-chronic-kidney-disease",
@@ -79,6 +84,7 @@
       "cat/cat-dermatophytosis-in-cats",
       "cat/cat-diabetes-mellitus",
       "cat/cat-entropion",
+      "cat/cat-feline-aural-hematoma",
       "cat/cat-hypertrophic-cardiomyopathy",
       "cat/cat-obesity",
       "cat/cat-osteoarthritis",
@@ -102,6 +108,7 @@
       "cattle/ostertagiosis-brown-stomach-worm-in-cattle",
       "cattle/photosensitization-in-cattle",
       "cattle/sole-ulcer-in-cattle",
+      "cattle/white-line-disease-in-cattle",
       "dog/dog-anal-sac-disease-in-dogs",
       "dog/dog-canine-demodicosis-demodectic-mange",
       "dog/dog-cataract",
@@ -113,6 +120,7 @@
       "dog/dog-obesity",
       "dog/dog-osteoarthritis",
       "dog/dog-otitis-externa",
+      "dog/dog-patellar-luxation",
       "dog/dog-roundworm-infection-in-dogs",
       "dog/dog-tibial-and-fibular-fractures-in-dogs",
       "dog/dog-tick-infestation-in-dogs",
@@ -131,6 +139,7 @@
       "poultry/newcastle-disease-in-chickens",
       "poultry/oviduct-prolapse-in-laying-hens",
       "poultry/riboflavin-deficiency-in-chickens",
+      "poultry/spondylolisthesis-in-broiler-chickens",
       "poultry/tibial-dyschondroplasia-in-broiler-chickens",
       "sheep/contagious-ovine-digital-dermatitis-codd",
       "sheep/dental-caries-in-sheep",
@@ -143,7 +152,8 @@
       "sheep/ovine-interdigital-dermatitis-foot-scald",
       "sheep/pneumonia-sheep",
       "sheep/septic-arthritis-joint-ill-in-sheep-and-lambs",
-      "sheep/sheep-nasal-bot-myiasis-oestrosis"
+      "sheep/sheep-nasal-bot-myiasis-oestrosis",
+      "sheep/white-line-disease-in-sheep"
     ]
   }
 }
