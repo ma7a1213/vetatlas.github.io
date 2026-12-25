@@ -3171,3 +3171,12 @@ h2 { font-size:clamp(1.35rem,2vw,1.85rem); }
   .journal-species-heading h2 { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
   .journal-species-heading a { display:none; }
 }
+
+/* Smaller copies of the existing decorative species art on narrow screens; no clinical image changes. */
+@media screen and (max-width:760px) {
+  .journal-species-grid .animal-card[data-species="dog"] .animal-card__photo, .journal-article[data-species="dog"] .journal-article__image { background-image:url("images/journal/dog-mobile.webp"); }
+  .journal-species-grid .animal-card[data-species="cat"] .animal-card__photo, .journal-article[data-species="cat"] .journal-article__image { background-image:url("images/journal/cat-mobile.webp"); }
+  .journal-species-grid .animal-card[data-species="cattle"] .animal-card__photo, .journal-article[data-species="cattle"] .journal-article__image { background-image:url("images/journal/cattle-mobile.webp"); }
+  .journal-species-grid .animal-card[data-species="sheep"] .animal-card__photo, .journal-article[data-species="sheep"] .journal-article__image { background-image:url("images/journal/sheep-mobile.webp"); }
+  .journal-species-grid .animal-card[data-species="poultry"] .animal-card__photo, .journal-article[data-species="poultry"] .journal-article__image { background-image:url("images/journal/poultry-mobile.webp"); }
+}

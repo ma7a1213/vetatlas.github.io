@@ -1,7 +1,7 @@
 /* VetAtlas public offline shell. No authenticated API, private pages or writes are cached.
    Bump RELEASE for each change to shell/precache files. */
 'use strict';
-const RELEASE = '2026-12-25-qa3-1';
+const RELEASE = '2026-12-25-qa4-perf-1';
 const PREFIX = 'vetatlas-public-';
 const SHELL = PREFIX + 'shell-' + RELEASE;
 const PAGES = PREFIX + 'pages-' + RELEASE;
@@ -16,7 +16,8 @@ const CORE = [
   '/diseases.html', '/dog-diseases.html', '/cat-diseases.html', '/cattle-diseases.html', '/sheep-diseases.html', '/poultry-diseases.html',
   '/images/app/icon-180.png', '/images/app/icon-192.png', '/images/app/icon-512.png',
   '/images/journal/dog.webp', '/images/journal/cat.webp', '/images/journal/cattle.webp',
-  '/images/journal/sheep.webp', '/images/journal/poultry.webp'
+  '/images/journal/sheep.webp', '/images/journal/poultry.webp',
+  '/images/journal/dog-mobile.webp', '/images/journal/cat-mobile.webp', '/images/journal/cattle-mobile.webp', '/images/journal/sheep-mobile.webp', '/images/journal/poultry-mobile.webp'
 ];
 const CORE_PATHS = new Set(CORE);
 const PUBLIC_DIRECTORIES = new Set([
