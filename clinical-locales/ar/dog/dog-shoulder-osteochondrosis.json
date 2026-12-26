@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "dog",
+  "id": "dog-shoulder-osteochondrosis",
+  "fields": {
+    "causativeAgent": {
+      "source": "ad72d55a7c7d07fad5b2d85897e861d2c2c1958c64d60937b9c7746a63fa444c",
+      "text": "قد يؤدي اضطراب النضج الطبيعي للغضروف إلى تشكل سديلة غضروفية رخوة."
+    },
+    "affected": {
+      "source": "f2f232cdce34fa3f267e8ca8fa1334eff2767793790cb7db73a4036b6de71324",
+      "text": "غالباً الكلاب الكبيرة السلالة أثناء النمو."
+    },
+    "diagnosis": {
+      "source": "1914f6bdf5ea1810398cc460792c749aadb4408eb63b7bd83f27b98f34b09485",
+      "text": "حدد موضع الألم في فحص العظام والمفاصل وقيّم الكتفين باستخدام الصور الشعاعية أو التصوير الآخر."
+    },
+    "treatment": {
+      "source": "7afe7d7e30f2d3f6e82694d058c86e26d59e9e01055dcf9a89d30d0fe5b9bd12",
+      "text": "خفف التحميل المؤلم بإرشاد بيطري. تستفيد بعض الكلاب من علاج الآفة بالتنظير المفصلي أو بالجراحة المفتوحة."
+    },
+    "prevention": {
+      "source": "f710603be0eca171a07bad00cad43f78802ab2dad39f4c2c4f2a7075f6b7b6cd",
+      "text": "استخدم تغذية ملائمة للنمو وناقش المخاطر العظمية والمفصلية في السلالات المهيأة.\n\nمصدر الصورة: Lars F. H. Theyse and Eva M. Mazur (2024), Frontiers in Veterinary Science, Fig. 2. مثال على شكل التهاب العظم والغضروف السالخ (osteochondritis dissecans). https://doi.org/10.3389/fvets.2024.1193702 · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · الشكل الأصلي دون تعديل."
+    },
+    "prognosis": {
+      "source": "1edaa9d74b66f9c1d4ffd6c2c1cceed23aa7d02210d11b38e1aa129f7210ee70",
+      "text": "غالباً تستجيب آفات الكتف جيداً للعلاج الملائم. قد تستمر التغيرات المفصلية الراسخة."
+    },
+    "symptoms": {
+      "source": "9d24767eb4f14285f6dfec9a9b3e8fc2221a8601f54591e43420093676ca72bb",
+      "text": [
+        "عرج الطرف الأمامي",
+        "تيبس",
+        "ألم أثناء حركة الكتف"
+      ]
+    },
+    "differentials": {
+      "source": "c95d67dced96c1f358ee4a906dd9acef882208cbe751f6713d6dffcbb6b8f9fd",
+      "text": [
+        "خلل تنسج المرفق",
+        "ألم العظام المرتبط بالنمو",
+        "رض"
+      ]
+    },
+    "emergencySigns": {
+      "source": "9532fa8a0744ba0d9f3d98ff6179fb9a64b6bce19f27098ca1c920ef7d5b931c",
+      "text": [
+        "عجز حاد عن تحميل الوزن",
+        "ألم واضح عقب رض"
+      ]
+    }
+  }
+}

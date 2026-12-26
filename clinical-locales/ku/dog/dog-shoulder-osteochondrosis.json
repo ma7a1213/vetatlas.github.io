@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lang": "ku",
+  "animal": "dog",
+  "id": "dog-shoulder-osteochondrosis",
+  "fields": {
+    "causativeAgent": {
+      "source": "ad72d55a7c7d07fad5b2d85897e861d2c2c1958c64d60937b9c7746a63fa444c",
+      "text": "تێکچوون لە پێگەیشتنی ئاساییی غەزرەف دەکرێت پارچەیەکی شلبووی غەزرەف دروست بکات."
+    },
+    "affected": {
+      "source": "f2f232cdce34fa3f267e8ca8fa1334eff2767793790cb7db73a4036b6de71324",
+      "text": "زۆرجار سەگە گەورە نەژادەکان لە قۆناغی گەشەدا."
+    },
+    "diagnosis": {
+      "source": "1914f6bdf5ea1810398cc460792c749aadb4408eb63b7bd83f27b98f34b09485",
+      "text": "لە پشکنینی ئێسک و جومگەدا شوێنی ئازار دیاری بکە و شانەکان بە تیشکی X یان وێنەبردنی دیکە هەڵبسەنگێنە."
+    },
+    "treatment": {
+      "source": "7afe7d7e30f2d3f6e82694d058c86e26d59e9e01055dcf9a89d30d0fe5b9bd12",
+      "text": "بارخستنەسەری ئازاربەخش بە ڕێنمایی پزیشکی ڤێتەرنەری کەم بکەوە. هەندێک سەگ لە چارەسەری زیانەکە بە ئەرثرۆسکۆپی یان نەشتەرگەریی کراوە سوود وەردەگرن."
+    },
+    "prevention": {
+      "source": "f710603be0eca171a07bad00cad43f78802ab2dad39f4c2c4f2a7075f6b7b6cd",
+      "text": "خۆراکی گونجاو بۆ گەشە بەکاربهێنە و لەبارەی مەترسیی ئێسک و جومگە بۆ نەژادە ئامادەکان ڕاوێژ بکە.\n\nسەرچاوەی وێنە: Lars F. H. Theyse and Eva M. Mazur (2024), Frontiers in Veterinary Science, Fig. 2. یەک نموونەی شێوەی osteochondritis dissecans. https://doi.org/10.3389/fvets.2024.1193702 · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · وێنەی ڕەسەن، بێ گۆڕانکاری."
+    },
+    "prognosis": {
+      "source": "1edaa9d74b66f9c1d4ffd6c2c1cceed23aa7d02210d11b38e1aa129f7210ee70",
+      "text": "زیانەکانی شان زۆرجار وەڵامی باش بە چارەسەری گونجاو دەدەنەوە. گۆڕانکارییە جێگیرەکانی جومگە دەکرێت بمێننەوە."
+    },
+    "symptoms": {
+      "source": "9d24767eb4f14285f6dfec9a9b3e8fc2221a8601f54591e43420093676ca72bb",
+      "text": [
+        "شەلەکردنی قاچی پێشەوە",
+        "ڕەقی جوڵە",
+        "ئازار لە کاتی جوڵەی شاندا"
+      ]
+    },
+    "differentials": {
+      "source": "c95d67dced96c1f358ee4a906dd9acef882208cbe751f6713d6dffcbb6b8f9fd",
+      "text": [
+        "کەموکوڕی گەشەی جومگەی ئەنیشک",
+        "ئازاری ئێسک پەیوەندیدار بە گەشە",
+        "برین"
+      ]
+    },
+    "emergencySigns": {
+      "source": "9532fa8a0744ba0d9f3d98ff6179fb9a64b6bce19f27098ca1c920ef7d5b931c",
+      "text": [
+        "نەتوانینی توندی دانانی کێش لەسەر قاچ",
+        "ئازاری زۆر دوای برین"
+      ]
+    }
+  }
+}
