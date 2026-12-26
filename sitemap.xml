@@ -37,6 +37,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-asthma/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-atopic-skin-syndrome/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-aural-hematoma/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-cataract/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-ceruminous-cystomatosis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-chin-acne/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-conjunctival-dermoid/</loc></url>
@@ -45,6 +46,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-eosinophilic-keratitis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-fibrostenotic-jejunal-stricture/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-hepatic-vascular-hamartoma/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-hip-dysplasia/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-hypersomatotropism/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-idiopathic-cystitis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-feline-intestinal-duplication-cyst/</loc></url>
@@ -172,6 +174,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/perosomus-elumbis-in-calves/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/photosensitization-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/polysplenia-syndrome-in-calves/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cattle/postpartum-uterine-prolapse-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/pulmonary-hypoplasia-and-anasarca-syndrome-in-calves/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/retained-placenta/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/reticuloruminal-milk-accumulation-in-calves/</loc></url>
@@ -192,6 +195,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/umbilical-infection-omphalitis-in-calves/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/undifferentiated-thoracic-sarcoma-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/upward-fixation-of-the-patella-in-cattle/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cattle/vaginal-and-cervical-prolapse-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/ventricular-septal-defect-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/white-line-disease-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/white-muscle-disease-in-calves/</loc></url>
@@ -237,6 +241,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-corneal-ulcer/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-cruciate-ligament-disease/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-food-allergy/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-cutaneous-histiocytoma-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-degenerative-myelopathy/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-dermatophytosis-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-dermoid-sinus-in-dogs/</loc></url>
@@ -318,6 +323,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/avian-infectious-bronchitis-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/coccidiosis-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/crop-impaction-in-chickens/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/poultry/crossed-beak-scissor-beak-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/egg-binding-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/fatty-liver-hemorrhagic-syndrome-in-laying-hens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/footpad-contact-dermatitis-in-chickens/</loc></url>
@@ -331,6 +337,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/oviduct-prolapse-in-laying-hens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/riboflavin-deficiency-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/scaly-leg-mite-infestation-in-chickens/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/poultry/splayed-leg-spraddle-leg-in-chicken-chicks/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/spondylolisthesis-in-broiler-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/tibial-dyschondroplasia-in-broiler-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/visceral-gout-in-chickens/</loc></url>
@@ -362,6 +369,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/diffuse-alopecia-with-thyroid-atrophy-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/dorsal-thermal-necrosis-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/dozer-lamb-syndrome/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/sheep/dystocia-in-ewes/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/enterotoxaemia/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/excessive-incisor-wear-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/fasciolosis-liver-fluke-in-sheep/</loc></url>
