@@ -119,6 +119,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-traumatic-diaphragmatic-hernia/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-traumatic-mandibular-symphyseal-separation-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-traumatic-pelvic-fractures-in-cats/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-umbilical-hernia-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-urethral-obstruction/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-urolithiasis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-uriniferous-perinephric-pseudocyst-in-cats/</loc></url>
@@ -199,8 +200,10 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/sole-hemorrhage-sole-bruising-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/sole-ulcer-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/spina-bifida-in-calves/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cattle/teat-chapping-and-superficial-fissures-in-dairy-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/teat-fistula-in-dairy-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/teat-laceration-in-dairy-cattle/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cattle/teat-stenosis-in-dairy-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/teat-end-hyperkeratosis-in-dairy-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/theileriosis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/tibial-hemimelia-syndrome-in-calves/</loc></url>
@@ -298,6 +301,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-keratoconjunctivitis-sicca/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-laryngeal-paralysis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-laryngeal-web-in-dogs/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-lens-luxation-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-lipoma-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-lymphoma/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-mammary-tumor/</loc></url>
@@ -345,6 +349,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-ureterocele-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-urinary-incontinence/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-urolithiasis/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-uveal-cysts-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-uveitis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-valvular-pulmonic-stenosis-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-whipworm-infection-in-dogs/</loc></url>
@@ -361,6 +366,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/heat-stress-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/hock-burn-hock-contact-dermatitis-in-broiler-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/infectious-bursal-disease-gumboro-in-chickens/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/poultry/injurious-pecking-in-laying-hens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/keel-bone-deviation-in-laying-hens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/keel-bone-fractures-in-laying-hens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/marek-s-disease-in-chickens/</loc></url>
@@ -377,6 +383,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/splayed-leg-spraddle-leg-in-chicken-chicks/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/spondylolisthesis-in-broiler-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/tibial-dyschondroplasia-in-broiler-chickens/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/poultry/valgus-varus-angular-limb-deformity-in-broiler-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/visceral-gout-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/anthrax-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/atresia-ani-in-lambs/</loc></url>
@@ -451,6 +458,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/pregnancy-toxaemia/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/rectal-prolapse-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/rickets-in-growing-sheep/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/sheep/rumen-impaction-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/ruminal-bloat-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/scrapie/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/septic-arthritis-joint-ill-in-sheep-and-lambs/</loc></url>
