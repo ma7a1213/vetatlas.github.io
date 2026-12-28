@@ -74,6 +74,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-hypertrophic-cardiomyopathy/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-intracranial-hemangiosarcoma-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-lymphoma/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-mammary-fibroadenomatous-hyperplasia-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-mammary-tumor/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-mast-cell-tumor/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-mature-extragonadal-teratoma-in-cats/</loc></url>
@@ -97,6 +98,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-primary-intestinal-histiocytic-sarcoma/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-pyometra/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-pyothorax-in-cats/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-radius-and-ulna-fractures-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-rectal-prolapse-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-retrocaval-ureter-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-roundworm-infection-in-cats-ascariasis/</loc></url>
@@ -202,6 +204,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/traumatic-reticuloperitonitis-hardware-disease/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/type-ii-osteogenesis-imperfecta-in-calves/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/udder-cleft-dermatitis-in-dairy-cattle/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cattle/udder-edema-in-dairy-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/umbilical-hernia-in-calves/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/umbilical-infection-omphalitis-in-calves/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/undifferentiated-thoracic-sarcoma-in-cattle/</loc></url>
@@ -320,8 +323,10 @@
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-sarcoptic-mange-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-sciatic-nerve-injury-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-seasonal-flank-alopecia-in-dogs/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-sebaceous-gland-hyperplasia-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-segmental-spinal-cord-hypoplasia-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-shoulder-osteochondrosis/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-splenic-hematoma-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-sterile-neutrophilic-dermatosis-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-systemic-hypertension/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-third-eyelid-gland-prolapse/</loc></url>
@@ -347,6 +352,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/fatty-liver-hemorrhagic-syndrome-in-laying-hens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/footpad-contact-dermatitis-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/fowlpox-in-chickens/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/poultry/heat-stress-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/hock-burn-hock-contact-dermatitis-in-broiler-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/infectious-bursal-disease-gumboro-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/keel-bone-deviation-in-laying-hens/</loc></url>
@@ -418,6 +424,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/mandibular-prognathism-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/mange-scab/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/mastitis-sheep/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/sheep/megaesophagus-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/metatarsal-fracture-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/multicentric-lymphoma-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/myotonia-congenita-in-merino-sheep/</loc></url>
@@ -444,6 +451,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/spina-bifida-in-lambs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/subacute-ruminal-acidosis-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/tibial-and-fibular-fractures-in-sheep/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/sheep/traumatic-ocular-proptosis-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/traumatic-teat-laceration-in-ewes/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/traumatic-ventrolateral-abdominal-hernia-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/type-1-primary-hyperoxaluria-in-zwartbles-sheep/</loc></url>
