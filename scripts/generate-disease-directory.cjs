@@ -6,6 +6,9 @@ const fs = require('node:fs/promises');
 const { resolve, join, sep } = require('node:path');
 const root = resolve(__dirname, '..');
 const site = 'https://vetatlas.dpdns.org';
+// Last significant homepage content change (brand/About release 0346ac0, UTC).
+// Update only when the homepage content genuinely changes; never use the build time.
+const homepageLastmod = '2026-12-30T22:21:58Z';
 const species = [
   { id: 'dog', label: 'Dogs', singular: 'Dog' },
   { id: 'cat', label: 'Cats', singular: 'Cat' },
@@ -293,7 +296,7 @@ function buildPages(base,records) {
   const index = catalogLinkIndex(selected), descriptions = descriptionsByKey(selected);
   for (const d of selected) pages.set(pageFile(d.animal,d.id),article(d,base,index,descriptions));
   const locations = ['/',...Array.from(pages.keys()).map(file=>'/'+file.replace(/\/index\.html$/,'/'))];
-  pages.set('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+locations.map(path=>'  <url><loc>'+escape(canonical(path))+'</loc></url>').join('\n')+'\n</urlset>\n');
+  pages.set('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+locations.map(path=>'  <url><loc>'+escape(canonical(path))+'</loc>'+(path==='/'?'<lastmod>'+homepageLastmod+'</lastmod>':'')+'</url>').join('\n')+'\n</urlset>\n');
   return { pages, selected };
 }
 async function writePages(out,pages,check) {

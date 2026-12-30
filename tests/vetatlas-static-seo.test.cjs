@@ -34,6 +34,8 @@ test('individual published pages and directory URLs are real paths, self canonic
  const sitemap=pages.get('sitemap.xml');
  assert.equal((sitemap.match(/<loc>/g)||[]).length,selected.length+7);
  assert.doesNotMatch(sitemap,/#/);
+ assert.match(sitemap, /<loc>https:\/\/vetatlas\.dpdns\.org\/<\/loc><lastmod>2026-12-30T22:21:58Z<\/lastmod>/);
+ assert.equal((sitemap.match(/<lastmod>/g)||[]).length,1);
  assert.equal(pages.has('disease/poultry/unknown/index.html'),false);
 });
 test('does not synthesize missing localized content or unsafe clinical images',()=>{
