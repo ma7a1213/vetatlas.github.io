@@ -42,3 +42,19 @@ test('alternate names use the actual fallback language rather than assuming Sora
   assert.equal(context.result.value,'عربي');
   assert.match(source,/lang="\$\{other.lang\}" dir="\$\{langDir\(other.lang\)\}"/);
 });
+
+test('homepage presents consistent brand identity and meaningful scope before and after hydration',()=>{
+  assert.match(html,/<link rel="canonical" href="https:\/\/vetatlas\.dpdns\.org\/">/);
+  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/s)[1]);
+  assert.equal(schema['@type'],'WebSite');assert.equal(schema.name,'VetAtlas');assert.equal(schema.url,'https://vetatlas.dpdns.org/');
+  assert(schema.alternateName.includes('Vet Atlas'));
+  assert(html.includes('>'+dictionary.en.uiJournalTitle+'</h1>'));
+  for(const key of ['uiBrandAboutTitle','uiBrandAboutScope','uiBrandAboutLanguage']){
+    assert(html.includes('data-i18n="'+key+'">'+dictionary.en[key]));
+    assert(source.includes("t('"+key+"')"));
+    for(const lang of ['ku','ar'])assert.notEqual(dictionary[lang][key],dictionary.en[key]);
+  }
+  assert.match(dictionary.en.uiJournalTitle,/^VetAtlas/);
+  assert.match(dictionary.en.uiBrandAboutScope,/dogs, cats, cattle, sheep and poultry/);
+  assert.match(dictionary.en.uiBrandAboutLanguage,/original English is clearly labeled/);
+});

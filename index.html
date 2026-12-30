@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="VetAtlas is a free veterinary disease guide for dogs, cats, cattle, sheep, and poultry. Browse signs and prevention, check symptoms, and compare conditions.">
+  <meta name="description" content="VetAtlas is a free veterinary disease encyclopedia for students and veterinarians. Browse clinical signs, diagnosis and treatment for dogs, cats, cattle, sheep and poultry.">
   <meta name="theme-color" content="#0d3b2e">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'">
   <meta name="referrer" content="no-referrer">
@@ -18,9 +18,9 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VetAtlas">
   <meta property="og:title" content="VetAtlas — Veterinary Disease Guide">
-  <meta property="og:description" content="VetAtlas is a free veterinary disease guide for dogs, cats, cattle, sheep, and poultry. Browse signs and prevention, check symptoms, and compare conditions.">
+  <meta property="og:description" content="VetAtlas is a free veterinary disease encyclopedia for students and veterinarians. Browse clinical signs, diagnosis and treatment for dogs, cats, cattle, sheep and poultry.">
   <meta property="og:url" content="https://vetatlas.dpdns.org/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VetAtlas","alternateName":"VetAtlas Veterinary Disease Guide","url":"https://vetatlas.dpdns.org/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"VetAtlas","alternateName":["Vet Atlas","VetAtlas Veterinary Disease Guide"],"url":"https://vetatlas.dpdns.org/"}</script>
   <title>VetAtlas — Veterinary Disease Guide</title>
   <link rel="stylesheet" href="style.min.css?v=20261225-clinical-locales">
   <link rel="preload" href="data.compact.json" as="fetch" crossorigin="anonymous">
@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="case-sheet.css?v=20261224-case">
   <script defer src="supabase-config.js"></script>
   <script src="search-engine.js?v=20261224" defer></script>
-  <script src="app.min.js?v=20261225-clinical-locales" defer></script>
+  <script src="app.min.js?v=20261231-brand-seo" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skipLink">Skip to content</a>
@@ -148,7 +148,7 @@
       <section class="journal-cover container" aria-labelledby="journal-title">
         <div class="journal-intro">
           <p class="eyebrow">VETATLAS</p>
-          <h1 id="journal-title" data-i18n="uiJournalTitle">The Veterinary Disease Encyclopedia</h1>
+          <h1 id="journal-title" data-i18n="uiJournalTitle">VetAtlas — Veterinary Disease Encyclopedia</h1>
           <p class="journal-deck" data-i18n="uiJournalIntro">A field journal for the health of companion, farm and poultry animals.</p>
           <p class="journal-promise" data-i18n="uiJournalPromise">Clear, practical, evidence-informed veterinary knowledge.</p>
         </div>
@@ -176,6 +176,11 @@
           <a class="feature-strip__item" href="#/checker"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-stethoscope"></use></svg></span><span><h3 data-i18n="checkerFeatureTitle">Symptom checker</h3><p data-i18n="checkerFeatureDesc">Explore possible conditions. Educational only.</p></span></a>
           <a class="feature-strip__item" href="#/assistant"><span class="feature-strip__icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span><span><h3 data-i18n="navAI">AI Assistant</h3><p data-i18n="homeAIDesc">Learn from the guide.</p></span></a>
         </div>
+      </section>
+      <section class="container journal-tools-section" aria-labelledby="brand-about-title">
+        <h2 id="brand-about-title" data-i18n="uiBrandAboutTitle">About VetAtlas</h2>
+        <p data-i18n="uiBrandAboutScope">VetAtlas is a free educational veterinary reference for students and veterinary professionals. Browse dogs, cats, cattle, sheep and poultry, with clinical signs, diagnosis, differential diagnosis, treatment, prevention, prognosis and cited references.</p>
+        <p data-i18n="uiBrandAboutLanguage">The guide supports English, Sorani Kurdish and Arabic; clinical translations are shown when available and the original English is clearly labeled otherwise. Use the disease comparison, symptom checker and printable study sheets for learning, not as a substitute for veterinary examination.</p>
       </section>
       <noscript><p class="container">Interactive search and tools require JavaScript. <a href="diseases.html">Browse the disease directory</a> without JavaScript.</p></noscript>
     </div>

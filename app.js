@@ -36,7 +36,10 @@
       uiJournalSpecies: "Browse by species",
       uiJournalPromise: "Clear, practical, evidence-informed veterinary knowledge.",
       uiJournalIntro: "A field journal for the health of companion, farm and poultry animals.",
-      uiJournalTitle: "The Veterinary Disease Encyclopedia",
+      uiJournalTitle: "VetAtlas — Veterinary Disease Encyclopedia",
+      uiBrandAboutTitle: "About VetAtlas",
+      uiBrandAboutScope: "VetAtlas is a free educational veterinary reference for students and veterinary professionals. Browse dogs, cats, cattle, sheep and poultry, with clinical signs, diagnosis, differential diagnosis, treatment, prevention, prognosis and cited references.",
+      uiBrandAboutLanguage: "The guide supports English, Sorani Kurdish and Arabic; clinical translations are shown when available and the original English is clearly labeled otherwise. Use the disease comparison, symptom checker and printable study sheets for learning, not as a substitute for veterinary examination.",
       uiStaticServer: "Open this site through a static web server, such as Vercel, Netlify, or GitHub Pages.",
       uiDiseaseDeleteFailed: "Disease deletion failed.",
       uiDiseaseDeleted: "Disease deleted.",
@@ -244,7 +247,10 @@
       uiJournalSpecies: "گەڕان بەپێی جۆری ئاژەڵ",
       uiJournalPromise: "زانیاریی پزیشکی ئاژەڵان، ڕوون و کرداری و پشتبەستوو بە بەڵگە.",
       uiJournalIntro: "گۆڤارێکی مەیدانی بۆ تەندروستی ئاژەڵە ماڵییەکان، ئاژەڵانی کێڵگە و باڵندە ماڵییەکان.",
-      uiJournalTitle: "ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان",
+      uiJournalTitle: "VetAtlas — ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان",
+      uiBrandAboutTitle: "دەربارەی VetAtlas",
+      uiBrandAboutScope: "VetAtlas سەرچاوەیەکی فێرکاریی خۆڕایی پزیشکی ئاژەڵانە بۆ خوێندکاران و پزیشکانی ئاژەڵان. نەخۆشییەکانی سەگ، پشیلە، مانگا، مەڕ و باڵندەی ماڵی بخوێنەوە، لەگەڵ نیشانە کلینیکییەکان، دەستنیشانکردن، دەستنیشانکردنی جیاکەرەوە، چارەسەر، خۆپاراستن، پێشبینیی ئەنجام و سەرچاوەکان.",
+      uiBrandAboutLanguage: "ڕێنماییەکە بە ئینگلیزی، کوردیی سۆرانی و عەرەبی بەردەستە؛ وەرگێڕانی کلینیکی ئەگەر ئامادە بێت نیشان دەدرێت، ئەگەر نا دەقی ڕەسەنی ئینگلیزی بە ڕوونی دیاری دەکرێت. بەراوردی نەخۆشی، پشکنینی نیشانە و پەڕەی چاپکراوی خوێندن بۆ فێربوون بەکاربهێنە، نەک وەک جێگرەوەی پشکنینی ڤێتەرینەری.",
       uiStaticServer: "ئەم ماڵپەڕە بە سێرڤەری وێبی ستاتیکی بکەرەوە، وەک Vercel، Netlify یان GitHub Pages.",
       uiDiseaseDeleteFailed: "سڕینەوەی نەخۆشییەکە سەرکەوتوو نەبوو.",
       uiDiseaseDeleted: "نەخۆشییەکە سڕایەوە.",
@@ -444,7 +450,10 @@
       uiJournalSpecies: "تصفّح حسب نوع الحيوان",
       uiJournalPromise: "معرفة بيطرية واضحة وعملية مبنية على الأدلة.",
       uiJournalIntro: "مجلة ميدانية لصحة الحيوانات الأليفة وحيوانات المزرعة والدواجن.",
-      uiJournalTitle: "موسوعة الأمراض البيطرية",
+      uiJournalTitle: "VetAtlas — موسوعة الأمراض البيطرية",
+      uiBrandAboutTitle: "نبذة عن VetAtlas",
+      uiBrandAboutScope: "VetAtlas مرجع بيطري تعليمي مجاني لطلاب الطب البيطري والأطباء البيطريين. تصفح أمراض الكلاب والقطط والأبقار والأغنام والدواجن، مع العلامات السريرية والتشخيص والتشخيص التفريقي والعلاج والوقاية والمآل والمراجع العلمية.",
+      uiBrandAboutLanguage: "يدعم الدليل الإنجليزية والكردية السورانية والعربية، وتظهر الترجمات السريرية عند توفرها مع تمييز النص الإنجليزي الأصلي بوضوح عند عدم توفرها. استخدم مقارنة الأمراض وفاحص الأعراض وأوراق الدراسة القابلة للطباعة للتعلم، وليس بديلاً عن الفحص البيطري.",
       uiStaticServer: "افتح هذا الموقع عبر خادم ويب ثابت، مثل Vercel أو Netlify أو GitHub Pages.",
       uiDiseaseDeleteFailed: "تعذّر حذف المرض.",
       uiDiseaseDeleted: "تم حذف المرض.",
@@ -2378,6 +2387,11 @@ function renderHome(main, { preserveSearch = false } = {}) {
         <div class="journal-article-grid">${featuredCards}</div>
         <p class="journal-photo-note">${esc(j.photo)}</p>
       </section>` : ''}
+      <section class="container journal-tools-section" aria-labelledby="brand-about-title">
+        <h2 id="brand-about-title">${esc(t('uiBrandAboutTitle'))}</h2>
+        <p>${esc(t('uiBrandAboutScope'))}</p>
+        <p>${esc(t('uiBrandAboutLanguage'))}</p>
+      </section>
       <section class="container journal-index">
         <div class="hero-stats">
           <div class="hero-stat">${icon('book')}<strong>${formatNumber(total)}</strong><span>${esc(t('statDiseases'))}</span></div>

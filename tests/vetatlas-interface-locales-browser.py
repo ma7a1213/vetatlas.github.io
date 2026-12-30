@@ -7,8 +7,8 @@ ROOT=Path(__file__).resolve().parents[1]
 ORIGIN='https://vetatlas-i18n.test'
 FAKE='https://unit-test.supabase.co'
 LANGS={
- 'ku':{'home':'ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان','species':'گەڕان بەپێی جۆری ئاژەڵ','load':'ڕێنماییەکە بار دەکرێت…','brief':'ڕێڕەوی گەشتکردن','symptoms':'نیشانە کلینیکییەکان','diagnosis':'دەستنیشانکردنی نەخۆشی','print':'چاپی نەخۆشی / PDF','disclaimer':'تەنها بۆ فێربوون. پرسیار لە ڤێتەرینەرێکی مۆڵەتدار بکە.','compare':'بەراوردکردنی دوو نەخۆشی','checker':'پشکنینی نیشانە','ai':'یاریدەدەری ژیری دەستکرد','aiIntro':'پرسیاری گشتی دەربارەی سەگ و پشیلە','case':'فۆڕمی کەیسی کلینیکی'},
- 'ar':{'home':'موسوعة الأمراض البيطرية','species':'تصفّح حسب نوع الحيوان','load':'جارٍ تحميل الدليل…','brief':'مسار التنقل','symptoms':'العلامات السريرية والأعراض','diagnosis':'التشخيص','print':'طباعة المرض / PDF','disclaimer':'للتعليم فقط. استشر طبيباً بيطرياً مرخّصاً.','compare':'قارن بين مرضين','checker':'فاحص الأعراض','ai':'مساعد الذكاء الاصطناعي','aiIntro':'اطرح أسئلة عامة عن الكلاب والقطط','case':'استمارة الحالة السريرية'}
+ 'ku':{'home':'VetAtlas — ئینسایکڵۆپیدیای نەخۆشییە ئاژەڵییەکان','species':'گەڕان بەپێی جۆری ئاژەڵ','load':'ڕێنماییەکە بار دەکرێت…','brief':'ڕێڕەوی گەشتکردن','symptoms':'نیشانە کلینیکییەکان','diagnosis':'دەستنیشانکردنی نەخۆشی','print':'چاپی نەخۆشی / PDF','disclaimer':'تەنها بۆ فێربوون. پرسیار لە ڤێتەرینەرێکی مۆڵەتدار بکە.','compare':'بەراوردکردنی دوو نەخۆشی','checker':'پشکنینی نیشانە','ai':'یاریدەدەری ژیری دەستکرد','aiIntro':'پرسیاری گشتی دەربارەی سەگ و پشیلە','case':'فۆڕمی کەیسی کلینیکی'},
+ 'ar':{'home':'VetAtlas — موسوعة الأمراض البيطرية','species':'تصفّح حسب نوع الحيوان','load':'جارٍ تحميل الدليل…','brief':'مسار التنقل','symptoms':'العلامات السريرية والأعراض','diagnosis':'التشخيص','print':'طباعة المرض / PDF','disclaimer':'للتعليم فقط. استشر طبيباً بيطرياً مرخّصاً.','compare':'قارن بين مرضين','checker':'فاحص الأعراض','ai':'مساعد الذكاء الاصطناعي','aiIntro':'اطرح أسئلة عامة عن الكلاب والقطط','case':'استمارة الحالة السريرية'}
 }
 async def main():
  async with async_playwright() as p:
@@ -42,6 +42,8 @@ async def main():
    assert await page.locator('.journal-shell [data-i18n=loading]').inner_text()==t['load']
    release.set();await page.locator('#home-search').wait_for(timeout=20000)
    assert await page.locator('#journal-title').inner_text()==t['home']
+   assert 'VetAtlas' in await page.locator('#brand-about-title').inner_text()
+   assert len(await page.locator('#brand-about-title + p').inner_text())>100
    assert await page.locator('.footer-disclaimer .disclaimer-english').inner_text()==t['disclaimer']
    assert await page.locator('html').get_attribute('lang')==lang
    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
@@ -81,7 +83,7 @@ async def main():
    await page.evaluate("location.hash='/'");await page.locator('#home-search').wait_for()
    await page.locator('#language-select').select_option('en')
    assert await page.locator('html').get_attribute('dir')=='ltr'
-   assert await page.locator('#journal-title').inner_text()=='The Veterinary Disease Encyclopedia'
+   assert await page.locator('#journal-title').inner_text()=='VetAtlas — Veterinary Disease Encyclopedia'
    assert not errors,errors;assert not writes,writes
    print(f'PASS {lang}: delayed shell, localized nav/ARIA/footer, mobile no overflow, species search, disease symptoms/diagnosis headings, gated photos, study print, Case Sheet RTL, compare, checker, admin login, AI status and locale switch. External requests/writes: 0. AI provider generation: 0.')
    await browser.close()
