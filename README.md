@@ -1,8 +1,8 @@
-# VetAtlas — veterinary disease reference
+# VetAtlas — Veterinary Disease Encyclopedia
 
 [Open the live VetAtlas veterinary disease guide](https://vetatlas.dpdns.org/)
 
-VetAtlas is a static disease guide for cattle, sheep, dogs and cats. It uses the bundled catalog for offline reading and Supabase for shared catalog changes.
+VetAtlas is a free educational veterinary disease encyclopedia for veterinary students and veterinarians, covering dogs, cats, cattle, sheep and poultry. Open the live guide above for the current catalog. The interface supports English, Sorani Kurdish and Arabic; source-reviewed clinical translations are added progressively. The bundled catalog supports offline reading, and Supabase supplies shared online catalog changes.
 
 **For education only. Consult a licensed veterinarian.**
 
@@ -46,7 +46,7 @@ files and SQL out of the public directory.
 
 ### Opening `index.html` directly
 
-The site detects the blocked JSON request and offers a **Choose data.json** button. Selecting the bundled `data.json` loads the full guide without a server. A local server is still the most convenient option.
+The site detects the blocked JSON request and offers a **Choose data.json** button. Selecting the bundled `data.json` loads the built-in starter catalog without a server. A local server is still the most convenient option.
 
 ## Files
 
@@ -55,7 +55,7 @@ The site detects the blocked JSON request and offers a **Choose data.json** butt
 | `index.html` | App shell, inline SVG icon sprite, header, footer and comparison tray |
 | `style.css` | Responsive mobile-first theme, light/dark modes, RTL layout and print styles |
 | `app.js` | Routing, pages, search, filters, comparison, symptom checker, language and theme |
-| `data.json` | All disease entries, taxonomy and the symptom catalogue |
+| `data.json` | Built-in disease entries, taxonomy and the symptom catalogue |
 | `serve.ps1` | Loopback-only Windows PowerShell web server and standalone local catalog API |
 | `images/` | Photos added through the “Add disease” page (created automatically) |
 
@@ -81,14 +81,14 @@ backup directory private. Rotate the previous bundled password anywhere it was r
 
 ## Features
 
-- Cattle and sheep sections with search by disease, sign or symptom.
+- Search and browsing by disease, sign or symptom across dogs, cats, cattle, sheep and poultry in the live guide.
 - Filters for disease type, body system and severity, plus A–Z / Z–A sorting.
-- Entries cover causes, affected animals, symptoms, diagnosis, treatment, prevention and zoonotic risk. The 37 livestock entries retain post-mortem findings and meat-safety notes. Companion profiles add differentials, prognosis, emergency warning signs and references.
+- Disease entries cover causes, affected animals, clinical signs, diagnosis, differential diagnoses, treatment, prevention, prognosis, emergency warnings, zoonotic risk and references; applicable food-animal entries include post-mortem and meat-safety information.
 - Side-by-side comparison of any two diseases, including cross-species comparison and shared signs.
 - Educational symptom checker ranked by the number of matching signs.
 - Light/dark theme and English / Kurdish Sorani / Arabic interface with automatic RTL layout.
 - Keyboard navigation, visible focus states, print-friendly disease entries and persistent disclaimers.
-- 132 profiles: 19 cattle, 18 sheep, 55 dogs and 40 cats. The companion entries cover 72 distinct conditions, 23 shared by both species.
+- Built-in offline starter catalog: 132 profiles (19 cattle, 18 sheep, 55 dogs and 40 cats). The live catalog is larger and includes poultry; open VetAtlas for the current catalog.
 
 ## Add a disease
 
@@ -169,7 +169,7 @@ Use a `group` from `general`, `digestive`, `respiratory`, `skin`, `musculoskelet
 
 6. Save with UTF-8 encoding. Reload the browser. Counts, search, filters, comparison and the symptom checker update automatically from the JSON.
 
-The disease name and summary should include all three languages. Clinical descriptions (`symptoms`, `diagnosis`, `postMortem`, `treatment`, `prevention`, `meatNote`) are written in English by design; add fields for more languages if you extend the app. Post-mortem content describes gross findings and sampling; histopathology and laboratory tests are still needed for a final diagnosis.
+The disease name and summary should include all three languages. Clinical descriptions use English source fields; reviewed Sorani and Arabic clinical overlays live under `clinical-locales/`. Where a current reviewed translation is unavailable, the guide labels the English source text as a fallback. Post-mortem content describes gross findings and sampling; histopathology and laboratory tests are still needed for a final diagnosis.
 
 `meatSafe: true` means meat may enter the food chain only after recovery, official ante- and post-mortem inspection and completion of drug withdrawal periods. It is never permission to eat an animal that died of disease or was not slaughtered under inspection. Use official local meat-inspection rules for every decision.
 
@@ -193,7 +193,7 @@ The catalog reads bundled entries and applies cloud changes by ID. Deletions hid
 
 ## Dog and cat library
 
-The bundled profiles include veterinary references, emergency warning signs, differential diagnoses, prognosis and species-specific details. A shared `conditionKey` pairs dog and cat profiles for a condition while each profile retains its own `id`. Clinical copy is in English and the interface continues to support English, Sorani and Arabic.
+The bundled profiles include veterinary references, emergency warning signs, differential diagnoses, prognosis and species-specific details. A shared `conditionKey` pairs dog and cat profiles for a condition while each profile retains its own `id`. English clinical source text is preserved, with reviewed Sorani and Arabic overlays where available; the interface supports all three languages.
 
 The companion library works immediately from `data.json`. `supabase/seed-companion.sql` is optional for teams that want these records in the hosted editing catalog. It inserts missing records only. Existing IDs, species-specific normalized English names or aliases, condition keys and matching deletion markers take precedence. Inspect the current catalog and any additional language aliases before importing. Verify a backup and test the seed in staging. Production execution requires approval.
 
