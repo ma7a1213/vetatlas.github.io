@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "cat",
+  "id": "cat-megacolon",
+  "fields": {
+    "causativeAgent": {
+      "source": "bfdcb13f10a51698522445d35448b20fc9333a28ef567dd54d535358b0862ec6",
+      "text": "قد يكون مجهول السبب أو ينتج عن انسداد ناجم عن إصابة الحوض أو تغيرات أخرى."
+    },
+    "affected": {
+      "source": "5ae0e25e6b457bb6ca488dbf1e993bc5a9713de38d0fb8ef20ac27ef74e3376f",
+      "text": "القطط المصابة بإمساك طويل الأمد أو متكرر."
+    },
+    "symptoms": {
+      "source": "1660ebdc00a961bec13239b73a54db82d25525d3914f9ac12555e45d4c6d81b4",
+      "text": [
+        "الحزق",
+        "براز صغير صلب أو انعدام خروج البراز",
+        "نقص الشهية",
+        "القيء"
+      ]
+    },
+    "diagnosis": {
+      "source": "c56706dd54e19fff40ba51bcb5dda53ce0ba92c8f7a14228e2a3221052f27639",
+      "text": "يقيّم الفحص والصور الشعاعية احتباس البراز والتوسع واحتمال الانسداد. يجب التأكد من قدرة القطة على التبول."
+    },
+    "differentials": {
+      "source": "9ef1878ac19b062600b5bd7501828b854fdbc3feeb656333dbe27ecfd4e78c4f",
+      "text": [
+        "انسداد الإحليل",
+        "الإمساك البسيط",
+        "انسداد مخرج الحوض"
+      ]
+    },
+    "treatment": {
+      "source": "3b904ca0d638b5a6c023cdf0636aac1ca9aa571c85c356337278d17f9dfea554",
+      "text": "إعادة الإماهة وإفراغ البراز بإشراف بيطري عند الحاجة، ثم تدبير طويل الأمد ملائم للحالة. وقد تتطلب الحالات غير المستجيبة للعلاج جراحة."
+    },
+    "prevention": {
+      "source": "5bb49334b246883766f36c2799fadd027c12b8daf7d2e034f2d0cb2a48aea63c",
+      "text": "يُتحرى سبب الإمساك المتكرر على نحو عاجل وتُدبَّر الأمراض المساهمة التي تم تحديدها.\n\nClinical image: Abdelbaset-Ismail et al., “Use of radiographic and histologic scores to evaluate cats with idiopathic megacolon grouped based on the duration of their clinical signs,” Frontiers in Veterinary Science (2022), Figure 2. https://doi.org/10.3389/fvets.2022.1033090 ; CC BY 4.0: https://creativecommons.org/licenses/by/4.0/"
+    },
+    "prognosis": {
+      "source": "008df90eacddde5ee23a61ca83a3f95b94c4aac8ac2ecc3a5f66795b7c1a1e23",
+      "text": "يعتمد على السبب والشدة. قد تُحسن الجراحة الحالات غير المستجيبة للعلاج، ويُتوقع حدوث فترة تأقلم بعد العملية."
+    },
+    "emergencySigns": {
+      "source": "7fc0568f93762e16772b1fed669b027e476faef9d9feca3d0374f07cb529c09f",
+      "text": [
+        "حزق متكرر مع قلة البول أو عدم خروجه",
+        "قيء أو ضعف مع عدم القدرة على إخراج البراز"
+      ]
+    }
+  }
+}

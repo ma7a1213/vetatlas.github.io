@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "cat",
+  "id": "cat-systemic-hypertension",
+  "fields": {
+    "causativeAgent": {
+      "source": "a9fb878f9e16bed3aef7fe4de38e77f019fb12a8b607b57f5caf7463f3b40889",
+      "text": "غالبًا ما يصاحب مرض الكلى المزمن أو فرط نشاط الغدة الدرقية. ولا يُعرف السبب لدى بعض القطط."
+    },
+    "affected": {
+      "source": "af9de32aab36dd609d49fc35db0c945b1af67ac4424374deeab18a0d80f025a4",
+      "text": "غالبًا القطط الأكبر سنًا."
+    },
+    "symptoms": {
+      "source": "570e3700ad73b500ba6e3a7fe024575bf28104b86a96f1b00f02f5d82069ddbf",
+      "text": [
+        "غالبًا بلا أعراض ظاهرة.",
+        "اتساع الحدقتين أو العمى المفاجئ.",
+        "اضطراب التوجه أو عدم اتزان الحركة."
+      ]
+    },
+    "diagnosis": {
+      "source": "81ee52de74ac763d85af664544551d11e71fc688fd58d07bc12c909c9cc94a19",
+      "text": "يُقاس ضغط الدم في ظروف هادئة وموحدة، وتُفحص العينان وتُقيَّم الأمراض المصاحبة."
+    },
+    "differentials": {
+      "source": "eba0d5aa3916bdae7c075187ae949147b7650ea5bf3782cc6e8a291acf083b4e",
+      "text": [
+        "التوتر المرتبط بالموقف",
+        "مرض أولي في شبكية العين",
+        "اضطرابات عصبية أخرى"
+      ]
+    },
+    "treatment": {
+      "source": "049ea51fa11ddf892cef44c0f4db74875c0cadd30a3ee10531b165e0dacc73b1",
+      "text": "يتطلب علاج ضغط الدم بإشراف بيطري وتدبير المرض المصاحب قياسات متابعة لضغط الدم."
+    },
+    "prevention": {
+      "source": "5bfc311df92a5dbd68dc36eb2065581d0e88a0b9457bcf3e4a16322648cc2f14",
+      "text": "يُجرى التحري عن ارتفاع ضغط الدم لدى القطط الأكبر سنًا والقطط المعروفة بإصابتها بمرض كلوي أو درقي.\n\nالصورة السريرية: قد يؤدي ارتفاع ضغط الدم إلى إتلاف الشبكية لدى القطط. هذه حالة موثقة؛ ولا تكفي الصورة وحدها لتشخيص ارتفاع ضغط الدم. Image credit: B. Beckwith-Cohen and S. M. Petersen-Jones (2024), Frontiers in Veterinary Science 11:1337062, Figure 11D, https://doi.org/10.3389/fvets.2024.1337062. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cropped to panel D and recompressed as WebP."
+    },
+    "prognosis": {
+      "source": "49a8afee45a970dab75d8b00fdd0434fc00a35e1ca707eb5f774b29ad506b048",
+      "text": "يقلل الضبط المبكر من حدوث أذية إضافية. واستعادة البصر بعد أذية الشبكية غير مؤكدة."
+    },
+    "emergencySigns": {
+      "source": "d6406402102ae1494b441c09fa60e1773470eb2bd1ff17107cc91828f8109264",
+      "text": [
+        "العمى المفاجئ",
+        "اختلاجات أو اضطراب شديد في التوجه"
+      ]
+    }
+  }
+}

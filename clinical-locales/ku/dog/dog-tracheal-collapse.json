@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "lang": "ku",
+  "animal": "dog",
+  "id": "dog-tracheal-collapse",
+  "fields": {
+    "causativeAgent": {
+      "source": "5380a2570e58b572ecfce396f2ae9c0e7ba3b58cbf6f6dd7d43eacb90a5da420",
+      "text": "لاوازیی کرتێلەکانی پشتگیریی نای هەناسە و گۆڕانکارییە دینامیکییەکانی ڕێگای هەناسە بەشدارن."
+    },
+    "affected": {
+      "source": "4d6fe8412d5d4cfd12a6fc9b88ce46f48c6f87ce73692ed80bbb8da401dc7005",
+      "text": "زۆرجار سەگە ڕەگەز بچووکەکان."
+    },
+    "symptoms": {
+      "source": "d9ad369298128ffa74d2d5e259169bd3d8089c5e2c7d1f22d029da699aa6a158",
+      "text": [
+        "کۆکەی توند و دەنگداری هاوشێوەی دەنگی قاز.",
+        "کۆکە لە کاتی هەڵچووندا.",
+        "تەنگەنەفەسی لە حاڵەتە توندەکاندا."
+      ]
+    },
+    "diagnosis": {
+      "source": "28ee7019efb67c46adb2f917ce75c3f377c9b45cbcf7b9cd08c2546c224218a1",
+      "text": "ڕێگای هەناسە و ئەگەری نەخۆشیی دڵ هەڵبسەنگێنە. لەوانەیە وێنەگرتنی دینامیکی یان پشکنینی ڕێگای هەناسە پێویست بێت."
+    },
+    "differentials": {
+      "source": "cdb25fc93a89c7caf5f2f7ffdd57a54a97d6089f31bab92fe12cf2d3771a3723",
+      "text": [
+        "نەخۆشیی دڵ",
+        "هەوکردنی درێژخایەنی بۆرییەکانی هەناسە (برۆنکایتس)",
+        "نەخۆشیی حەنجەرە"
+      ]
+    },
+    "treatment": {
+      "source": "331b4c885a0935b249618b1c4e4880bb1e10a34ef2777abdcdf624da27d76f4e",
+      "text": "بەڕێوەبردنی کێش، کەمکردنەوەی ماددە هەستیارکەرەکان و دەرمانی ژێر چاودێریی ڤێتەرینەر باون. لەوانەیە هەندێ حاڵەتی توندی هەڵبژێردراو پێویستیان بە دەستێوەردانی پزیشکی هەبێت."
+    },
+    "prevention": {
+      "source": "302f0dc8f513627ef8f2f30e8213e6bde4796f2e2f9007c60d916b6a73ff65c5",
+      "text": "خۆ لە دووکەڵ و کێشی زیادە بپارێزە. ئەگەر پێشنیار کرا، بۆ ڕێگریکردن لە فشاری سەر مل پشتێنی سەنگ و جەستە (harness) بەکاربهێنە.\n\nImage credit: Yangwanitset, Huaijantug, Tansakul and Sakcamduang (2023), Animals, Fig. 2, https://doi.org/10.3390/ani13091434. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Resized and converted to WebP. The lines indicate measurement locations."
+    },
+    "prognosis": {
+      "source": "9406a22661ac57b9d0ef604bf63039fccf552c7b5f34969cfbf3d731a49dd771",
+      "text": "دۆخەکە درێژخایەن و گۆڕاوە. نیشانەکان لە زۆر سەگدا باشتر دەبن، بەڵام چاودێرییان پێویستە."
+    },
+    "emergencySigns": {
+      "source": "12f11f8f4c9a24155345d5a431dadce3420c46a81f18fdd386409e14d9a24a9e",
+      "text": [
+        "شین یان خۆڵەمێشیبوونی پووکەکان",
+        "داڕمان",
+        "بە زەحمەت هەناسەدان"
+      ]
+    }
+  }
+}
