@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "cat",
+  "id": "cat-hepatic-lipidosis",
+  "fields": {
+    "causativeAgent": {
+      "source": "2b48446a399daa9dbd14a3168700160514871407add463050e861e4e799871e2",
+      "text": "يظهر غالبًا بعد فقدان الشهية الناجم عن مرض آخر أو إجهاد شديد، خصوصًا لدى القطط زائدة الوزن."
+    },
+    "affected": {
+      "source": "e51542347496eb65f2c02c574c1182b86cce0351ad063c46c26e36420f8ddb2d",
+      "text": "القطط التي تأكل كميات أقل بكثير أو لا تأكل إطلاقًا، خصوصًا التي لديها دهون جسم زائدة."
+    },
+    "diagnosis": {
+      "source": "47608e29004e7289d54470b088ae0e37c746ba5dd2537d56cf6d1ff06164c371",
+      "text": "تساعد تحاليل الدم والتصوير الطبي في الاستقصاء. قد تساعد عينة من الكبد على تأكيد التشخيص وتحديد الأمراض المصاحبة."
+    },
+    "treatment": {
+      "source": "b99c6fa287fcdd84eb1e1a8396ca50823a4d82316330fa5de9a7f4baa560e853",
+      "text": "الدعم الغذائي البيطري، غالبًا بواسطة أنبوب تغذية، مع تصحيح المضاعفات وعلاج السبب المحفز."
+    },
+    "prevention": {
+      "source": "32f3919bbdc420a8bfe60f092eaf3aa2e928fcd7407365299c8ab0156297fe85",
+      "text": "تُتجنب الحميات القاسية لإنقاص الوزن سريعًا. يُطلب رأي الطبيب البيطري على الفور عند توقف القطة عن الأكل.\n\nImage credit: K. Asha Saigal et al. (2023), Journal of Veterinary and Animal Sciences, Fig. 7. https://doi.org/10.51966/jvas.2023.54.4.973-979. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Single micrograph extracted from the published PDF and converted to WebP."
+    },
+    "prognosis": {
+      "source": "5f33b03049e4105215a1814cd31c9d56e257ea9c0587b07a3ab72ade4d2deac4",
+      "text": "قد يكون التعافي جيدًا عند توفير الدعم الغذائي المكثف في الوقت المناسب، لكن المرض غير المعالج قد يؤدي إلى الوفاة."
+    },
+    "symptoms": {
+      "source": "aeac98a247b4c475ed0632074e6dbfcc6efe89ece0dc6126f3c2e73a252ae4ae",
+      "text": [
+        "ضعف الشهية أو انعدامها",
+        "فقدان الوزن",
+        "اصفرار العينين أو اللثة"
+      ]
+    },
+    "differentials": {
+      "source": "fd3a3d3400371410ea80cac07152115de8f3190a613178204c8f66b0829f41a2",
+      "text": [
+        "انسداد القنوات الصفراوية",
+        "التهاب القنوات الصفراوية",
+        "أسباب اليرقان الأخرى"
+      ]
+    },
+    "emergencySigns": {
+      "source": "a2e409d626990dd2998264c2d0610da1f6db421e65af9ca45acfe940b468d231",
+      "text": [
+        "الاصفرار مع رفض الطعام",
+        "ضعف شديد أو جفاف"
+      ]
+    }
+  }
+}
