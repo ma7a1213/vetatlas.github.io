@@ -7,6 +7,7 @@
   <url><loc>https://vetatlas.dpdns.org/cattle-diseases.html</loc></url>
   <url><loc>https://vetatlas.dpdns.org/sheep-diseases.html</loc></url>
   <url><loc>https://vetatlas.dpdns.org/poultry-diseases.html</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-acute-kidney-injury-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-arterial-thromboembolism/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-budd-chiari-like-syndrome-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-caudal-lumbar-vertebral-fracture-and-luxation-in-cats/</loc></url>
@@ -89,6 +90,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-obstructive-ureterolithiasis-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-oral-squamous-cell-carcinoma/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-osteoarthritis/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-otitis-externa-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-otitis-media-and-interna-in-cats/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-pancreatitis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-paraureteral-urinoma-in-cats/</loc></url>
@@ -134,6 +136,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cat/cat-vestibular-syndrome/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/abomasal-sand-impaction-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/abomasal-ulcers-in-cattle/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cattle/abomasal-volvulus-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/acute-puerperal-metritis-in-dairy-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/acute-ruminal-lactic-acidosis-grain-overload-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/anthrax/</loc></url>
@@ -174,6 +177,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/familial-skeletal-dysplasia-with-cardiomyopathy-in-chianina-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/fasciolosis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/femoral-head-growth-plate-fracture-in-calves/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/cattle/femoral-shaft-fracture-in-calves/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/foot-and-mouth-disease/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/heel-horn-erosion-in-cattle/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/cattle/hock-injuries-in-dairy-cattle/</loc></url>
@@ -317,6 +321,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-idiopathic-epilepsy/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-immune-mediated-hemolytic-anemia/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-inguinal-hernia-in-dogs/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-intestinal-intussusception-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-intramedullary-spinal-vascular-malformation-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-keratoconjunctivitis-sicca/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-laryngeal-paralysis/</loc></url>
@@ -333,6 +338,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-osteoarthritis/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-osteosarcoma/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-otitis-externa/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-otitis-media-and-interna-in-dogs/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-patellar-luxation/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-patent-ductus-arteriosus/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/dog/dog-perianal-fistula/</loc></url>
@@ -401,6 +407,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/newcastle-disease-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/northern-fowl-mite-infestation-in-chickens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/nutritional-rickets-in-growing-chickens/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/poultry/osteoporosis-cage-layer-fatigue-in-laying-hens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/ovarian-adenocarcinoma-in-laying-hens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/oviduct-prolapse-in-laying-hens/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/poultry/pendulous-crop-in-chickens/</loc></url>
@@ -483,6 +490,7 @@
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/orf/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/otitis-externa-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/ovarian-follicular-cyst-in-ewes/</loc></url>
+  <url><loc>https://vetatlas.dpdns.org/disease/sheep/ovarobursal-adhesions-in-ewes/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/ovine-interdigital-dermatitis-foot-scald/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/patellar-luxation-in-sheep/</loc></url>
   <url><loc>https://vetatlas.dpdns.org/disease/sheep/periodontitis-in-sheep/</loc></url>
