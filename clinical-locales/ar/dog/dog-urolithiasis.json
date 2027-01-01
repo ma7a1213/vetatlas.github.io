@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "lang": "ar",
+  "animal": "dog",
+  "id": "dog-urolithiasis",
+  "fields": {
+    "affected": {
+      "source": "be26f995b663a4c65d56913ecd9fccc1aed00253f9bfa1905df823f7ce8a0b88",
+      "text": "الكلاب من أي عمر، مع استعداد لدى بعض السلالات."
+    },
+    "causativeAgent": {
+      "source": "1d5458e771fc77725ef2a8397ec01908b01d8a7a145c057da72b193d4c2e45af",
+      "text": "يختلف تركيب الحصوات وعوامل الخطر. ترتبط بعض حصوات الستروفيت لدى الكلاب بعدوى المسالك البولية."
+    },
+    "symptoms": {
+      "source": "5e77e4c509b98fd2ce0a3e01b8d121486d2d07e1b121cd6db9349297a9dfce79",
+      "text": [
+        "دم في البول",
+        "تبول متكرر ومؤلم",
+        "الحزق أثناء التبول"
+      ]
+    },
+    "diagnosis": {
+      "source": "a22ee330a65792303cf8a7a58c1edf1aa7eb97cdcc60cfedfbe6c1fdc604358b",
+      "text": "يُستخدم تحليل البول والتصوير والزرع عند الاستطباب. تُحلل الحصوات المستخرجة لتوجيه الوقاية من النكس."
+    },
+    "differentials": {
+      "source": "fbd3ad5508c4d4aa982b1fb5ef1ea45ae54da5446fb3ed79875116a8399ac0a3",
+      "text": [
+        "التهاب المثانة البكتيري",
+        "ورم المثانة",
+        "انسداد بولي غير ناجم عن الحصوات"
+      ]
+    },
+    "treatment": {
+      "source": "aae00da72eeea3da78407136e088ec4138a3b5df7639fec8e021e450158a715e",
+      "text": "يمكن إذابة بعض الحصوات بالعلاج المناسب تحت إشراف بيطري. تحتاج الأنواع الأخرى إلى الإزالة. الانسداد حالة طارئة."
+    },
+    "prevention": {
+      "source": "5b663da13ea38a8f71a91d687ab0c47dcd2f62577551ade2bf421d9558b2ccba",
+      "text": "شجّع تناول الماء واستعمل الوقاية الخاصة بنوع الحصوة استنادًا إلى التقييم البيطري.\n\nالصورة السريرية: “Bladder stones x-ray.JPG” بواسطة Joel Mills، Wikimedia Commons. غُيّر حجمها وحُوّلت إلى WebP. CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/ ؛ الأصل: https://commons.wikimedia.org/wiki/File:Bladder_stones_x-ray.JPG"
+    },
+    "prognosis": {
+      "source": "0ad02c28c20cd4e222fa13038bca73593923d5684222d51201380266465a4084",
+      "text": "غالبًا ما يكون جيدًا عند التدخل المبكر، لكن النكس يعتمد على نوع الحصوة والسبب."
+    },
+    "emergencySigns": {
+      "source": "4c9349f52120d62589f86fc3848d495812818a7ef56bfccfca332defcc33e9e2",
+      "text": [
+        "العجز عن إخراج البول",
+        "الحزق المصحوب بالقيء أو الضعف"
+      ]
+    }
+  }
+}
